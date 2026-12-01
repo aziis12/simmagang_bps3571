@@ -31,24 +31,8 @@
                         <td>{{ $item->user->name }}</td>
                         <td><span class="status {{ $status }}">{{ ucfirst($status) }}</span></td>
 
-                        @foreach (['masuk', 'pulang'] as $waktu)
-                            <td>
-                                @if ($absen?->{"jam_$waktu"})
-                                    <strong>{{ substr($absen->{"jam_$waktu"}, 0, 5) }}</strong><br>
-                                    <span class="lokasi {{ $absen->{"lokasi_$waktu"} }}">
-                                        {{ ucfirst(str_replace('_', ' ', $absen->{"lokasi_$waktu"})) }}
-                                    </span>
-                                    @if ($absen->{"latitude_$waktu"})
-                                        <a href="https://www.google.com/maps?q={{ $absen->{"latitude_$waktu"} }},{{ $absen->{"longitude_$waktu"} }}" target="_blank">
-                                            {{ $absen->{"jarak_$waktu"} }} m
-                                        </a>
-                                    @endif
-                                    <br><small>{{ $absen->{"alasan_$waktu"} }}</small>
-                                @else
-                                    -
-                                @endif
-                            </td>
-                        @endforeach
+                        <td>@include('partials.waktu', ['waktu' => 'masuk'])</td>
+                        <td>@include('partials.waktu', ['waktu' => 'pulang'])</td>
 
                         <td>
                             {{ $absen?->keterangan }}
@@ -56,6 +40,15 @@
 
                             @if ($absen?->file_bukti)
                                 <br><a href="{{ route('admin.absensi.bukti', $absen) }}" target="_blank">Lihat bukti</a>
+                            @endif
+
+                            @if ($absen?->tinjauan)
+                                <br><small>{{ ucfirst($absen->tinjauan) }} admin</small>
+                                <form method="POST" action="{{ route('admin.absensi.batal', $absen) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <button type="submit" class="tombol garis kecil">Batalkan</button>
+                                </form>
                             @endif
 
                             @if (in_array($absen?->status, ['sakit', 'izin']))

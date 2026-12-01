@@ -30,12 +30,18 @@ class AbsensiController extends Controller
     {
         abort_unless(in_array($absensi->status, ['sakit', 'izin']), 403);
 
-        $absensi->update([
-            'status' => 'alpa',
-            'catatan_sistem' => 'Keterangan '.$absensi->status.' ditolak admin',
-        ]);
+        $absensi->tolak();
 
         return back()->with('sukses', 'Status diubah menjadi alpa.');
+    }
+
+    public function batal(Absensi $absensi)
+    {
+        abort_unless($absensi->tinjauan, 403);
+
+        $absensi->batalkan();
+
+        return back()->with('sukses', 'Keputusan dibatalkan.');
     }
 
     public function bukti(Absensi $absensi)

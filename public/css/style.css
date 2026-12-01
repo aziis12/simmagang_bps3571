@@ -257,3 +257,9 @@ td { vertical-align: top; }
 @media (max-width: 800px) {
     .hanya-hp { display: block; }
 }
+/* Tahap 6 */
+.panel-admin .sidebar { overflow-y: auto; }
+.kepala-baris .aksi { margin: 0; }
+.tanda { color: #a12a2a; font-size: 13px; }
+td input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+.kartu .rincian { margin-top: 8px; }

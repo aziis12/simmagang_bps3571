@@ -12,6 +12,10 @@
     @elseif (in_array($hariIni?->status, ['sakit', 'izin', 'alpa']))
         <span class="status {{ $hariIni->status }}">{{ ucfirst($hariIni->status) }}</span>
         <p>{{ $hariIni->keterangan }}</p>
+
+        @if ($hariIni->tinjauan === 'ditolak')
+            <p>Ditolak oleh admin.</p>
+        @endif
     @else
         <div class="jam">
             <div><small>Masuk</small><strong>{{ $hariIni ? substr($hariIni->jam_masuk, 0, 5) : '--:--' }}</strong></div>
@@ -100,7 +104,13 @@
                         <td>{{ $baris['tanggal']->format('d/m/Y') }}</td>
                         <td>{{ substr($baris['absen']?->jam_masuk ?? '-', 0, 5) }}</td>
                         <td>{{ substr($baris['absen']?->jam_pulang ?? '-', 0, 5) }}</td>
-                        <td><span class="status {{ $baris['status'] }}">{{ ucfirst($baris['status']) }}</span></td>
+                        <td>
+                            <span class="status {{ $baris['status'] }}">{{ ucfirst($baris['status']) }}</span>
+
+                            @if ($baris['absen']?->tinjauan === 'ditolak')
+                                <br><small>Ditolak admin</small>
+                            @endif
+                        </td>
                     </tr>
                 @endforeach
             </tbody>

@@ -20,6 +20,73 @@ class Absensi extends Model
         return $tanggal->isWeekday() && ! in_array($tanggal->toDateString(), config('magang.libur'));
     }
 
+    public function scopeDitandai($query)
+    {
+        return $query->whereNotNull('jam_masuk')
+            ->where(function ($query) {
+                $query->whereNotNull('jam_pulang')
+                    ->orWhereDate('tanggal', '<', today());
+            })
+            ->where(function ($query) {
+                $query->whereIn('lokasi_masuk', ['luar', 'tidak_tersedia'])
+                    ->orWhereIn('lokasi_pulang', ['luar', 'tidak_tersedia'])
+                    ->orWhereNotNull('catatan_sistem');
+            });
+    }
+
+    public function daftarTanda()
+    {
+        if (! $this->jam_masuk) {
+            return [];
+        }
+
+        $tanda = [];
+
+        foreach (['masuk', 'pulang'] as $waktu) {
+            if ($this->{"lokasi_$waktu"} === 'luar') {
+                $tanda[] = ucfirst($waktu).' di luar jangkauan';
+            }
+
+            if ($this->{"lokasi_$waktu"} === 'tidak_tersedia') {
+                $tanda[] = ucfirst($waktu).' tanpa lokasi';
+            }
+        }
+
+        if ($this->catatan_sistem) {
+            $tanda = array_merge($tanda, explode('. ', $this->catatan_sistem));
+        }
+
+        return $tanda;
+    }
+
+    public function terima()
+    {
+        $this->batalkan();
+        $this->update(['tinjauan' => 'diterima']);
+    }
+
+    public function tolak()
+    {
+        if ($this->tinjauan === 'ditolak') {
+            return;
+        }
+
+        $this->update([
+            'tinjauan' => 'ditolak',
+            'status_awal' => $this->status,
+            'status' => 'alpa',
+        ]);
+    }
+
+    public function batalkan()
+    {
+        $this->update([
+            'tinjauan' => null,
+            'status' => $this->status_awal ?? $this->status,
+            'status_awal' => null,
+        ]);
+    }
+
     public function pengajuan()
     {
         return $this->belongsTo(Pengajuan::class);

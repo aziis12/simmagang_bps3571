@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
 use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\Admin\RekapController;
+use App\Http\Controllers\Admin\TinjauanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
@@ -62,11 +64,18 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/absensi', [AdminAbsensi::class, 'index'])->name('absensi');
         Route::put('/absensi/{absensi}/tolak', [AdminAbsensi::class, 'tolak'])->name('absensi.tolak');
+        Route::put('/absensi/{absensi}/batal', [AdminAbsensi::class, 'batal'])->name('absensi.batal');
         Route::get('/absensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
         Route::put('/logbook/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
         Route::put('/logbook/{logbook}/perbaikan', [AdminLogbook::class, 'perbaikan'])->name('logbook.perbaikan');
+
+        Route::get('/tinjauan', [TinjauanController::class, 'index'])->name('tinjauan');
+        Route::put('/tinjauan', [TinjauanController::class, 'update'])->name('tinjauan.update');
+
+        Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
+        Route::get('/rekap/{pengajuan}', [RekapController::class, 'show'])->name('rekap.show');
 
         Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
         Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');

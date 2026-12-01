@@ -20,6 +20,12 @@
             <a href="{{ route('admin.logbook') }}" class="{{ request()->routeIs('admin.logbook') ? 'aktif' : '' }}">
                 <i class="bi bi-journal-text"></i> Logbook
             </a>
+            <a href="{{ route('admin.tinjauan') }}" class="{{ request()->routeIs('admin.tinjauan') ? 'aktif' : '' }}">
+                <i class="bi bi-flag"></i> Tinjauan
+            </a>
+            <a href="{{ route('admin.rekap.index') }}" class="{{ request()->routeIs('admin.rekap.*') ? 'aktif' : '' }}">
+                <i class="bi bi-bar-chart"></i> Rekap
+            </a>
             <a href="{{ route('admin.bidang.index') }}" class="{{ request()->routeIs('admin.bidang.*') ? 'aktif' : '' }}">
                 <i class="bi bi-diagram-3"></i> Bidang
             </a>
