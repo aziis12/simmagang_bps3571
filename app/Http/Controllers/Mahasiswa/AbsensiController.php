@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers\Mahasiswa;
+
+use App\Http\Controllers\Controller;
+use App\Models\Absensi;
+use App\Models\PeriodeMagang;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+class AbsensiController extends Controller
+{
+    public function index(Request $request)
+    {
+        $pengajuan = $this->magang($request);
+        $aturan = $pengajuan->periode;
+        $hariIni = $pengajuan->absensi()->whereDate('tanggal', today())->first();
+        $hariKerja = Absensi::hariKerja(today());
+        $bolehPulang = now()->format('H:i') >= substr($aturan->buka_pulang, 0, 5);
+        $rekap = $pengajuan->rekapAbsensi();
+
+        return view('mahasiswa.absensi', compact('aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap'));
+    }
+
+    public function masuk(Request $request)
+    {
+        $pengajuan = $this->magang($request);
+        $this->cekBelumAbsen($pengajuan);
+
+        $aturan = $pengajuan->periode;
+        $lokasi = $this->bacaLokasi($request, $aturan);
+        $terlambat = now()->format('H:i') > substr($aturan->batas_masuk, 0, 5);
+
+        $pengajuan->absensi()->create([
+            'tanggal' => today(),
+            'status' => $terlambat ? 'terlambat' : 'hadir',
+            'jam_masuk' => now()->format('H:i:s'),
+            'latitude_masuk' => $lokasi['latitude'],
+            'longitude_masuk' => $lokasi['longitude'],
+            'jarak_masuk' => $lokasi['jarak'],
+            'akurasi_masuk' => $lokasi['akurasi'],
+            'ip_masuk' => $request->ip(),
+            'lokasi_masuk' => $lokasi['status'],
+            'alasan_masuk' => $lokasi['alasan'],
+            'catatan_sistem' => $this->cekJanggal($lokasi, $aturan),
+        ]);
+
+        return back()->with('sukses', 'Absen masuk berhasil.');
+    }
+
+    public function pulang(Request $request)
+    {
+        $pengajuan = $this->magang($request);
+        $aturan = $pengajuan->periode;
+        $absen = $pengajuan->absensi()->whereDate('tanggal', today())->first();
+
+        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Absen pulang tidak bisa dilakukan.');
+        abort_if(now()->format('H:i') < substr($aturan->buka_pulang, 0, 5), 403, 'Absen pulang belum dibuka.');
+
+        $lokasi = $this->bacaLokasi($request, $aturan);
+        $catatan = [$absen->catatan_sistem, $this->cekJanggal($lokasi, $aturan)];
+
+        if ($lokasi['latitude'] !== null
+            && (float) $absen->latitude_masuk === round($lokasi['latitude'], 7)
+            && (float) $absen->longitude_masuk === round($lokasi['longitude'], 7)) {
+            $catatan[] = 'Koordinat masuk dan pulang sama persis';
+        }
+
+        $absen->update([
+            'jam_pulang' => now()->format('H:i:s'),
+            'latitude_pulang' => $lokasi['latitude'],
+            'longitude_pulang' => $lokasi['longitude'],
+            'jarak_pulang' => $lokasi['jarak'],
+            'akurasi_pulang' => $lokasi['akurasi'],
+            'ip_pulang' => $request->ip(),
+            'lokasi_pulang' => $lokasi['status'],
+            'alasan_pulang' => $lokasi['alasan'],
+            'catatan_sistem' => implode('. ', array_unique(array_filter($catatan))) ?: null,
+        ]);
+
+        return back()->with('sukses', 'Absen pulang berhasil.');
+    }
+
+    public function izin(Request $request)
+    {
+        $pengajuan = $this->magang($request);
+        $this->cekBelumAbsen($pengajuan);
+
+        $data = $request->validate([
+            'jenis' => 'required|in:sakit,izin',
+            'keterangan' => 'required|string|max:255',
+            'file_bukti' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+        ]);
+
+        $pengajuan->absensi()->create([
+            'tanggal' => today(),
+            'status' => $data['jenis'],
+            'keterangan' => $data['keterangan'],
+            'file_bukti' => $request->file('file_bukti')?->store('bukti', 'local'),
+        ]);
+
+        return back()->with('sukses', 'Keterangan berhasil dikirim.');
+    }
+
+    private function magang(Request $request)
+    {
+        $pengajuan = $request->user()->magangAktif();
+
+        abort_unless($pengajuan, 403, 'Menu absen aktif saat kamu sedang magang.');
+
+        return $pengajuan;
+    }
+
+    private function cekBelumAbsen($pengajuan)
+    {
+        abort_unless(Absensi::hariKerja(today()), 403, 'Hari ini libur.');
+        abort_if($pengajuan->absensi()->whereDate('tanggal', today())->exists(), 403, 'Kamu sudah mengisi absen hari ini.');
+    }
+
+    private function bacaLokasi(Request $request, PeriodeMagang $aturan)
+    {
+        $data = $request->validate([
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
+            'akurasi' => 'nullable|numeric|min:0|max:1000000',
+            'alasan' => 'nullable|string|max:100',
+        ]);
+
+        $latitude = $data['latitude'] ?? null;
+        $longitude = $data['longitude'] ?? null;
+        $jarak = null;
+        $status = 'tidak_tersedia';
+
+        if ($latitude !== null) {
+            $jarak = $this->hitungJarak($latitude, $longitude);
+
+            if ($jarak <= $aturan->radius_meter) {
+                $status = 'valid';
+            } elseif ($jarak <= $aturan->radius_meter + $aturan->toleransi_meter) {
+                $status = 'toleransi';
+            } else {
+                $status = 'luar';
+            }
+        }
+
+        $perluAlasan = in_array($status, ['luar', 'tidak_tersedia']);
+
+        if ($perluAlasan && empty($data['alasan'])) {
+            throw ValidationException::withMessages(['alasan' => 'Pilih alasan terlebih dahulu.']);
+        }
+
+        return [
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'akurasi' => isset($data['akurasi']) ? (float) $data['akurasi'] : null,
+            'jarak' => $jarak,
+            'status' => $status,
+            'alasan' => $perluAlasan ? $data['alasan'] : null,
+        ];
+    }
+
+    private function hitungJarak($latitude, $longitude)
+    {
+        $lat1 = deg2rad(config('magang.latitude'));
+        $lat2 = deg2rad($latitude);
+        $selisihLat = $lat2 - $lat1;
+        $selisihLng = deg2rad($longitude - config('magang.longitude'));
+
+        $a = sin($selisihLat / 2) ** 2 + cos($lat1) * cos($lat2) * sin($selisihLng / 2) ** 2;
+
+        return (int) round(6371000 * 2 * asin(sqrt($a)));
+    }
+
+    private function cekJanggal(array $lokasi, PeriodeMagang $aturan)
+    {
+        if ($lokasi['akurasi'] === null) {
+            return null;
+        }
+
+        if ($lokasi['akurasi'] < 1) {
+            return 'Akurasi tidak wajar';
+        }
+
+        if ($lokasi['akurasi'] > $aturan->radius_meter + $aturan->toleransi_meter) {
+            return 'Akurasi lokasi rendah';
+        }
+
+        return null;
+    }
+}

@@ -1,0 +1,78 @@
+<?php
+
+use App\Http\Controllers\Admin\AbsensiController as AdminAbsensi;
+use App\Http\Controllers\Admin\BidangController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
+use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
+use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Mahasiswa\AbsensiController;
+use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
+use App\Http\Controllers\Mahasiswa\LogbookController;
+use App\Http\Controllers\Mahasiswa\PengajuanController;
+use App\Http\Controllers\Mahasiswa\ProfilController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'beranda')->name('beranda');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'formLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::get('/daftar', [AuthController::class, 'formDaftar'])->name('daftar');
+    Route::post('/daftar', [AuthController::class, 'daftar']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/dashboard', function () {
+        return redirect()->route(auth()->user()->role.'.dashboard');
+    })->name('dashboard');
+
+    Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
+        Route::get('/', [MahasiswaDashboard::class, 'index'])->name('dashboard');
+        Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
+        Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+
+        Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
+        Route::get('/pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
+        Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
+        Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
+        Route::put('/pengajuan/{pengajuan}', [PengajuanController::class, 'update'])->name('pengajuan.update');
+        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
+
+        Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi');
+        Route::post('/absensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk');
+        Route::post('/absensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang');
+        Route::post('/absensi/izin', [AbsensiController::class, 'izin'])->name('absensi.izin');
+
+        Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
+        Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');
+        Route::put('/logbook/{logbook}', [LogbookController::class, 'perbaiki'])->name('logbook.perbaiki');
+    });
+
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
+
+        Route::get('/pengajuan', [AdminPengajuan::class, 'index'])->name('pengajuan.index');
+        Route::get('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'show'])->name('pengajuan.show');
+        Route::put('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'update'])->name('pengajuan.update');
+        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
+
+        Route::get('/absensi', [AdminAbsensi::class, 'index'])->name('absensi');
+        Route::put('/absensi/{absensi}/tolak', [AdminAbsensi::class, 'tolak'])->name('absensi.tolak');
+        Route::get('/absensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
+
+        Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
+        Route::put('/logbook/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
+        Route::put('/logbook/{logbook}/perbaikan', [AdminLogbook::class, 'perbaikan'])->name('logbook.perbaikan');
+
+        Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
+        Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');
+        Route::put('/bidang/{bidang}', [BidangController::class, 'update'])->name('bidang.update');
+
+        Route::get('/pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan');
+        Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
+    });
+});

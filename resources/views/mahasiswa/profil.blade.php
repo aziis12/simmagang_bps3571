@@ -1,0 +1,45 @@
+@extends('layouts.mahasiswa')
+
+@section('judul', 'Profil')
+@section('subjudul', 'Data diri kamu')
+
+@section('konten')
+<div class="kartu">
+    <form method="POST" action="{{ route('mahasiswa.profil.update') }}">
+        @csrf
+        @method('PUT')
+        <div class="dua-kolom">
+            <label>Nama Lengkap
+                <input type="text" name="name" value="{{ old('name', $user->name) }}" required>
+            </label>
+            <label>Email
+                <input type="email" value="{{ $user->email }}" disabled>
+            </label>
+            <label>NIM
+                <input type="text" name="nim" value="{{ old('nim', $profil?->nim) }}" required>
+            </label>
+            <label>Nomor HP
+                <input type="tel" name="no_hp" value="{{ old('no_hp', $profil?->no_hp) }}" required>
+            </label>
+            <label>Universitas
+                <input type="text" name="universitas" value="{{ old('universitas', $profil?->universitas) }}" required>
+            </label>
+            <label>Jurusan
+                <input type="text" name="jurusan" value="{{ old('jurusan', $profil?->jurusan) }}" required>
+            </label>
+            <label>Semester
+                <input type="number" name="semester" value="{{ old('semester', $profil?->semester) }}" min="1" max="14">
+            </label>
+            <label>Alamat
+                <input type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}">
+            </label>
+        </div>
+        <button type="submit" class="tombol">Simpan</button>
+    </form>
+</div>
+
+<form method="POST" action="{{ route('logout') }}" class="hanya-hp">
+    @csrf
+    <button type="submit" class="tombol garis penuh"><i class="bi bi-box-arrow-left"></i> Keluar</button>
+</form>
+@endsection

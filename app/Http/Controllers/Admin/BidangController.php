@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\UnitKerja;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class BidangController extends Controller
+{
+    public function index()
+    {
+        $daftar = UnitKerja::orderBy('nama')->get();
+
+        return view('admin.bidang', compact('daftar'));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'nama' => 'required|string|max:100|unique:unit_kerja',
+        ]);
+
+        UnitKerja::create($data);
+
+        return back()->with('sukses', 'Bidang berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, UnitKerja $bidang)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:100', Rule::unique('unit_kerja')->ignore($bidang)],
+        ]);
+
+        $data['aktif'] = $request->boolean('aktif');
+        $bidang->update($data);
+
+        return back()->with('sukses', 'Bidang berhasil disimpan.');
+    }
+}
