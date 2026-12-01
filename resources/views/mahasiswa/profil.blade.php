@@ -38,6 +38,11 @@
     </form>
 </div>
 
+<div class="kartu">
+    <h3>Keamanan</h3>
+    <a href="{{ route('password') }}" class="tombol garis">Ganti Password</a>
+</div>
+
 <form method="POST" action="{{ route('logout') }}" class="hanya-hp">
     @csrf
     <button type="submit" class="tombol garis penuh"><i class="bi bi-box-arrow-left"></i> Keluar</button>

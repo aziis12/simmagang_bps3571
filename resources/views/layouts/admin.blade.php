@@ -32,6 +32,9 @@
             <a href="{{ route('admin.pengaturan') }}" class="{{ request()->routeIs('admin.pengaturan') ? 'aktif' : '' }}">
                 <i class="bi bi-gear"></i> Pengaturan
             </a>
+            <a href="{{ route('password') }}" class="{{ request()->routeIs('password') ? 'aktif' : '' }}">
+                <i class="bi bi-key"></i> Password
+            </a>
         </nav>
 
         <form method="POST" action="{{ route('logout') }}" class="keluar">
@@ -53,6 +56,13 @@
         </header>
 
         @include('partials.pesan')
+
+        @if (request()->routeIs('admin.dashboard') && Hash::check('admin12345', auth()->user()->password))
+            <div class="catatan">
+                Password admin masih bawaan. <a href="{{ route('password') }}">Ganti sekarang</a>
+            </div>
+        @endif
+
         @yield('konten')
     </main>
 </div>

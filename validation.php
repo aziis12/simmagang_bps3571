@@ -19,6 +19,9 @@ return [
     'numeric' => ':Attribute harus berupa angka.',
     'required_with' => ':Attribute wajib diisi.',
     'array' => ':Attribute tidak valid.',
+    'accepted' => ':Attribute harus dicentang.',
+    'current_password' => ':Attribute salah.',
+    'different' => ':Attribute harus berbeda dari :other.',
     'uploaded' => ':Attribute gagal diunggah. Pastikan ukurannya maksimal 2 MB.',
     'between' => [
         'numeric' => ':Attribute harus antara :min sampai :max.',
@@ -67,5 +70,7 @@ return [
         'keterangan' => 'keterangan',
         'file_bukti' => 'bukti',
         'kegiatan' => 'kegiatan',
+        'password_lama' => 'password lama',
+        'setuju' => 'persetujuan',
     ],
 ];

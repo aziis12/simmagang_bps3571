@@ -4,6 +4,8 @@
 @section('subjudul', today()->translatedFormat('l, d F Y'))
 
 @section('konten')
+@php($setuju = auth()->user()->magangAktif()->setuju_lokasi_pada)
+
 <div class="kartu">
     <h3>Absen Hari Ini</h3>
 
@@ -16,6 +18,8 @@
         @if ($hariIni->tinjauan === 'ditolak')
             <p>Ditolak oleh admin.</p>
         @endif
+    @elseif (! $setuju)
+        @include('partials.persetujuan')
     @else
         <div class="jam">
             <div><small>Masuk</small><strong>{{ $hariIni ? substr($hariIni->jam_masuk, 0, 5) : '--:--' }}</strong></div>
@@ -117,6 +121,15 @@
         </table>
     </div>
 </div>
+
+@if ($setuju)
+    <form method="POST" action="{{ route('mahasiswa.persetujuan.tarik') }}"
+        onsubmit="return confirm('Tarik persetujuan lokasi? Kamu tidak bisa absen sampai setuju lagi.')">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="tombol garis kecil">Tarik persetujuan lokasi</button>
+    </form>
+@endif
 
 <script src="{{ asset('js/absen.js') }}"></script>
 @endsection
