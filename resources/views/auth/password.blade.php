@@ -1,10 +1,11 @@
 @extends('layouts.'.auth()->user()->role)
 
-@section('judul', 'Ganti Password')
+@section('judul', 'Akun Saya')
 @section('subjudul', auth()->user()->email)
 
 @section('konten')
 <div class="kartu">
+    <h3>Ganti Password</h3>
     <form method="POST" action="{{ route('password.update') }}">
         @csrf
         @method('PUT')

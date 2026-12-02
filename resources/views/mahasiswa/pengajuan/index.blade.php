@@ -29,6 +29,12 @@
             <a href="{{ route('mahasiswa.pengajuan.berkas', [$item, 'surat']) }}" target="_blank" class="tombol garis">Lihat Surat</a>
             <a href="{{ route('mahasiswa.pengajuan.berkas', [$item, 'cv']) }}" target="_blank" class="tombol garis">Lihat CV</a>
 
+            @if ($item->status === 'diterima' && $item->file_loa)
+                <a href="{{ route('mahasiswa.pengajuan.loa', $item) }}" target="_blank" class="tombol">
+                    <i class="bi bi-download"></i> Unduh Surat LOA
+                </a>
+            @endif
+
             @if ($item->status === 'revisi')
                 <a href="{{ route('mahasiswa.pengajuan.edit', $item) }}" class="tombol">Perbaiki</a>
             @endif

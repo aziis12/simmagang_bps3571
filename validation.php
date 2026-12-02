@@ -38,7 +38,6 @@ return [
 
     'custom' => [
         'file_bukti' => ['mimes' => 'Bukti harus berupa file PDF atau foto.'],
-        'pilih' => ['required' => 'Centang minimal satu logbook.'],
     ],
 
     'attributes' => [
@@ -72,5 +71,6 @@ return [
         'kegiatan' => 'kegiatan',
         'password_lama' => 'password lama',
         'setuju' => 'persetujuan',
+        'file_loa' => 'surat LOA',
     ],
 ];

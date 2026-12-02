@@ -26,6 +26,10 @@
             <div><small>Pulang</small><strong>{{ $hariIni?->jam_pulang ? substr($hariIni->jam_pulang, 0, 5) : '--:--' }}</strong></div>
         </div>
 
+        @if ($hariIni?->pulang_cepat)
+            <p>Pulang cepat. {{ $hariIni->pulang_cepat }}</p>
+        @endif
+
         @if (! $hariIni || (! $hariIni->jam_pulang && $bolehPulang))
             <form method="POST" id="form-absen"
                 action="{{ $hariIni ? route('mahasiswa.absensi.pulang') : route('mahasiswa.absensi.masuk') }}"
@@ -59,29 +63,49 @@
 
         <p class="kecil">Batas masuk {{ substr($aturan->batas_masuk, 0, 5) }}. Lokasi hanya diambil saat tombol absen ditekan.</p>
     @endif
-</div>
 
-@if ($hariKerja && ! $hariIni)
-    <details class="kartu">
-        <summary>Tidak bisa hadir? Isi Sakit atau Izin</summary>
-        <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data">
-            @csrf
-            <label>Jenis
-                <select name="jenis">
-                    <option value="sakit">Sakit</option>
-                    <option value="izin">Izin</option>
-                </select>
-            </label>
-            <label>Keterangan
-                <textarea name="keterangan" rows="2" required>{{ old('keterangan') }}</textarea>
-            </label>
-            <label>Bukti (boleh kosong, PDF atau foto, maksimal 2 MB)
-                <input type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png">
-            </label>
-            <button type="submit" class="tombol">Kirim</button>
-        </form>
-    </details>
-@endif
+    @if ($hariKerja && ! $hariIni)
+        <details class="ajuan">
+            <summary class="tombol garis penuh"><i class="bi bi-heart-pulse"></i> Sakit / Izin</summary>
+            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data">
+                @csrf
+                <label>Jenis
+                    <select name="jenis">
+                        <option value="sakit">Sakit</option>
+                        <option value="izin">Izin</option>
+                    </select>
+                </label>
+                <label>Alasan
+                    <textarea name="keterangan" rows="2" required>{{ old('keterangan') }}</textarea>
+                </label>
+                <label>Bukti (boleh kosong, PDF atau foto, maksimal 2 MB)
+                    <input type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png">
+                </label>
+                <button type="submit" class="tombol">Kirim</button>
+            </form>
+        </details>
+    @endif
+
+    @if ($hariKerja && $hariIni?->jam_masuk && ! $hariIni->jam_pulang)
+        <details class="ajuan">
+            <summary class="tombol garis penuh"><i class="bi bi-box-arrow-right"></i> Izin Pulang Cepat</summary>
+            <form method="POST" action="{{ route('mahasiswa.absensi.pulang-cepat') }}"
+                onsubmit="return confirm('Kirim dan catat jam pulang sekarang?')">
+                @csrf
+                <label>Jenis
+                    <select name="jenis">
+                        <option value="sakit">Sakit</option>
+                        <option value="izin">Izin</option>
+                    </select>
+                </label>
+                <label>Alasan
+                    <textarea name="keterangan" rows="2" required></textarea>
+                </label>
+                <button type="submit" class="tombol">Kirim dan Pulang</button>
+            </form>
+        </details>
+    @endif
+</div>
 
 <div class="kartu">
     <h3>Riwayat</h3>
@@ -110,6 +134,10 @@
                         <td>{{ substr($baris['absen']?->jam_pulang ?? '-', 0, 5) }}</td>
                         <td>
                             <span class="status {{ $baris['status'] }}">{{ ucfirst($baris['status']) }}</span>
+
+                            @if ($baris['absen']?->pulang_cepat)
+                                <br><small>Pulang cepat</small>
+                            @endif
 
                             @if ($baris['absen']?->tinjauan === 'ditolak')
                                 <br><small>Ditolak admin</small>

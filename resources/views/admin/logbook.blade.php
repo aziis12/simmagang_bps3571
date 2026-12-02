@@ -12,18 +12,6 @@
     @endforeach
 </div>
 
-@if ($logbook->contains('status', 'menunggu'))
-    <form method="POST" action="{{ route('admin.logbook.setujui') }}" id="form-massal" class="kartu kepala-baris">
-        @csrf
-        @method('PUT')
-        <label class="centang">
-            <input type="checkbox" onclick="document.querySelectorAll('.pilih').forEach(kotak => kotak.checked = this.checked)">
-            Pilih semua
-        </label>
-        <button type="submit" class="tombol">Setujui yang Dicentang</button>
-    </form>
-@endif
-
 @forelse ($logbook as $item)
     @php($absen = $item->pengajuan->absensi->first(fn ($data) => $data->tanggal->isSameDay($item->tanggal)))
     <div class="kartu">
@@ -42,7 +30,7 @@
             @if (! $absen)
                 tidak ada
             @elseif ($absen->jam_masuk)
-                {{ $absen->status }}, masuk {{ substr($absen->jam_masuk, 0, 5) }}, pulang {{ substr($absen->jam_pulang ?? '-', 0, 5) }}
+                {{ $absen->status }}, masuk {{ substr($absen->jam_masuk, 0, 5) }}, pulang {{ substr($absen->jam_pulang ?? '-', 0, 5) }}{{ $absen->pulang_cepat ? ' (pulang cepat)' : '' }}
             @else
                 {{ $absen->status }}
             @endif
@@ -52,35 +40,30 @@
             <div class="catatan">Catatan perbaikan: {{ $item->catatan_admin }}</div>
         @endif
 
-        @if ($item->status !== 'disetujui')
-            <div class="aksi">
-                @if ($item->status === 'menunggu')
-                    <label class="centang">
-                        <input type="checkbox" class="pilih" name="pilih[]" value="{{ $item->id }}" form="form-massal">
-                        Pilih
-                    </label>
-                @endif
+        <input type="checkbox" id="perbaiki-{{ $item->id }}" class="buka" hidden>
 
-                <form method="POST" action="{{ route('admin.logbook.setujui') }}">
+        <div class="aksi">
+            @if ($item->status !== 'disetujui')
+                <form method="POST" action="{{ route('admin.logbook.setujui', $item) }}">
                     @csrf
                     @method('PUT')
-                    <input type="hidden" name="pilih[]" value="{{ $item->id }}">
-                    <button type="submit" class="tombol kecil">Setujui</button>
+                    <button type="submit" class="tombol kecil"><i class="bi bi-check-lg"></i> Setujui</button>
                 </form>
-            </div>
-        @endif
+            @endif
 
-        <details>
-            <summary>Minta perbaikan</summary>
-            <form method="POST" action="{{ route('admin.logbook.perbaikan', $item) }}">
-                @csrf
-                @method('PUT')
-                <label>Catatan
-                    <textarea name="catatan_admin" rows="2" maxlength="500" required></textarea>
-                </label>
-                <button type="submit" class="tombol kuning kecil">Kirim</button>
-            </form>
-        </details>
+            <label for="perbaiki-{{ $item->id }}" class="tombol kuning kecil">
+                <i class="bi bi-pencil"></i> Minta Perbaikan
+            </label>
+        </div>
+
+        <form method="POST" action="{{ route('admin.logbook.perbaikan', $item) }}" class="form-perbaiki">
+            @csrf
+            @method('PUT')
+            <label>Catatan untuk mahasiswa
+                <textarea name="catatan_admin" rows="2" maxlength="500" required></textarea>
+            </label>
+            <button type="submit" class="tombol kuning kecil">Kirim</button>
+        </form>
     </div>
 @empty
     <div class="kartu">

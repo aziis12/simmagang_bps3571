@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
 {
@@ -50,10 +51,20 @@ class PengajuanController extends Controller
             'status' => $pengajuan->status === 'diterima' ? 'required|in:diterima' : 'required|in:diterima,revisi,ditolak',
             'nama_pembimbing' => 'required_if:status,diterima|nullable|string|max:100',
             'catatan_admin' => 'required_if:status,revisi,ditolak|nullable|string|max:500',
+            'file_loa' => [
+                Rule::requiredIf($request->status === 'diterima' && ! $pengajuan->file_loa),
+                'nullable', 'file', 'mimes:pdf', 'max:2048',
+            ],
         ]);
 
         if ($data['status'] !== 'diterima') {
             $data['nama_pembimbing'] = null;
+        }
+
+        if ($request->hasFile('file_loa') && $data['status'] === 'diterima') {
+            $data['file_loa'] = $request->file('file_loa')->store('loa', 'local');
+        } else {
+            unset($data['file_loa']);
         }
 
         $pengajuan->update($data);
@@ -66,6 +77,13 @@ class PengajuanController extends Controller
         $file = $jenis === 'surat' ? $pengajuan->file_surat : $pengajuan->file_cv;
 
         return Storage::disk('local')->response($file);
+    }
+
+    public function loa(Pengajuan $pengajuan)
+    {
+        abort_unless($pengajuan->file_loa, 404);
+
+        return Storage::disk('local')->response($pengajuan->file_loa);
     }
 
     private function hitungTerbanyak(Pengajuan $pengajuan, $pesertaLain)

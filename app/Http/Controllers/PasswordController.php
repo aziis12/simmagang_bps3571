@@ -8,6 +8,10 @@ class PasswordController extends Controller
 {
     public function edit()
     {
+        if (auth()->user()->role === 'mahasiswa') {
+            return redirect()->route('mahasiswa.profil');
+        }
+
         return view('auth.password');
     }
 

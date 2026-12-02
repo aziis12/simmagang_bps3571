@@ -24,15 +24,7 @@
                     <i class="bi bi-journal-text"></i> Logbook
                 </a>
             @endif
-            <a href="{{ route('mahasiswa.profil') }}" class="{{ request()->routeIs('mahasiswa.profil') ? 'aktif' : '' }}">
-                <i class="bi bi-person"></i> Profil
-            </a>
         </nav>
-
-        <form method="POST" action="{{ route('logout') }}" class="keluar">
-            @csrf
-            <button type="submit"><i class="bi bi-box-arrow-left"></i> Keluar</button>
-        </form>
     </aside>
 
     <main class="konten">
@@ -41,7 +33,7 @@
                 <h1>@yield('judul')</h1>
                 <p>@yield('subjudul')</p>
             </div>
-            <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+            @include('partials.akun')
         </header>
 
         @include('partials.pesan')
@@ -65,9 +57,6 @@
                 <i class="bi bi-journal-text"></i><span>Logbook</span>
             </a>
         @endif
-        <a href="{{ route('mahasiswa.profil') }}" class="{{ request()->routeIs('mahasiswa.profil') ? 'aktif' : '' }}">
-            <i class="bi bi-person"></i><span>Profil</span>
-        </a>
     </nav>
 </div>
 @endsection

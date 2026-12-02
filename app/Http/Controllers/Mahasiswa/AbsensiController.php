@@ -102,6 +102,26 @@ class AbsensiController extends Controller
         return back()->with('sukses', 'Keterangan berhasil dikirim.');
     }
 
+    public function pulangCepat(Request $request)
+    {
+        $pengajuan = $this->magang($request);
+        $absen = $pengajuan->absensi()->whereDate('tanggal', today())->first();
+
+        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Izin pulang cepat tidak bisa dilakukan.');
+
+        $data = $request->validate([
+            'jenis' => 'required|in:sakit,izin',
+            'keterangan' => 'required|string|max:200',
+        ]);
+
+        $absen->update([
+            'jam_pulang' => now()->format('H:i:s'),
+            'pulang_cepat' => ucfirst($data['jenis']).': '.$data['keterangan'],
+        ]);
+
+        return back()->with('sukses', 'Izin pulang cepat tercatat. Semoga lekas membaik.');
+    }
+
     private function magang(Request $request)
     {
         $pengajuan = $request->user()->magangAktif();

@@ -29,6 +29,10 @@
     <div class="aksi">
         <a href="{{ route('admin.pengajuan.berkas', [$pengajuan, 'surat']) }}" target="_blank" class="tombol garis">Lihat Surat</a>
         <a href="{{ route('admin.pengajuan.berkas', [$pengajuan, 'cv']) }}" target="_blank" class="tombol garis">Lihat CV</a>
+
+        @if ($pengajuan->file_loa)
+            <a href="{{ route('admin.pengajuan.loa', $pengajuan) }}" target="_blank" class="tombol garis">Lihat LOA</a>
+        @endif
     </div>
 </div>
 
@@ -55,12 +59,15 @@
     <h3>Keputusan</h3>
 
     @if (in_array($pengajuan->status, ['diproses', 'diterima']))
-        <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}">
+        <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
             <label>Nama Pembimbing (wajib jika diterima)
                 <input type="text" name="nama_pembimbing" value="{{ old('nama_pembimbing', $pengajuan->nama_pembimbing) }}">
+            </label>
+            <label>Surat LOA (PDF, maksimal 2 MB){{ $pengajuan->file_loa ? '. Kosongkan jika tidak diganti' : ' - wajib jika diterima' }}
+                <input type="file" name="file_loa" accept=".pdf">
             </label>
             <label>Catatan (wajib jika revisi atau ditolak)
                 <textarea name="catatan_admin" rows="3">{{ old('catatan_admin', $pengajuan->status === 'diterima' ? $pengajuan->catatan_admin : '') }}</textarea>

@@ -36,6 +36,9 @@
 
                         <td>
                             {{ $absen?->keterangan }}
+                            @if ($absen?->pulang_cepat)
+                                <strong>{{ $absen->pulang_cepat }}</strong><br>
+                            @endif
                             <small>{{ $absen?->catatan_sistem }}</small>
 
                             @if ($absen?->file_bukti)

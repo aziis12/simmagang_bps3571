@@ -22,18 +22,11 @@ class LogbookController extends Controller
         return view('admin.logbook', compact('logbook', 'status'));
     }
 
-    public function setujui(Request $request)
+    public function setujui(Logbook $logbook)
     {
-        $data = $request->validate([
-            'pilih' => 'required|array',
-            'pilih.*' => 'integer',
-        ]);
+        $logbook->update(['status' => 'disetujui', 'catatan_admin' => null]);
 
-        $jumlah = Logbook::whereIn('id', $data['pilih'])
-            ->where('status', '!=', 'disetujui')
-            ->update(['status' => 'disetujui', 'catatan_admin' => null]);
-
-        return back()->with('sukses', $jumlah.' logbook disetujui.');
+        return back()->with('sukses', 'Logbook disetujui.');
     }
 
     public function perbaikan(Request $request, Logbook $logbook)

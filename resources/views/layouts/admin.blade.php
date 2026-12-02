@@ -32,15 +32,7 @@
             <a href="{{ route('admin.pengaturan') }}" class="{{ request()->routeIs('admin.pengaturan') ? 'aktif' : '' }}">
                 <i class="bi bi-gear"></i> Pengaturan
             </a>
-            <a href="{{ route('password') }}" class="{{ request()->routeIs('password') ? 'aktif' : '' }}">
-                <i class="bi bi-key"></i> Password
-            </a>
         </nav>
-
-        <form method="POST" action="{{ route('logout') }}" class="keluar">
-            @csrf
-            <button type="submit"><i class="bi bi-box-arrow-left"></i> Keluar</button>
-        </form>
     </aside>
 
     <label for="buka-menu" class="tirai"></label>
@@ -52,7 +44,7 @@
                 <h1>@yield('judul')</h1>
                 <p>@yield('subjudul')</p>
             </div>
-            <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+            @include('partials.akun')
         </header>
 
         @include('partials.pesan')

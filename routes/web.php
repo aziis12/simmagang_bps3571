@@ -49,11 +49,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
         Route::put('/pengajuan/{pengajuan}', [PengajuanController::class, 'update'])->name('pengajuan.update');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
+        Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 
         Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi');
         Route::post('/absensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk')->middleware(CekPersetujuan::class);
         Route::post('/absensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang')->middleware(CekPersetujuan::class);
         Route::post('/absensi/izin', [AbsensiController::class, 'izin'])->name('absensi.izin');
+        Route::post('/absensi/pulang-cepat', [AbsensiController::class, 'pulangCepat'])->name('absensi.pulang-cepat');
 
         Route::post('/persetujuan', [PersetujuanController::class, 'store'])->name('persetujuan.simpan');
         Route::delete('/persetujuan', [PersetujuanController::class, 'destroy'])->name('persetujuan.tarik');
@@ -70,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'show'])->name('pengajuan.show');
         Route::put('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'update'])->name('pengajuan.update');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
+        Route::get('/pengajuan/{pengajuan}/loa', [AdminPengajuan::class, 'loa'])->name('pengajuan.loa');
 
         Route::get('/absensi', [AdminAbsensi::class, 'index'])->name('absensi');
         Route::put('/absensi/{absensi}/tolak', [AdminAbsensi::class, 'tolak'])->name('absensi.tolak');
@@ -77,7 +80,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/absensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
-        Route::put('/logbook/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
+        Route::put('/logbook/{logbook}/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
         Route::put('/logbook/{logbook}/perbaikan', [AdminLogbook::class, 'perbaikan'])->name('logbook.perbaikan');
 
         Route::get('/tinjauan', [TinjauanController::class, 'index'])->name('tinjauan');

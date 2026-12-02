@@ -266,3 +266,30 @@ td input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
 
 /* Tahap 7 */
 .daftar + form { margin-top: 16px; }
+
+/* Tahap 8 */
+.kepala > div.akun { flex: none; }
+.akun { position: relative; }
+.akun .avatar { cursor: pointer; margin: 0; }
+.akun .lapis, .akun .menu-akun { display: none; }
+#buka-akun:checked ~ .lapis { display: block; position: fixed; inset: 0; margin: 0; z-index: 30; }
+#buka-akun:checked ~ .menu-akun {
+    display: block; position: absolute; right: 0; top: 54px; z-index: 31; width: 240px;
+    background: var(--putih); border: 1px solid var(--garis); border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(10, 108, 159, .16); padding: 8px;
+}
+.menu-akun .identitas { padding: 10px 12px; border-bottom: 1px solid var(--garis); margin-bottom: 6px; }
+.menu-akun .identitas strong, .menu-akun .identitas small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.menu-akun .identitas small { color: var(--abu); }
+.menu-akun a, .menu-akun button {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px 12px; border: 0; border-radius: 10px; background: none;
+    font: inherit; font-weight: 600; color: var(--teks); cursor: pointer;
+}
+.menu-akun a:hover, .menu-akun button:hover { background: var(--biru-muda); color: var(--biru); }
+summary.tombol { list-style: none; text-align: center; }
+summary.tombol::-webkit-details-marker { display: none; }
+.kartu details.ajuan { margin-top: 12px; }
+.aksi label.tombol { margin: 0; }
+.form-perbaiki { display: none; margin-top: 14px; }
+.buka:checked ~ .form-perbaiki { display: block; }

@@ -85,6 +85,13 @@ class PengajuanController extends Controller
         return Storage::disk('local')->response($file);
     }
 
+    public function loa(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless($pengajuan->user_id === $request->user()->id && $pengajuan->status === 'diterima' && $pengajuan->file_loa, 404);
+
+        return Storage::disk('local')->response($pengajuan->file_loa);
+    }
+
     private function validasi(Request $request, string $aturanFile)
     {
         return $request->validate([

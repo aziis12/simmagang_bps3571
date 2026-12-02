@@ -1,7 +1,7 @@
 @extends('layouts.mahasiswa')
 
 @section('judul', 'Profil')
-@section('subjudul', 'Data diri kamu')
+@section('subjudul', 'Data diri dan password')
 
 @section('konten')
 <div class="kartu">
@@ -39,12 +39,22 @@
 </div>
 
 <div class="kartu">
-    <h3>Keamanan</h3>
-    <a href="{{ route('password') }}" class="tombol garis">Ganti Password</a>
+    <h3>Ganti Password</h3>
+    <form method="POST" action="{{ route('password.update') }}">
+        @csrf
+        @method('PUT')
+        <label>Password Lama
+            <input type="password" name="password_lama" required>
+        </label>
+        <div class="dua-kolom">
+            <label>Password Baru (minimal 8 karakter)
+                <input type="password" name="password" minlength="8" required>
+            </label>
+            <label>Ulangi Password Baru
+                <input type="password" name="password_confirmation" minlength="8" required>
+            </label>
+        </div>
+        <button type="submit" class="tombol">Ganti Password</button>
+    </form>
 </div>
-
-<form method="POST" action="{{ route('logout') }}" class="hanya-hp">
-    @csrf
-    <button type="submit" class="tombol garis penuh"><i class="bi bi-box-arrow-left"></i> Keluar</button>
-</form>
 @endsection
