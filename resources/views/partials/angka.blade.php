@@ -1,0 +1,1 @@
+<span class="angka" data-badge="{{ $kunci }}" @if (empty($badge[$kunci])) hidden @endif>{{ $badge[$kunci] ?? 0 }}</span>

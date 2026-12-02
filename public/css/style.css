@@ -293,3 +293,24 @@ summary.tombol::-webkit-details-marker { display: none; }
 .aksi label.tombol { margin: 0; }
 .form-perbaiki { display: none; margin-top: 14px; }
 .buka:checked ~ .form-perbaiki { display: block; }
+
+/* Tahap 9 */
+.angka {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+    display: inline-grid; place-items: center; line-height: 1;
+    background: #d93838; color: var(--putih); font-size: 12px; font-weight: 700;
+}
+.angka[hidden] { display: none; }
+.menu a .angka { margin-left: auto; }
+.lonceng {
+    position: relative; width: 44px; height: 44px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 20px;
+    background: var(--putih); border: 1px solid var(--garis); color: var(--biru);
+}
+.lonceng .angka { position: absolute; top: -5px; right: -5px; }
+.nav-bawah a { position: relative; }
+.nav-bawah .angka { position: absolute; top: 0; right: 18%; }
+.notif { display: block; padding: 14px 12px; margin-top: 10px; border-radius: 12px; border: 1px solid var(--garis); color: var(--teks); }
+.notif.baru { background: var(--biru-muda); border-color: var(--biru); }
+.notif p { margin: 2px 0 4px; }
+.notif small { color: var(--abu); }

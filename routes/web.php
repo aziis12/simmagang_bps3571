@@ -15,7 +15,9 @@ use App\Http\Controllers\Mahasiswa\LogbookController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
 use App\Http\Controllers\Mahasiswa\PersetujuanController;
 use App\Http\Controllers\Mahasiswa\ProfilController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PushController;
 use App\Http\Middleware\CekPersetujuan;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +39,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/password', [PasswordController::class, 'edit'])->name('password');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update')->middleware('throttle:5,1');
+
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+    Route::get('/notifikasi/hitung', [NotifikasiController::class, 'hitung'])->name('notifikasi.hitung');
+    Route::get('/notifikasi/{notifikasi}/buka', [NotifikasiController::class, 'buka'])->name('notifikasi.buka');
+    Route::put('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+
+    Route::post('/push/langganan', [PushController::class, 'simpan'])->name('push.simpan');
+    Route::post('/push/uji', [PushController::class, 'uji'])->name('push.uji');
 
     Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/', [MahasiswaDashboard::class, 'index'])->name('dashboard');

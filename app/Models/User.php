@@ -43,6 +43,11 @@ class User extends Authenticatable
             ->first();
     }
 
+        public function notifikasi()
+    {
+        return $this->hasMany(Notifikasi::class);
+    }
+    
     public function bisaMengajukan()
     {
         foreach ($this->pengajuan as $item) {

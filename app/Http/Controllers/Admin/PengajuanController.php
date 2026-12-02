@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Notifikasi;
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
@@ -67,7 +68,19 @@ class PengajuanController extends Controller
             unset($data['file_loa']);
         }
 
+        $statusLama = $pengajuan->status;
+
         $pengajuan->update($data);
+
+        if ($statusLama !== $data['status']) {
+            [$judul, $isi] = match ($data['status']) {
+                'diterima' => ['Selamat, kamu diterima magang', 'Surat LOA bisa diunduh di halaman Pengajuan.'],
+                'revisi' => ['Pengajuan perlu direvisi', $data['catatan_admin'] ?? ''],
+                'ditolak' => ['Pengajuan ditolak', $data['catatan_admin'] ?? ''],
+            };
+
+            Notifikasi::kirim($pengajuan->user, $judul, $isi, route('mahasiswa.pengajuan.index', [], false));
+        }
 
         return back()->with('sukses', 'Keputusan berhasil disimpan.');
     }

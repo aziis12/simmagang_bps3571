@@ -3,7 +3,10 @@
 @section('isi')
 @php($magang = auth()->user()->magangAktif())
 @php($dimulai = auth()->user()->magangDimulai())
-<div class="panel panel-mahasiswa">
+<div class="panel panel-mahasiswa"
+    data-notif="{{ route('notifikasi.hitung') }}"
+    data-push-kunci="{{ config('push.public') }}"
+    data-push-simpan="{{ route('push.simpan') }}">
     <aside class="sidebar">
         @include('partials.logo')
 
@@ -13,6 +16,7 @@
             </a>
             <a href="{{ route('mahasiswa.pengajuan.index') }}" class="{{ request()->routeIs('mahasiswa.pengajuan.*') ? 'aktif' : '' }}">
                 <i class="bi bi-file-earmark-text"></i> Pengajuan
+                @include('partials.angka', ['kunci' => 'pengajuan'])
             </a>
             @if ($magang)
                 <a href="{{ route('mahasiswa.absensi') }}" class="{{ request()->routeIs('mahasiswa.absensi') ? 'aktif' : '' }}">
@@ -22,6 +26,7 @@
             @if ($dimulai)
                 <a href="{{ route('mahasiswa.logbook') }}" class="{{ request()->routeIs('mahasiswa.logbook') ? 'aktif' : '' }}">
                     <i class="bi bi-journal-text"></i> Logbook
+                    @include('partials.angka', ['kunci' => 'logbook'])
                 </a>
             @endif
         </nav>
@@ -33,10 +38,12 @@
                 <h1>@yield('judul')</h1>
                 <p>@yield('subjudul')</p>
             </div>
+            @include('partials.lonceng')
             @include('partials.akun')
         </header>
 
         @include('partials.pesan')
+        @include('partials.push')
         @yield('konten')
     </main>
 
@@ -46,6 +53,7 @@
         </a>
         <a href="{{ route('mahasiswa.pengajuan.index') }}" class="{{ request()->routeIs('mahasiswa.pengajuan.*') ? 'aktif' : '' }}">
             <i class="bi bi-file-earmark-text"></i><span>Pengajuan</span>
+            @include('partials.angka', ['kunci' => 'pengajuan'])
         </a>
         @if ($magang)
             <a href="{{ route('mahasiswa.absensi') }}" class="{{ request()->routeIs('mahasiswa.absensi') ? 'aktif' : '' }}">
@@ -55,8 +63,11 @@
         @if ($dimulai)
             <a href="{{ route('mahasiswa.logbook') }}" class="{{ request()->routeIs('mahasiswa.logbook') ? 'aktif' : '' }}">
                 <i class="bi bi-journal-text"></i><span>Logbook</span>
+                @include('partials.angka', ['kunci' => 'logbook'])
             </a>
         @endif
     </nav>
 </div>
+<script src="{{ asset('js/notif.js') }}"></script>
+<script src="{{ asset('js/push.js') }}"></script>
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Logbook;
+use App\Models\Notifikasi;
 use Illuminate\Http\Request;
 
 class LogbookController extends Controller
@@ -34,6 +35,13 @@ class LogbookController extends Controller
         $data = $request->validate(['catatan_admin' => 'required|string|max:500']);
 
         $logbook->update($data + ['status' => 'perbaikan']);
+
+            Notifikasi::kirim(
+            $logbook->pengajuan->user,
+            'Logbook perlu diperbaiki',
+            $data['catatan_admin'],
+            route('mahasiswa.logbook', [], false)
+        );
 
         return back()->with('sukses', 'Permintaan perbaikan dikirim.');
     }

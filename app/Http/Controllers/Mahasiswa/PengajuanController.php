@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Models\Notifikasi;
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use App\Models\PeriodeMagang;
@@ -40,7 +41,13 @@ class PengajuanController extends Controller
         $data['file_cv'] = $request->file('file_cv')->store('cv', 'local');
         $data['periode_magang_id'] = PeriodeMagang::where('aktif', true)->firstOrFail()->id;
 
-        $request->user()->pengajuan()->create($data);
+        $pengajuan = $request->user()->pengajuan()->create($data);
+
+        Notifikasi::kirimKeAdmin(
+            'Ada pengajuan baru',
+            $request->user()->name.' mengajukan magang.',
+            route('admin.pengajuan.show', $pengajuan, false)
+        );
 
         return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Pengajuan berhasil dikirim.');
     }
@@ -72,6 +79,12 @@ class PengajuanController extends Controller
 
         $data['status'] = 'diajukan';
         $pengajuan->update($data);
+
+        Notifikasi::kirimKeAdmin(
+            'Pengajuan sudah diperbaiki',
+            $request->user()->name.' mengirim perbaikan pengajuan.',
+            route('admin.pengajuan.show', $pengajuan, false)
+        );
 
         return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Perbaikan berhasil dikirim.');
     }
