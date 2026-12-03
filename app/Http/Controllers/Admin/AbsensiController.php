@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Pengajuan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,8 +13,13 @@ class AbsensiController extends Controller
 {
     public function index(Request $request)
     {
-        $request->validate(['tanggal' => 'nullable|date']);
+        $request->validate([
+            'tanggal' => 'nullable|date',
+            'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+        ]);
+
         $tanggal = $request->date('tanggal') ?? today();
+        $bulan = Carbon::createFromFormat('!Y-m', $request->query('bulan') ?: today()->format('Y-m'));
 
         $peserta = Pengajuan::with(['user', 'absensi' => fn ($query) => $query->whereDate('tanggal', $tanggal)])
             ->where('status', 'diterima')
@@ -22,8 +28,9 @@ class AbsensiController extends Controller
             ->get();
 
         $hariKerja = Absensi::hariKerja($tanggal);
+        $pesertaBulan = Pengajuan::pesertaBulan($bulan);
 
-        return view('admin.absensi', compact('peserta', 'tanggal', 'hariKerja'));
+        return view('admin.absensi', compact('peserta', 'tanggal', 'hariKerja', 'bulan', 'pesertaBulan'));
     }
 
     public function tolak(Absensi $absensi)

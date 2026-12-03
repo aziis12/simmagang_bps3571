@@ -18,6 +18,18 @@ class Pengajuan extends Model
         ];
     }
 
+    public static function pesertaBulan($bulan)
+    {
+        return static::with(['user.profil', 'absensi', 'logbook'])
+            ->where('status', 'diterima')
+            ->whereDate('tanggal_mulai', '<=', $bulan->copy()->endOfMonth()->toDateString())
+            ->whereDate('tanggal_mulai', '<=', today()->toDateString())
+            ->whereDate('tanggal_selesai', '>=', $bulan->toDateString())
+            ->get()
+            ->sortBy(fn ($item) => $item->user->name)
+            ->values();
+    }
+
     public function labelStatus()
     {
         if ($this->status === 'diterima' && $this->tanggal_selesai->lt(today())) {
@@ -53,6 +65,38 @@ class Pengajuan extends Model
         }
 
         return array_reverse($rekap);
+    }
+
+    public function rekapBulan($bulan)
+    {
+        $awal = $bulan->copy()->startOfMonth()->max($this->tanggal_mulai);
+        $akhir = $bulan->copy()->endOfMonth()->min($this->tanggal_selesai)->min(today());
+        $catatan = $this->absensi->keyBy(fn ($absen) => $absen->tanggal->toDateString());
+        $rekap = [];
+
+        for ($tanggal = $awal->copy(); $tanggal->lte($akhir); $tanggal->addDay()) {
+            if (! Absensi::hariKerja($tanggal)) {
+                continue;
+            }
+
+            $absen = $catatan->get($tanggal->toDateString());
+
+            $rekap[] = [
+                'tanggal' => $tanggal->copy(),
+                'status' => $absen?->status ?? ($tanggal->lt(today()) ? 'alpa' : 'belum'),
+                'absen' => $absen,
+            ];
+        }
+
+        return $rekap;
+    }
+
+    public function logbookBulan($bulan)
+    {
+        return $this->logbook
+            ->filter(fn ($item) => $item->tanggal->isSameMonth($bulan))
+            ->sortBy('tanggal')
+            ->values();
     }
 
     public function user()

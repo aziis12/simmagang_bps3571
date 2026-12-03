@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #222; }
+        h1 { font-size: 14px; text-align: center; margin: 0; }
+        .sub { text-align: center; margin: 3px 0 16px; color: #555; }
+        h2 { font-size: 11px; margin: 14px 0 5px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+        th { background: #e6f4fb; }
+        .data td { border: 0; padding: 2px 4px; }
+        .tengah { text-align: center; }
+        .ttd { width: 200px; margin: 30px 0 0 auto; text-align: center; }
+        .kecil { color: #777; font-size: 9px; }
+    </style>
+</head>
+<body>
+@php($rekap = collect($pengajuan->rekapBulan($bulan)))
+@php($logbook = $pengajuan->logbookBulan($bulan))
+@php($profil = $pengajuan->user->profil)
+
+<h1>LAPORAN KEHADIRAN DAN KEGIATAN MAGANG</h1>
+<p class="sub">BPS Kota Kediri - {{ $bulan->copy()->locale('id')->translatedFormat('F Y') }}</p>
+
+<table class="data">
+    <tr><td width="110">Nama</td><td>: {{ $pengajuan->user->name }}</td></tr>
+    <tr><td>NIM</td><td>: {{ $profil?->nim }}</td></tr>
+    <tr><td>Universitas</td><td>: {{ $profil?->universitas }}</td></tr>
+    <tr><td>Jurusan</td><td>: {{ $profil?->jurusan }}</td></tr>
+    <tr><td>Periode magang</td><td>: {{ $pengajuan->tanggal_mulai->copy()->locale('id')->translatedFormat('d F Y') }} - {{ $pengajuan->tanggal_selesai->copy()->locale('id')->translatedFormat('d F Y') }}</td></tr>
+    <tr><td>Pembimbing</td><td>: {{ $pengajuan->nama_pembimbing }}</td></tr>
+</table>
+
+<h2>Ringkasan Kehadiran</h2>
+<table>
+    <tr>
+        <th class="tengah">Hadir</th>
+        <th class="tengah">Terlambat</th>
+        <th class="tengah">Sakit</th>
+        <th class="tengah">Izin</th>
+        <th class="tengah">Alpa</th>
+        <th class="tengah">Logbook</th>
+    </tr>
+    <tr>
+        @foreach (['hadir', 'terlambat', 'sakit', 'izin', 'alpa'] as $status)
+            <td class="tengah">{{ $rekap->where('status', $status)->count() }}</td>
+        @endforeach
+        <td class="tengah">{{ $logbook->count() }}</td>
+    </tr>
+</table>
+
+<h2>Absensi Harian</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Tanggal</th>
+            <th>Masuk</th>
+            <th>Pulang</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse ($rekap as $baris)
+            @php($absen = $baris['absen'])
+            <tr>
+                <td>{{ $baris['tanggal']->copy()->locale('id')->translatedFormat('D, d M Y') }}</td>
+                <td>{{ substr($absen?->jam_masuk ?? '-', 0, 5) }}</td>
+                <td>{{ substr($absen?->jam_pulang ?? '-', 0, 5) }}</td>
+                <td>{{ ucfirst($baris['status']) }}</td>
+                <td>
+                    {{ $absen?->keterangan }}
+                    @if ($absen?->pulang_cepat) {{ $absen->pulang_cepat }} @endif
+                    @if ($absen?->tinjauan === 'ditolak') (Ditolak admin) @endif
+                    @foreach ($absen?->daftarTanda() ?? [] as $tanda)
+                        <div class="kecil">{{ $tanda }}</div>
+                    @endforeach
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="5">Tidak ada hari kerja pada bulan ini.</td></tr>
+        @endforelse
+    </tbody>
+</table>
+
+<h2>Logbook Kegiatan</h2>
+<table>
+    <thead>
+        <tr>
+            <th width="80">Tanggal</th>
+            <th>Kegiatan</th>
+            <th width="60">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse ($logbook as $item)
+            <tr>
+                <td>{{ $item->tanggal->copy()->locale('id')->translatedFormat('d M Y') }}</td>
+                <td>{!! nl2br(e($item->kegiatan)) !!}</td>
+                <td>{{ ucfirst($item->status) }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="3">Belum ada logbook pada bulan ini.</td></tr>
+        @endforelse
+    </tbody>
+</table>
+
+<div class="ttd">
+    Kediri, {{ today()->locale('id')->translatedFormat('d F Y') }}<br>
+    Pembimbing,<br><br><br><br>
+    {{ $pengajuan->nama_pembimbing ?? '(................................)' }}
+</div>
+</body>
+</html>

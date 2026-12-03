@@ -314,3 +314,6 @@ summary.tombol::-webkit-details-marker { display: none; }
 .notif.baru { background: var(--biru-muda); border-color: var(--biru); }
 .notif p { margin: 2px 0 4px; }
 .notif small { color: var(--abu); }
+
+/* Tahap 10 */
+.baris input[type="month"] { width: auto; margin: 0; }

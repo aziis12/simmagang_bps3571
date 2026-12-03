@@ -3,10 +3,10 @@
 use App\Http\Controllers\Admin\AbsensiController as AdminAbsensi;
 use App\Http\Controllers\Admin\BidangController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
 use App\Http\Controllers\Admin\PengaturanController;
-use App\Http\Controllers\Admin\RekapController;
 use App\Http\Controllers\Admin\TinjauanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
@@ -89,15 +89,15 @@ Route::middleware('auth')->group(function () {
         Route::put('/absensi/{absensi}/batal', [AdminAbsensi::class, 'batal'])->name('absensi.batal');
         Route::get('/absensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
+        Route::get('/laporan/{bulan}', [LaporanController::class, 'semua'])->name('laporan.semua')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
+        Route::get('/laporan/{bulan}/{pengajuan}', [LaporanController::class, 'satu'])->name('laporan.satu')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
+
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
         Route::put('/logbook/{logbook}/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
         Route::put('/logbook/{logbook}/perbaikan', [AdminLogbook::class, 'perbaikan'])->name('logbook.perbaikan');
 
         Route::get('/tinjauan', [TinjauanController::class, 'index'])->name('tinjauan');
         Route::put('/tinjauan', [TinjauanController::class, 'update'])->name('tinjauan.update');
-
-        Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
-        Route::get('/rekap/{pengajuan}', [RekapController::class, 'show'])->name('rekap.show');
 
         Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
         Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');

@@ -56,7 +56,7 @@
                             <tr>
                                 <td><input type="checkbox" class="pilih" name="pilih[]" value="{{ $absen->id }}"></td>
                                 <td>
-                                    <a href="{{ route('admin.rekap.show', $absen->pengajuan) }}">{{ $absen->pengajuan->user->name }}</a><br>
+                                    {{ $absen->pengajuan->user->name }}<br>
                                     <small>{{ $absen->tanggal->format('d/m/Y') }}</small>
                                 </td>
                                 <td>
