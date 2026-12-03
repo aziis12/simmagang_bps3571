@@ -57,32 +57,35 @@
 </x-kartu>
 
 <x-kartu judul="Keputusan">
-    @if (in_array($pengajuan->status, ['diproses', 'diterima']))
+    @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
         <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}" enctype="multipart/form-data" class="mt-3">
             @csrf
             @method('PUT')
 
             <x-input label="Nama Pembimbing (wajib jika diterima)" type="text" name="nama_pembimbing"
-                value="{{ old('nama_pembimbing', $pengajuan->nama_pembimbing) }}" />
+                value="{{ old('nama_pembimbing') }}" />
 
-            <x-input :label="'Surat LOA (PDF, maksimal 2 MB)'.($pengajuan->file_loa ? '. Kosongkan jika tidak diganti' : ' - wajib jika diterima')"
-                type="file" name="file_loa" accept=".pdf" />
+            <x-input label="Surat LOA (PDF, maksimal 2 MB, wajib jika diterima)" type="file" name="file_loa" accept=".pdf" />
 
-            <x-textarea label="Catatan (wajib jika revisi atau ditolak)" name="catatan_admin" rows="3">{{ old('catatan_admin', $pengajuan->status === 'diterima' ? $pengajuan->catatan_admin : '') }}</x-textarea>
+            <x-textarea label="Catatan (wajib jika ditolak)" name="catatan_admin" rows="3">{{ old('catatan_admin') }}</x-textarea>
 
             <div class="mt-4 flex flex-wrap gap-2">
-                @if ($pengajuan->status === 'diterima')
-                    <x-tombol name="status" value="diterima">Simpan Perubahan</x-tombol>
-                @else
-                    <x-tombol name="status" value="diterima">Terima</x-tombol>
-                    <x-tombol gaya="kuning" name="status" value="revisi">Minta Revisi</x-tombol>
-                    <x-tombol gaya="merah" name="status" value="ditolak">Tolak</x-tombol>
-                @endif
+                <x-tombol name="status" value="diterima"
+                    onclick="return confirm('Terima pengajuan ini?')">Terima</x-tombol>
+                <x-tombol gaya="merah" name="status" value="ditolak"
+                    onclick="return confirm('Tolak pengajuan ini?')">Tolak</x-tombol>
             </div>
         </form>
+    @elseif ($pengajuan->status === 'diterima')
+        <p class="text-abu">Pengajuan ini sudah diterima.</p>
+        <p class="text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
+
+        @if ($pengajuan->catatan_admin)
+            <x-catatan><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
+        @endif
     @else
-        <p class="text-abu">{{ $pengajuan->status === 'revisi' ? 'Menunggu perbaikan dari mahasiswa.' : 'Pengajuan ini sudah ditolak.' }}</p>
-        <x-catatan><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
+        <p class="text-abu">Pengajuan ini sudah ditolak.</p>
+        <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
     @endif
 </x-kartu>
 @endsection

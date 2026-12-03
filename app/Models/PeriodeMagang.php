@@ -14,4 +14,26 @@ class PeriodeMagang extends Model
     {
         return $this->hasMany(Pengajuan::class);
     }
+
+    public function jumlahTerisi(): int
+    {
+        return $this->pengajuan()
+            ->where('status', 'diterima')
+            ->whereDate('tanggal_selesai', '>=', today())
+            ->count();
+    }
+
+    public function sisaKuota(): ?int
+    {
+        if ($this->kuota === null) {
+            return null;
+        }
+
+        return max($this->kuota - $this->jumlahTerisi(), 0);
+    }
+
+    public function penuh(): bool
+    {
+        return $this->kuota !== null && $this->sisaKuota() <= 0;
+    }
 }

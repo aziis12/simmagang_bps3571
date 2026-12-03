@@ -4,7 +4,6 @@
 @section('subjudul', today()->translatedFormat('l, d F Y'))
 
 @section('konten')
-@php($setuju = auth()->user()->magangAktif()->setuju_lokasi_pada)
 @php($lipat = 'block cursor-pointer list-none rounded-xl border-2 border-biru px-5 py-2 text-center font-semibold text-biru hover:bg-biru-muda [&::-webkit-details-marker]:hidden')
 
 <x-kartu judul="Absen Hari Ini">
@@ -17,8 +16,6 @@
         @if ($hariIni->tinjauan === 'ditolak')
             <p class="text-abu">Ditolak oleh admin.</p>
         @endif
-    @elseif (! $setuju)
-        @include('partials.persetujuan')
     @else
         <div class="mt-3 mb-4 grid grid-cols-2 gap-3 text-center">
             @foreach (['Masuk' => $hariIni?->jam_masuk, 'Pulang' => $hariIni?->jam_pulang] as $nama => $jam)
@@ -64,7 +61,7 @@
             <p class="text-abu">Absen hari ini sudah lengkap.</p>
         @endif
 
-        <p class="mt-3 text-sm text-abu">Batas masuk {{ substr($aturan->batas_masuk, 0, 5) }}. Lokasi hanya diambil saat tombol absen ditekan.</p>
+        <p class="mt-3 text-sm text-abu">Batas masuk {{ substr($aturan->batas_masuk, 0, 5) }}. Browser akan meminta izin lokasi saat tombol absen ditekan, dan lokasi hanya diambil saat itu.</p>
     @endif
 
     @if ($hariKerja && ! $hariIni)
@@ -138,13 +135,4 @@
         </tbody>
     </x-tabel>
 </x-kartu>
-
-@if ($setuju)
-    <form method="POST" action="{{ route('mahasiswa.persetujuan.tarik') }}"
-        onsubmit="return confirm('Tarik persetujuan lokasi? Kamu tidak bisa absen sampai setuju lagi.')">
-        @csrf
-        @method('DELETE')
-        <x-tombol gaya="garis" kecil>Tarik persetujuan lokasi</x-tombol>
-    </form>
-@endif
 @endsection

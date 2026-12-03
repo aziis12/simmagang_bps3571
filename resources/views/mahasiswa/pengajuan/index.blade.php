@@ -4,7 +4,11 @@
 @section('subjudul', 'Pengajuan magang kamu')
 
 @section('konten')
-@if ($user->bisaMengajukan())
+@if ($periode)
+    @include('partials.kuota')
+@endif
+
+@if ($user->bisaMengajukan() && ! $periode?->penuh())
     <x-tombol class="mb-5" :href="route('mahasiswa.pengajuan.create')">
         <i class="bi bi-plus-lg"></i> Ajukan Magang
     </x-tombol>
@@ -24,8 +28,8 @@
             @endif
         </div>
 
-        @if ($item->catatan_admin && ! in_array($item->status, ['diajukan', 'diproses']))
-            <x-catatan><strong>Catatan admin:</strong> {{ $item->catatan_admin }}</x-catatan>
+        @if ($item->catatan_admin && in_array($item->status, ['diterima', 'ditolak']))
+            <x-catatan :merah="$item->status === 'ditolak'"><strong>Catatan admin:</strong> {{ $item->catatan_admin }}</x-catatan>
         @endif
 
         <div class="mt-4 flex flex-wrap gap-2">
@@ -36,10 +40,6 @@
                 <x-tombol :href="route('mahasiswa.pengajuan.loa', $item)" target="_blank">
                     <i class="bi bi-download"></i> Unduh Surat LOA
                 </x-tombol>
-            @endif
-
-            @if ($item->status === 'revisi')
-                <x-tombol :href="route('mahasiswa.pengajuan.edit', $item)">Perbaiki</x-tombol>
             @endif
         </div>
     </x-kartu>

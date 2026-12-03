@@ -13,12 +13,10 @@ use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
 use App\Http\Controllers\Mahasiswa\LogbookController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
-use App\Http\Controllers\Mahasiswa\PersetujuanController;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PushController;
-use App\Http\Middleware\CekPersetujuan;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'beranda')->name('beranda');
@@ -56,19 +54,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
         Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
-        Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
-        Route::put('/pengajuan/{pengajuan}', [PengajuanController::class, 'update'])->name('pengajuan.update');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 
         Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi');
-        Route::post('/absensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk')->middleware(CekPersetujuan::class);
-        Route::post('/absensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang')->middleware(CekPersetujuan::class);
+        Route::post('/absensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk');
+        Route::post('/absensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang');
         Route::post('/absensi/izin', [AbsensiController::class, 'izin'])->name('absensi.izin');
         Route::post('/absensi/pulang-cepat', [AbsensiController::class, 'pulangCepat'])->name('absensi.pulang-cepat');
-
-        Route::post('/persetujuan', [PersetujuanController::class, 'store'])->name('persetujuan.simpan');
-        Route::delete('/persetujuan', [PersetujuanController::class, 'destroy'])->name('persetujuan.tarik');
 
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');

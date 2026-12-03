@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Notifikasi;
 use App\Http\Controllers\Controller;
+use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -46,43 +46,45 @@ class PengajuanController extends Controller
 
     public function update(Request $request, Pengajuan $pengajuan)
     {
-        abort_unless(in_array($pengajuan->status, ['diajukan', 'diproses', 'diterima']), 403);
+        abort_unless(in_array($pengajuan->status, ['diajukan', 'diproses']), 403, 'Pengajuan ini sudah diputuskan.');
 
         $data = $request->validate([
-            'status' => $pengajuan->status === 'diterima' ? 'required|in:diterima' : 'required|in:diterima,revisi,ditolak',
+            'status' => 'required|in:diterima,ditolak',
             'nama_pembimbing' => 'required_if:status,diterima|nullable|string|max:100',
-            'catatan_admin' => 'required_if:status,revisi,ditolak|nullable|string|max:500',
+            'catatan_admin' => 'required_if:status,ditolak|nullable|string|max:500',
             'file_loa' => [
-                Rule::requiredIf($request->status === 'diterima' && ! $pengajuan->file_loa),
+                Rule::requiredIf($request->status === 'diterima'),
                 'nullable', 'file', 'mimes:pdf', 'max:2048',
             ],
         ]);
 
-        if ($data['status'] !== 'diterima') {
-            $data['nama_pembimbing'] = null;
-        }
-
-        if ($request->hasFile('file_loa') && $data['status'] === 'diterima') {
+        if ($data['status'] === 'diterima') {
             $data['file_loa'] = $request->file('file_loa')->store('loa', 'local');
         } else {
+            $data['nama_pembimbing'] = null;
             unset($data['file_loa']);
         }
 
-        $statusLama = $pengajuan->status;
-
         $pengajuan->update($data);
 
-        if ($statusLama !== $data['status']) {
-            [$judul, $isi] = match ($data['status']) {
-                'diterima' => ['Selamat, kamu diterima magang', 'Surat LOA bisa diunduh di halaman Pengajuan.'],
-                'revisi' => ['Pengajuan perlu direvisi', $data['catatan_admin'] ?? ''],
-                'ditolak' => ['Pengajuan ditolak', $data['catatan_admin'] ?? ''],
-            };
-
-            Notifikasi::kirim($pengajuan->user, $judul, $isi, route('mahasiswa.pengajuan.index', [], false));
+        if ($data['status'] === 'diterima') {
+            Notifikasi::kirim(
+                $pengajuan->user,
+                'Selamat, kamu diterima magang',
+                'Surat LOA bisa diunduh di halaman Pengajuan.',
+                route('mahasiswa.pengajuan.index', [], false)
+            );
+        } else {
+            Notifikasi::kirim(
+                $pengajuan->user,
+                'Pengajuan ditolak',
+                $data['catatan_admin'],
+                route('mahasiswa.pengajuan.index', [], false)
+            );
         }
 
-        return back()->with('sukses', 'Keputusan berhasil disimpan.');
+        return redirect()->route('admin.pengajuan.index')
+            ->with('sukses', 'Pengajuan '.$pengajuan->user->name.' berhasil '.$data['status'].'.');
     }
 
     public function berkas(Pengajuan $pengajuan, string $jenis)

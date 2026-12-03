@@ -37,10 +37,10 @@
     <div class="mx-auto max-w-6xl px-5">
         <h2 class="mb-7 text-center text-2xl font-bold">Langkah Pengajuan</h2>
         <div class="flex flex-wrap justify-center gap-4">
-            @foreach ([
-                ['bi-person-plus', 'Daftar Akun', 'Buat akun dan isi data dirimu.'],
-                ['bi-file-earmark-arrow-up', 'Kirim Pengajuan', 'Pilih tanggal magang, lalu unggah surat pengajuan dan CV.'],
-                ['bi-hourglass-split', 'Tunggu Verifikasi', 'Admin akan menerima, meminta revisi, atau menolak.'],
+                @foreach ([
+                ['bi-person-plus', 'Daftar Akun', 'Buat akun cukup dengan email dan password.'],
+                ['bi-file-earmark-arrow-up', 'Kirim Pengajuan', 'Isi data diri, pilih tanggal magang, lalu unggah surat pengajuan dan CV.'],
+                ['bi-hourglass-split', 'Tunggu Verifikasi', 'Admin akan menerima atau menolak pengajuanmu.'],
                 ['bi-briefcase', 'Mulai Magang', 'Jika diterima, menu absen dan logbook aktif saat magang dimulai.'],
                 ['bi-journal-check', 'Absen dan Logbook', 'Isi setiap hari kerja, Senin sampai Jumat.'],
             ] as [$bi, $judul, $isi])

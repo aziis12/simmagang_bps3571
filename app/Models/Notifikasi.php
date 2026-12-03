@@ -45,7 +45,6 @@ class Notifikasi extends Model
             $badge['logbook'] = Logbook::where('status', 'menunggu')->count();
             $badge['tinjauan'] = Absensi::ditandai()->whereNull('tinjauan')->count();
         } else {
-            $badge['pengajuan'] = $user->pengajuan()->where('status', 'revisi')->count();
             $badge['logbook'] = $user->magangDimulai()?->logbook()->where('status', 'perbaikan')->count() ?? 0;
         }
 

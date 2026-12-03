@@ -52,22 +52,20 @@
         <thead>
             <tr>
                 <th>Nama</th>
-                <th>NIM</th>
+                <th>Email</th>
                 <th>Universitas</th>
-                <th>Nomor HP</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($mahasiswaBaru as $mhs)
                 <tr>
                     <td>{{ $mhs->name }}</td>
-                    <td>{{ $mhs->profil?->nim }}</td>
-                    <td>{{ $mhs->profil?->universitas }}</td>
-                    <td>{{ $mhs->profil?->no_hp }}</td>
+                    <td>{{ $mhs->email }}</td>
+                    <td>{{ $mhs->profil?->universitas ?? '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4">Belum ada mahasiswa yang mendaftar.</td>
+                    <td colspan="3">Belum ada mahasiswa yang mendaftar.</td>
                 </tr>
             @endforelse
         </tbody>

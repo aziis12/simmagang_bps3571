@@ -2,91 +2,104 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
-use App\Models\Notifikasi;
 use App\Http\Controllers\Controller;
+use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use App\Models\PeriodeMagang;
 use App\Models\UnitKerja;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
 {
+    private const PESAN_PENUH = 'Kuota magang sudah penuh. Pengajuan baru belum bisa dikirim.';
+
     public function index(Request $request)
     {
         $user = $request->user();
         $daftar = $user->pengajuan()->latest('id')->get();
+        $periode = PeriodeMagang::where('aktif', true)->first();
 
-        return view('mahasiswa.pengajuan.index', compact('user', 'daftar'));
+        return view('mahasiswa.pengajuan.index', compact('user', 'daftar', 'periode'));
     }
 
     public function create(Request $request)
     {
-        if (! $request->user()->bisaMengajukan()) {
+        $user = $request->user();
+
+        if (! $user->bisaMengajukan()) {
             return redirect()->route('mahasiswa.pengajuan.index');
         }
 
-        $pengajuan = null;
+        $periode = PeriodeMagang::where('aktif', true)->firstOrFail();
+
+        if ($periode->penuh()) {
+            return redirect()->route('mahasiswa.pengajuan.index')->withErrors(['kuota' => self::PESAN_PENUH]);
+        }
+
+        $profil = $user->profil;
         $bidang = UnitKerja::where('aktif', true)->get();
 
-        return view('mahasiswa.pengajuan.form', compact('pengajuan', 'bidang'));
+        return view('mahasiswa.pengajuan.form', compact('user', 'profil', 'bidang'));
     }
 
     public function store(Request $request)
     {
-        abort_unless($request->user()->bisaMengajukan(), 403);
+        $user = $request->user();
 
-        $data = $this->validasi($request, 'required');
-        $data['file_surat'] = $request->file('file_surat')->store('surat', 'local');
-        $data['file_cv'] = $request->file('file_cv')->store('cv', 'local');
-        $data['periode_magang_id'] = PeriodeMagang::where('aktif', true)->firstOrFail()->id;
+        abort_unless($user->bisaMengajukan(), 403);
 
-        $pengajuan = $request->user()->pengajuan()->create($data);
+        $periode = PeriodeMagang::where('aktif', true)->firstOrFail();
+
+        if ($periode->penuh()) {
+            return redirect()->route('mahasiswa.pengajuan.index')->withErrors(['kuota' => self::PESAN_PENUH]);
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'nim' => ['required', 'string', 'max:30', Rule::unique('profil_mahasiswa')->ignore($user->id, 'user_id')],
+            'no_hp' => 'required|string|max:20',
+            'universitas' => 'required|string|max:150',
+            'jurusan' => 'required|string|max:100',
+            'semester' => 'nullable|integer|between:1,14',
+            'alamat' => 'nullable|string|max:255',
+            'tanggal_mulai' => 'required|date|after_or_equal:today',
+            'tanggal_selesai' => 'required|date|after:tanggal_mulai',
+            'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
+            'file_surat' => 'required|file|mimes:pdf|max:2048',
+            'file_cv' => 'required|file|mimes:pdf|max:2048',
+        ]);
+
+        $fileSurat = $request->file('file_surat')->store('surat', 'local');
+        $fileCv = $request->file('file_cv')->store('cv', 'local');
+
+        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $fileSurat, $fileCv) {
+            $user->update(['name' => $data['name']]);
+
+            $user->profil()->updateOrCreate([], Arr::only($data, [
+                'nim', 'no_hp', 'universitas', 'jurusan', 'semester', 'alamat',
+            ]));
+
+            return $user->pengajuan()->create([
+                'periode_magang_id' => $periode->id,
+                'unit_kerja_id' => $data['unit_kerja_id'] ?? null,
+                'tanggal_mulai' => $data['tanggal_mulai'],
+                'tanggal_selesai' => $data['tanggal_selesai'],
+                'file_surat' => $fileSurat,
+                'file_cv' => $fileCv,
+            ]);
+        });
 
         Notifikasi::kirimKeAdmin(
             'Ada pengajuan baru',
-            $request->user()->name.' mengajukan magang.',
+            $user->name.' mengajukan magang.',
             route('admin.pengajuan.show', $pengajuan, false)
         );
 
         return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Pengajuan berhasil dikirim.');
-    }
-
-    public function edit(Request $request, Pengajuan $pengajuan)
-    {
-        $this->cekRevisi($request, $pengajuan);
-
-        $bidang = UnitKerja::where('aktif', true)->get();
-
-        return view('mahasiswa.pengajuan.form', compact('pengajuan', 'bidang'));
-    }
-
-    public function update(Request $request, Pengajuan $pengajuan)
-    {
-        $this->cekRevisi($request, $pengajuan);
-
-        $data = $this->validasi($request, 'nullable');
-
-        if ($request->hasFile('file_surat')) {
-            Storage::disk('local')->delete($pengajuan->file_surat);
-            $data['file_surat'] = $request->file('file_surat')->store('surat', 'local');
-        }
-
-        if ($request->hasFile('file_cv')) {
-            Storage::disk('local')->delete($pengajuan->file_cv);
-            $data['file_cv'] = $request->file('file_cv')->store('cv', 'local');
-        }
-
-        $data['status'] = 'diajukan';
-        $pengajuan->update($data);
-
-        Notifikasi::kirimKeAdmin(
-            'Pengajuan sudah diperbaiki',
-            $request->user()->name.' mengirim perbaikan pengajuan.',
-            route('admin.pengajuan.show', $pengajuan, false)
-        );
-
-        return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Perbaikan berhasil dikirim.');
     }
 
     public function berkas(Request $request, Pengajuan $pengajuan, string $jenis)
@@ -103,22 +116,5 @@ class PengajuanController extends Controller
         abort_unless($pengajuan->user_id === $request->user()->id && $pengajuan->status === 'diterima' && $pengajuan->file_loa, 404);
 
         return Storage::disk('local')->response($pengajuan->file_loa);
-    }
-
-    private function validasi(Request $request, string $aturanFile)
-    {
-        return $request->validate([
-            'tanggal_mulai' => 'required|date|after_or_equal:today',
-            'tanggal_selesai' => 'required|date|after:tanggal_mulai',
-            'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
-            'file_surat' => "$aturanFile|file|mimes:pdf|max:2048",
-            'file_cv' => "$aturanFile|file|mimes:pdf|max:2048",
-        ]);
-    }
-
-    private function cekRevisi(Request $request, Pengajuan $pengajuan)
-    {
-        abort_unless($pengajuan->user_id === $request->user()->id, 403);
-        abort_unless($pengajuan->status === 'revisi', 403);
     }
 }
