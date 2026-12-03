@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import './lama.css' layer(base);
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -11,4 +10,10 @@
     --color-teks: #16323f;
     --color-abu: #627d8a;
     --color-garis: #dcebf3;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
 }

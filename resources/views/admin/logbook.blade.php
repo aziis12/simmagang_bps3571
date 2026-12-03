@@ -4,28 +4,28 @@
 @section('subjudul', 'Verifikasi kegiatan peserta magang')
 
 @section('konten')
-<div class="saring">
+<div class="mb-5 flex flex-wrap gap-2">
     @foreach (['menunggu', 'perbaikan', 'disetujui', 'semua'] as $pilihan)
-        <a href="{{ route('admin.logbook', ['status' => $pilihan]) }}" class="{{ $status === $pilihan ? 'aktif' : '' }}">
+        <x-saring :href="route('admin.logbook', ['status' => $pilihan])" :aktif="$status === $pilihan">
             {{ ucfirst($pilihan) }}
-        </a>
+        </x-saring>
     @endforeach
 </div>
 
 @forelse ($logbook as $item)
     @php($absen = $item->pengajuan->absensi->first(fn ($data) => $data->tanggal->isSameDay($item->tanggal)))
-    <div class="kartu">
-        <div class="kepala-baris">
+    <x-kartu>
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div>
-                <h3>{{ $item->pengajuan->user->name }}</h3>
-                <p>{{ $item->tanggal->translatedFormat('l, d F Y') }}</p>
+                <h3 class="text-lg font-bold">{{ $item->pengajuan->user->name }}</h3>
+                <p class="text-abu">{{ $item->tanggal->translatedFormat('l, d F Y') }}</p>
             </div>
-            <span class="status {{ $item->status }}">{{ ucfirst($item->status) }}</span>
+            <x-status :jenis="$item->status" />
         </div>
 
-        <p class="kegiatan">{{ $item->kegiatan }}</p>
+        <p class="my-2.5 whitespace-pre-line wrap-anywhere text-abu">{{ $item->kegiatan }}</p>
 
-        <p class="kecil">
+        <p class="text-sm text-abu">
             Absen hari itu:
             @if (! $absen)
                 tidak ada
@@ -37,47 +37,45 @@
         </p>
 
         @if ($item->catatan_admin)
-            <div class="catatan">Catatan perbaikan: {{ $item->catatan_admin }}</div>
+            <x-catatan>Catatan perbaikan: {{ $item->catatan_admin }}</x-catatan>
         @endif
 
-        <input type="checkbox" id="perbaiki-{{ $item->id }}" class="buka" hidden>
+        <input type="checkbox" id="perbaiki-{{ $item->id }}" class="peer" hidden>
 
-        <div class="aksi">
+        <div class="mt-4 flex flex-wrap items-center gap-2">
             @if ($item->status !== 'disetujui')
                 <form method="POST" action="{{ route('admin.logbook.setujui', $item) }}">
                     @csrf
                     @method('PUT')
-                    <button type="submit" class="tombol kecil"><i class="bi bi-check-lg"></i> Setujui</button>
+                    <x-tombol kecil><i class="bi bi-check-lg"></i> Setujui</x-tombol>
                 </form>
             @endif
 
-            <label for="perbaiki-{{ $item->id }}" class="tombol kuning kecil">
+            <x-tombol gaya="kuning" kecil untuk="perbaiki-{{ $item->id }}">
                 <i class="bi bi-pencil"></i> Minta Perbaikan
-            </label>
+            </x-tombol>
         </div>
 
-        <form method="POST" action="{{ route('admin.logbook.perbaikan', $item) }}" class="form-perbaiki">
+        <form method="POST" action="{{ route('admin.logbook.perbaikan', $item) }}" class="mt-3.5 hidden peer-checked:block">
             @csrf
             @method('PUT')
-            <label>Catatan untuk mahasiswa
-                <textarea name="catatan_admin" rows="2" maxlength="500" required></textarea>
-            </label>
-            <button type="submit" class="tombol kuning kecil">Kirim</button>
+            <x-textarea label="Catatan untuk mahasiswa" name="catatan_admin" rows="2" maxlength="500" required></x-textarea>
+            <x-tombol gaya="kuning" kecil>Kirim</x-tombol>
         </form>
-    </div>
+    </x-kartu>
 @empty
-    <div class="kartu">
-        <p>Tidak ada logbook.</p>
-    </div>
+    <x-kartu>
+        <p class="text-abu">Tidak ada logbook.</p>
+    </x-kartu>
 @endforelse
 
 @if ($logbook->hasPages())
-    <div class="aksi">
+    <div class="flex flex-wrap gap-2">
         @if ($logbook->previousPageUrl())
-            <a href="{{ $logbook->previousPageUrl() }}" class="tombol garis">Sebelumnya</a>
+            <x-tombol gaya="garis" :href="$logbook->previousPageUrl()">Sebelumnya</x-tombol>
         @endif
         @if ($logbook->nextPageUrl())
-            <a href="{{ $logbook->nextPageUrl() }}" class="tombol garis">Berikutnya</a>
+            <x-tombol gaya="garis" :href="$logbook->nextPageUrl()">Berikutnya</x-tombol>
         @endif
     </div>
 @endif

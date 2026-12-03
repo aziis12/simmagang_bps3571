@@ -21,7 +21,7 @@
         </nav>
     </aside>
 
-    <main class="konten max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:py-5">
+    <main class="max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:py-5">
         <header class="mb-6 flex items-center gap-3.5">
             <label for="buka-menu" class="cursor-pointer text-3xl md:hidden"><i class="bi bi-list"></i></label>
             <div class="flex-1">

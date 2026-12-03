@@ -4,27 +4,29 @@
 @section('subjudul', 'Pilihan bidang untuk mahasiswa')
 
 @section('konten')
-<div class="kartu">
-    <h3>Tambah Bidang</h3>
-    <form method="POST" action="{{ route('admin.bidang.store') }}" class="baris">
-        @csrf
-        <input type="text" name="nama" placeholder="Nama bidang" required>
-        <button type="submit" class="tombol">Tambah</button>
-    </form>
-</div>
+@php
+    $kolom = 'min-w-0 flex-1 basis-56 rounded-xl border border-garis bg-white px-3 py-2.5 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda';
+@endphp
 
-<div class="kartu">
-    <h3>Daftar Bidang</h3>
+<x-kartu judul="Tambah Bidang">
+    <form method="POST" action="{{ route('admin.bidang.store') }}" class="mt-3 flex flex-wrap items-center gap-2.5">
+        @csrf
+        <input type="text" name="nama" placeholder="Nama bidang" aria-label="Nama bidang" required class="{{ $kolom }}">
+        <x-tombol>Tambah</x-tombol>
+    </form>
+</x-kartu>
+
+<x-kartu judul="Daftar Bidang">
     @foreach ($daftar as $item)
-        <form method="POST" action="{{ route('admin.bidang.update', $item) }}" class="baris">
+        <form method="POST" action="{{ route('admin.bidang.update', $item) }}" class="mt-3 flex flex-wrap items-center gap-2.5">
             @csrf
             @method('PUT')
-            <input type="text" name="nama" value="{{ $item->nama }}" required>
-            <label class="centang">
-                <input type="checkbox" name="aktif" value="1" @checked($item->aktif)> Aktif
+            <input type="text" name="nama" value="{{ $item->nama }}" aria-label="Nama bidang" required class="{{ $kolom }}">
+            <label class="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" name="aktif" value="1" class="size-4" @checked($item->aktif)> Aktif
             </label>
-            <button type="submit" class="tombol garis">Simpan</button>
+            <x-tombol gaya="garis">Simpan</x-tombol>
         </form>
     @endforeach
-</div>
+</x-kartu>
 @endsection

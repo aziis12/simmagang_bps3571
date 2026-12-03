@@ -21,7 +21,7 @@
         </nav>
     </aside>
 
-    <main class="konten max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:pt-5 max-md:pb-28">
+    <main class="max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:pt-5 max-md:pb-28">
         <header class="mb-6 flex items-center gap-3.5">
             <div class="flex-1">
                 <h1 class="text-2xl font-bold leading-snug">@yield('judul')</h1>

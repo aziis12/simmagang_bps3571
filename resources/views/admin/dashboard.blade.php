@@ -4,72 +4,73 @@
 @section('subjudul', 'Ringkasan data magang')
 
 @section('konten')
-<div class="statistik">
-    <div class="kartu">
-        <div class="ikon"><i class="bi bi-people"></i></div>
-        <div><h2>{{ $jumlahMahasiswa }}</h2><p>Mahasiswa terdaftar</p></div>
-    </div>
-    <div class="kartu">
-        <div class="ikon"><i class="bi bi-hourglass-split"></i></div>
-        <div><h2>{{ $menunggu }}</h2><p>Pengajuan menunggu</p></div>
-    </div>
-    <div class="kartu">
-        <div class="ikon"><i class="bi bi-briefcase"></i></div>
-        <div><h2>{{ $aktif }}</h2><p>Peserta magang aktif</p></div>
-    </div>
+@php
+    $statistik = [
+        ['people', $jumlahMahasiswa, 'Mahasiswa terdaftar'],
+        ['hourglass-split', $menunggu, 'Pengajuan menunggu'],
+        ['briefcase', $aktif, 'Peserta magang aktif'],
+    ];
+@endphp
+
+<div class="mb-5 grid gap-4 md:grid-cols-3">
+    @foreach ($statistik as [$bi, $angka, $label])
+        <div class="flex items-center gap-4 rounded-2xl border border-garis bg-white p-5 shadow-sm">
+            <div class="grid size-12 flex-none place-items-center rounded-xl bg-biru-muda text-2xl text-biru">
+                <i class="bi bi-{{ $bi }}"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold leading-tight">{{ $angka }}</h2>
+                <p class="text-abu">{{ $label }}</p>
+            </div>
+        </div>
+    @endforeach
 </div>
 
-<div class="kartu">
-    <h3>Absensi Hari Ini</h3>
-
+<x-kartu judul="Absensi Hari Ini">
     @if ($hariKerja)
-        <div class="aksi">
+        <div class="mt-3 flex flex-wrap gap-2">
             @foreach (['hadir', 'terlambat', 'sakit', 'izin', 'alpa', 'belum'] as $status)
-                <span class="status {{ $status }}">{{ ucfirst($status) }}: {{ $hariIni->get($status, 0) }}</span>
+                <x-status :jenis="$status">{{ ucfirst($status) }}: {{ $hariIni->get($status, 0) }}</x-status>
             @endforeach
         </div>
-        <a href="{{ route('admin.absensi') }}">Lihat absensi</a>
+        <a href="{{ route('admin.absensi') }}" class="mt-3 inline-block font-semibold text-biru">Lihat absensi</a>
     @else
-        <p>Hari ini libur.</p>
+        <p class="text-abu">Hari ini libur.</p>
     @endif
-</div>
+</x-kartu>
 
-<div class="kartu">
-    <h3>Perlu Ditindaklanjuti</h3>
-    <div class="aksi">
-        <a href="{{ route('admin.pengajuan.index') }}" class="tombol garis">{{ $menunggu }} pengajuan</a>
-        <a href="{{ route('admin.logbook') }}" class="tombol garis">{{ $logbookMenunggu }} logbook</a>
-        <a href="{{ route('admin.tinjauan') }}" class="tombol garis">{{ $absenDitandai }} absen ditandai</a>
+<x-kartu judul="Perlu Ditindaklanjuti">
+    <div class="mt-3 flex flex-wrap gap-2">
+        <x-tombol gaya="garis" :href="route('admin.pengajuan.index')">{{ $menunggu }} pengajuan</x-tombol>
+        <x-tombol gaya="garis" :href="route('admin.logbook')">{{ $logbookMenunggu }} logbook</x-tombol>
+        <x-tombol gaya="garis" :href="route('admin.tinjauan')">{{ $absenDitandai }} absen ditandai</x-tombol>
     </div>
-</div>
+</x-kartu>
 
-<div class="kartu">
-    <h3>Mahasiswa Terbaru</h3>
-    <div class="tabel">
-        <table>
-            <thead>
+<x-kartu judul="Mahasiswa Terbaru">
+    <x-tabel>
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>NIM</th>
+                <th>Universitas</th>
+                <th>Nomor HP</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($mahasiswaBaru as $mhs)
                 <tr>
-                    <th>Nama</th>
-                    <th>NIM</th>
-                    <th>Universitas</th>
-                    <th>Nomor HP</th>
+                    <td>{{ $mhs->name }}</td>
+                    <td>{{ $mhs->profil?->nim }}</td>
+                    <td>{{ $mhs->profil?->universitas }}</td>
+                    <td>{{ $mhs->profil?->no_hp }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                @forelse ($mahasiswaBaru as $mhs)
-                    <tr>
-                        <td>{{ $mhs->name }}</td>
-                        <td>{{ $mhs->profil?->nim }}</td>
-                        <td>{{ $mhs->profil?->universitas }}</td>
-                        <td>{{ $mhs->profil?->no_hp }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4">Belum ada mahasiswa yang mendaftar.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
+            @empty
+                <tr>
+                    <td colspan="4">Belum ada mahasiswa yang mendaftar.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </x-tabel>
+</x-kartu>
 @endsection
