@@ -4,33 +4,51 @@
 @section('subjudul', 'Halo, '.$user->name)
 
 @section('konten')
-<div class="sorot">
-    <small>Status Pengajuan</small>
-    <h2>{{ $pengajuan ? ucfirst($pengajuan->labelStatus()) : 'Belum ada pengajuan' }}</h2>
+<div class="mb-5 rounded-2xl bg-linear-to-br from-biru-tua to-biru p-6 text-white">
+    <small class="text-sky-100">Status Pengajuan</small>
+    <h2 class="mb-3 text-2xl font-bold">{{ $pengajuan ? ucfirst($pengajuan->labelStatus()) : 'Belum ada pengajuan' }}</h2>
 
     @if ($user->magangAktif())
-        <a href="{{ route('mahasiswa.absensi') }}" class="tombol putih">Absen Hari Ini</a>
+        <x-tombol gaya="putih" :href="route('mahasiswa.absensi')">Absen Hari Ini</x-tombol>
     @elseif ($user->bisaMengajukan())
-        <a href="{{ route('mahasiswa.pengajuan.create') }}" class="tombol putih">Ajukan Magang</a>
+        <x-tombol gaya="putih" :href="route('mahasiswa.pengajuan.create')">Ajukan Magang</x-tombol>
     @else
-        <a href="{{ route('mahasiswa.pengajuan.index') }}" class="tombol putih">Lihat Detail</a>
+        <x-tombol gaya="putih" :href="route('mahasiswa.pengajuan.index')">Lihat Detail</x-tombol>
     @endif
 </div>
 
 @if ($perbaikan)
-    <div class="catatan">
+    <x-catatan class="mt-0 mb-5">
         {{ $perbaikan }} logbook perlu diperbaiki.
-        <a href="{{ route('mahasiswa.logbook') }}">Buka Logbook</a>
-    </div>
+        <a href="{{ route('mahasiswa.logbook') }}" class="font-semibold text-biru">Buka Logbook</a>
+    </x-catatan>
 @endif
 
-<div class="kartu">
-    <h3>Alur Magang</h3>
-    <ol class="alur">
-        <li class="selesai"><strong>Daftar akun</strong><span>Akunmu sudah aktif.</span></li>
-        <li class="{{ $pengajuan ? 'selesai' : '' }}"><strong>Kirim pengajuan</strong><span>Tanggal magang, surat, dan CV.</span></li>
-        <li class="{{ $pengajuan?->status === 'diterima' ? 'selesai' : '' }}"><strong>Verifikasi admin</strong><span>Diterima, revisi, atau ditolak.</span></li>
-        <li class="{{ $pengajuan?->labelStatus() === 'selesai' ? 'selesai' : '' }}"><strong>Magang</strong><span>Absen dan isi logbook setiap hari kerja.</span></li>
+@php
+    $alur = [
+        ['Daftar akun', 'Akunmu sudah aktif.', true],
+        ['Kirim pengajuan', 'Tanggal magang, surat, dan CV.', (bool) $pengajuan],
+        ['Verifikasi admin', 'Diterima, revisi, atau ditolak.', $pengajuan?->status === 'diterima'],
+        ['Magang', 'Absen dan isi logbook setiap hari kerja.', $pengajuan?->labelStatus() === 'selesai'],
+    ];
+@endphp
+
+<x-kartu judul="Alur Magang">
+    <ol class="mt-4">
+        @foreach ($alur as [$judul, $isi, $selesai])
+            <li class="relative pb-5 pl-9 last:pb-0">
+                @if (! $loop->last)
+                    <span class="absolute top-5 bottom-0 left-2 w-0.5 bg-garis"></span>
+                @endif
+                <span @class([
+                    'absolute top-1 left-0 size-[18px] rounded-full border-3',
+                    'border-biru bg-biru' => $selesai,
+                    'border-garis bg-white' => ! $selesai,
+                ])></span>
+                <strong class="block">{{ $judul }}</strong>
+                <span class="text-sm text-abu">{{ $isi }}</span>
+            </li>
+        @endforeach
     </ol>
-</div>
+</x-kartu>
 @endsection

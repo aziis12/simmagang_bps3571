@@ -5,29 +5,32 @@
 
 @section('konten')
 @php($setuju = auth()->user()->magangAktif()->setuju_lokasi_pada)
+@php($lipat = 'block cursor-pointer list-none rounded-xl border-2 border-biru px-5 py-2 text-center font-semibold text-biru hover:bg-biru-muda [&::-webkit-details-marker]:hidden')
 
-<div class="kartu">
-    <h3>Absen Hari Ini</h3>
-
+<x-kartu judul="Absen Hari Ini">
     @if (! $hariKerja)
-        <p>Hari ini libur.</p>
+        <p class="text-abu">Hari ini libur.</p>
     @elseif (in_array($hariIni?->status, ['sakit', 'izin', 'alpa']))
-        <span class="status {{ $hariIni->status }}">{{ ucfirst($hariIni->status) }}</span>
-        <p>{{ $hariIni->keterangan }}</p>
+        <x-status :jenis="$hariIni->status" />
+        <p class="mt-2 text-abu">{{ $hariIni->keterangan }}</p>
 
         @if ($hariIni->tinjauan === 'ditolak')
-            <p>Ditolak oleh admin.</p>
+            <p class="text-abu">Ditolak oleh admin.</p>
         @endif
     @elseif (! $setuju)
         @include('partials.persetujuan')
     @else
-        <div class="jam">
-            <div><small>Masuk</small><strong>{{ $hariIni ? substr($hariIni->jam_masuk, 0, 5) : '--:--' }}</strong></div>
-            <div><small>Pulang</small><strong>{{ $hariIni?->jam_pulang ? substr($hariIni->jam_pulang, 0, 5) : '--:--' }}</strong></div>
+        <div class="mt-3 mb-4 grid grid-cols-2 gap-3 text-center">
+            @foreach (['Masuk' => $hariIni?->jam_masuk, 'Pulang' => $hariIni?->jam_pulang] as $nama => $jam)
+                <div class="rounded-xl bg-biru-muda p-3.5">
+                    <small class="block text-abu">{{ $nama }}</small>
+                    <strong class="text-3xl text-biru-tua">{{ $jam ? substr($jam, 0, 5) : '--:--' }}</strong>
+                </div>
+            @endforeach
         </div>
 
         @if ($hariIni?->pulang_cepat)
-            <p>Pulang cepat. {{ $hariIni->pulang_cepat }}</p>
+            <p class="text-abu">Pulang cepat. {{ $hariIni->pulang_cepat }}</p>
         @endif
 
         @if (! $hariIni || (! $hariIni->jam_pulang && $bolehPulang))
@@ -41,123 +44,107 @@
                 <input type="hidden" name="longitude">
                 <input type="hidden" name="akurasi">
 
-                <button type="button" id="tombol-absen" class="tombol penuh">
+                <x-tombol type="button" id="tombol-absen" class="w-full">
                     <i class="bi bi-geo-alt-fill"></i> {{ $hariIni ? 'Absen Pulang' : 'Absen Masuk' }}
-                </button>
-                <p id="info-lokasi"></p>
+                </x-tombol>
+                <p id="info-lokasi" class="mt-2.5 text-abu"></p>
 
                 <div id="pilih-alasan" hidden>
-                    <p>Pilih alasan untuk tetap absen:</p>
-                    <div class="aksi">
-                        <button type="submit" name="alasan" value="Tugas di luar kantor" class="tombol garis">Tugas di luar kantor</button>
-                        <button type="submit" name="alasan" value="GPS tidak akurat" class="tombol garis">GPS tidak akurat</button>
-                        <button type="submit" name="alasan" value="Alasan lain" class="tombol garis">Alasan lain</button>
+                    <p class="text-abu">Pilih alasan untuk tetap absen:</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @foreach (['Tugas di luar kantor', 'GPS tidak akurat', 'Alasan lain'] as $alasan)
+                            <x-tombol gaya="garis" name="alasan" value="{{ $alasan }}">{{ $alasan }}</x-tombol>
+                        @endforeach
                     </div>
                 </div>
             </form>
         @elseif (! $hariIni->jam_pulang)
-            <p>Absen pulang dibuka pukul {{ substr($aturan->buka_pulang, 0, 5) }}.</p>
+            <p class="text-abu">Absen pulang dibuka pukul {{ substr($aturan->buka_pulang, 0, 5) }}.</p>
         @else
-            <p>Absen hari ini sudah lengkap.</p>
+            <p class="text-abu">Absen hari ini sudah lengkap.</p>
         @endif
 
-        <p class="kecil">Batas masuk {{ substr($aturan->batas_masuk, 0, 5) }}. Lokasi hanya diambil saat tombol absen ditekan.</p>
+        <p class="mt-3 text-sm text-abu">Batas masuk {{ substr($aturan->batas_masuk, 0, 5) }}. Lokasi hanya diambil saat tombol absen ditekan.</p>
     @endif
 
     @if ($hariKerja && ! $hariIni)
-        <details class="ajuan">
-            <summary class="tombol garis penuh"><i class="bi bi-heart-pulse"></i> Sakit / Izin</summary>
-            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data">
+        <details class="mt-3">
+            <summary class="{{ $lipat }}"><i class="bi bi-heart-pulse"></i> Sakit / Izin</summary>
+            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data" class="mt-4">
                 @csrf
-                <label>Jenis
-                    <select name="jenis">
-                        <option value="sakit">Sakit</option>
-                        <option value="izin">Izin</option>
-                    </select>
-                </label>
-                <label>Alasan
-                    <textarea name="keterangan" rows="2" required>{{ old('keterangan') }}</textarea>
-                </label>
-                <label>Bukti (boleh kosong, PDF atau foto, maksimal 2 MB)
-                    <input type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png">
-                </label>
-                <button type="submit" class="tombol">Kirim</button>
+                <x-select label="Jenis" name="jenis">
+                    <option value="sakit">Sakit</option>
+                    <option value="izin">Izin</option>
+                </x-select>
+                <x-textarea label="Alasan" name="keterangan" rows="2" required>{{ old('keterangan') }}</x-textarea>
+                <x-input label="Bukti (boleh kosong, PDF atau foto, maksimal 2 MB)" type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png" />
+                <x-tombol>Kirim</x-tombol>
             </form>
         </details>
     @endif
 
     @if ($hariKerja && $hariIni?->jam_masuk && ! $hariIni->jam_pulang)
-        <details class="ajuan">
-            <summary class="tombol garis penuh"><i class="bi bi-box-arrow-right"></i> Izin Pulang Cepat</summary>
-            <form method="POST" action="{{ route('mahasiswa.absensi.pulang-cepat') }}"
+        <details class="mt-3">
+            <summary class="{{ $lipat }}"><i class="bi bi-box-arrow-right"></i> Izin Pulang Cepat</summary>
+            <form method="POST" action="{{ route('mahasiswa.absensi.pulang-cepat') }}" class="mt-4"
                 onsubmit="return confirm('Kirim dan catat jam pulang sekarang?')">
                 @csrf
-                <label>Jenis
-                    <select name="jenis">
-                        <option value="sakit">Sakit</option>
-                        <option value="izin">Izin</option>
-                    </select>
-                </label>
-                <label>Alasan
-                    <textarea name="keterangan" rows="2" required></textarea>
-                </label>
-                <button type="submit" class="tombol">Kirim dan Pulang</button>
+                <x-select label="Jenis" name="jenis">
+                    <option value="sakit">Sakit</option>
+                    <option value="izin">Izin</option>
+                </x-select>
+                <x-textarea label="Alasan" name="keterangan" rows="2" required></x-textarea>
+                <x-tombol>Kirim dan Pulang</x-tombol>
             </form>
         </details>
     @endif
-</div>
+</x-kartu>
 
-<div class="kartu">
-    <h3>Riwayat</h3>
-
-    <div class="aksi">
+<x-kartu judul="Riwayat">
+    <div class="flex flex-wrap gap-2">
         @foreach (['hadir', 'terlambat', 'sakit', 'izin', 'alpa'] as $status)
-            <span class="status {{ $status }}">{{ ucfirst($status) }}: {{ collect($rekap)->where('status', $status)->count() }}</span>
+            <x-status :jenis="$status">{{ ucfirst($status) }}: {{ collect($rekap)->where('status', $status)->count() }}</x-status>
         @endforeach
     </div>
 
-    <div class="tabel">
-        <table>
-            <thead>
+    <x-tabel>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Masuk</th>
+                <th>Pulang</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($rekap as $baris)
                 <tr>
-                    <th>Tanggal</th>
-                    <th>Masuk</th>
-                    <th>Pulang</th>
-                    <th>Status</th>
+                    <td>{{ $baris['tanggal']->format('d/m/Y') }}</td>
+                    <td>{{ substr($baris['absen']?->jam_masuk ?? '-', 0, 5) }}</td>
+                    <td>{{ substr($baris['absen']?->jam_pulang ?? '-', 0, 5) }}</td>
+                    <td>
+                        <x-status :jenis="$baris['status']" />
+
+                        @if ($baris['absen']?->pulang_cepat)
+                            <br><small>Pulang cepat</small>
+                        @endif
+
+                        @if ($baris['absen']?->tinjauan === 'ditolak')
+                            <br><small>Ditolak admin</small>
+                        @endif
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($rekap as $baris)
-                    <tr>
-                        <td>{{ $baris['tanggal']->format('d/m/Y') }}</td>
-                        <td>{{ substr($baris['absen']?->jam_masuk ?? '-', 0, 5) }}</td>
-                        <td>{{ substr($baris['absen']?->jam_pulang ?? '-', 0, 5) }}</td>
-                        <td>
-                            <span class="status {{ $baris['status'] }}">{{ ucfirst($baris['status']) }}</span>
-
-                            @if ($baris['absen']?->pulang_cepat)
-                                <br><small>Pulang cepat</small>
-                            @endif
-
-                            @if ($baris['absen']?->tinjauan === 'ditolak')
-                                <br><small>Ditolak admin</small>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+            @endforeach
+        </tbody>
+    </x-tabel>
+</x-kartu>
 
 @if ($setuju)
     <form method="POST" action="{{ route('mahasiswa.persetujuan.tarik') }}"
         onsubmit="return confirm('Tarik persetujuan lokasi? Kamu tidak bisa absen sampai setuju lagi.')">
         @csrf
         @method('DELETE')
-        <button type="submit" class="tombol garis kecil">Tarik persetujuan lokasi</button>
+        <x-tombol gaya="garis" kecil>Tarik persetujuan lokasi</x-tombol>
     </form>
 @endif
-
-<script src="{{ asset('js/absen.js') }}"></script>
 @endsection

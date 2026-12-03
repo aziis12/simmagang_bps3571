@@ -3,40 +3,29 @@
 @section('isi')
 @php($magang = auth()->user()->magangAktif())
 @php($dimulai = auth()->user()->magangDimulai())
-<div class="panel panel-mahasiswa"
-    data-notif="{{ route('notifikasi.hitung') }}"
+<div data-notif="{{ route('notifikasi.hitung') }}"
     data-push-kunci="{{ config('push.public') }}"
     data-push-simpan="{{ route('push.simpan') }}">
-    <aside class="sidebar">
+    <aside class="fixed inset-y-0 left-0 w-64 border-r border-garis bg-white px-4 py-5 max-md:hidden">
         @include('partials.logo')
 
-        <nav class="menu">
-            <a href="{{ route('mahasiswa.dashboard') }}" class="{{ request()->routeIs('mahasiswa.dashboard') ? 'aktif' : '' }}">
-                <i class="bi bi-house-door"></i> Beranda
-            </a>
-            <a href="{{ route('mahasiswa.pengajuan.index') }}" class="{{ request()->routeIs('mahasiswa.pengajuan.*') ? 'aktif' : '' }}">
-                <i class="bi bi-file-earmark-text"></i> Pengajuan
-                @include('partials.angka', ['kunci' => 'pengajuan'])
-            </a>
+        <nav class="mt-8 flex flex-col gap-1.5">
+            <x-menu ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu>
+            <x-menu ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu>
             @if ($magang)
-                <a href="{{ route('mahasiswa.absensi') }}" class="{{ request()->routeIs('mahasiswa.absensi') ? 'aktif' : '' }}">
-                    <i class="bi bi-geo-alt"></i> Absen
-                </a>
+                <x-menu ke="mahasiswa.absensi" ikon="geo-alt">Absen</x-menu>
             @endif
             @if ($dimulai)
-                <a href="{{ route('mahasiswa.logbook') }}" class="{{ request()->routeIs('mahasiswa.logbook') ? 'aktif' : '' }}">
-                    <i class="bi bi-journal-text"></i> Logbook
-                    @include('partials.angka', ['kunci' => 'logbook'])
-                </a>
+                <x-menu ke="mahasiswa.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu>
             @endif
         </nav>
     </aside>
 
-    <main class="konten">
-        <header class="kepala">
-            <div>
-                <h1>@yield('judul')</h1>
-                <p>@yield('subjudul')</p>
+    <main class="konten max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:pt-5 max-md:pb-28">
+        <header class="mb-6 flex items-center gap-3.5">
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold leading-snug">@yield('judul')</h1>
+                <p class="text-abu">@yield('subjudul')</p>
             </div>
             @include('partials.lonceng')
             @include('partials.akun')
@@ -47,27 +36,15 @@
         @yield('konten')
     </main>
 
-    <nav class="nav-bawah">
-        <a href="{{ route('mahasiswa.dashboard') }}" class="{{ request()->routeIs('mahasiswa.dashboard') ? 'aktif' : '' }}">
-            <i class="bi bi-house-door"></i><span>Beranda</span>
-        </a>
-        <a href="{{ route('mahasiswa.pengajuan.index') }}" class="{{ request()->routeIs('mahasiswa.pengajuan.*') ? 'aktif' : '' }}">
-            <i class="bi bi-file-earmark-text"></i><span>Pengajuan</span>
-            @include('partials.angka', ['kunci' => 'pengajuan'])
-        </a>
+    <nav class="fixed inset-x-0 bottom-0 z-10 flex rounded-t-3xl border-t border-garis bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-lg md:hidden">
+        <x-menu-bawah ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu-bawah>
+        <x-menu-bawah ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu-bawah>
         @if ($magang)
-            <a href="{{ route('mahasiswa.absensi') }}" class="{{ request()->routeIs('mahasiswa.absensi') ? 'aktif' : '' }}">
-                <i class="bi bi-geo-alt"></i><span>Absen</span>
-            </a>
+            <x-menu-bawah ke="mahasiswa.absensi" ikon="geo-alt">Absen</x-menu-bawah>
         @endif
         @if ($dimulai)
-            <a href="{{ route('mahasiswa.logbook') }}" class="{{ request()->routeIs('mahasiswa.logbook') ? 'aktif' : '' }}">
-                <i class="bi bi-journal-text"></i><span>Logbook</span>
-                @include('partials.angka', ['kunci' => 'logbook'])
-            </a>
+            <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu-bawah>
         @endif
     </nav>
 </div>
-<script src="{{ asset('js/notif.js') }}"></script>
-<script src="{{ asset('js/push.js') }}"></script>
 @endsection

@@ -317,3 +317,8 @@ summary.tombol::-webkit-details-marker { display: none; }
 
 /* Tahap 10 */
 .baris input[type="month"] { width: auto; margin: 0; }
+
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 700; }
+h1, th { font-weight: 700; }
+.daftar { list-style: disc; }

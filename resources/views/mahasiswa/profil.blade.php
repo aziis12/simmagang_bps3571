@@ -4,57 +4,34 @@
 @section('subjudul', 'Data diri dan password')
 
 @section('konten')
-<div class="kartu">
+<x-kartu>
     <form method="POST" action="{{ route('mahasiswa.profil.update') }}">
         @csrf
         @method('PUT')
-        <div class="dua-kolom">
-            <label>Nama Lengkap
-                <input type="text" name="name" value="{{ old('name', $user->name) }}" required>
-            </label>
-            <label>Email
-                <input type="email" value="{{ $user->email }}" disabled>
-            </label>
-            <label>NIM
-                <input type="text" name="nim" value="{{ old('nim', $profil?->nim) }}" required>
-            </label>
-            <label>Nomor HP
-                <input type="tel" name="no_hp" value="{{ old('no_hp', $profil?->no_hp) }}" required>
-            </label>
-            <label>Universitas
-                <input type="text" name="universitas" value="{{ old('universitas', $profil?->universitas) }}" required>
-            </label>
-            <label>Jurusan
-                <input type="text" name="jurusan" value="{{ old('jurusan', $profil?->jurusan) }}" required>
-            </label>
-            <label>Semester
-                <input type="number" name="semester" value="{{ old('semester', $profil?->semester) }}" min="1" max="14">
-            </label>
-            <label>Alamat
-                <input type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}">
-            </label>
+        <div class="grid gap-x-4 md:grid-cols-2">
+            <x-input label="Nama Lengkap" type="text" name="name" value="{{ old('name', $user->name) }}" required />
+            <x-input label="Email" type="email" value="{{ $user->email }}" class="text-abu disabled:bg-latar" disabled />
+            <x-input label="NIM" type="text" name="nim" value="{{ old('nim', $profil?->nim) }}" required />
+            <x-input label="Nomor HP" type="tel" name="no_hp" value="{{ old('no_hp', $profil?->no_hp) }}" required />
+            <x-input label="Universitas" type="text" name="universitas" value="{{ old('universitas', $profil?->universitas) }}" required />
+            <x-input label="Jurusan" type="text" name="jurusan" value="{{ old('jurusan', $profil?->jurusan) }}" required />
+            <x-input label="Semester" type="number" name="semester" value="{{ old('semester', $profil?->semester) }}" min="1" max="14" />
+            <x-input label="Alamat" type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}" />
         </div>
-        <button type="submit" class="tombol">Simpan</button>
+        <x-tombol>Simpan</x-tombol>
     </form>
-</div>
+</x-kartu>
 
-<div class="kartu">
-    <h3>Ganti Password</h3>
+<x-kartu judul="Ganti Password">
     <form method="POST" action="{{ route('password.update') }}">
         @csrf
         @method('PUT')
-        <label>Password Lama
-            <input type="password" name="password_lama" required>
-        </label>
-        <div class="dua-kolom">
-            <label>Password Baru (minimal 8 karakter)
-                <input type="password" name="password" minlength="8" required>
-            </label>
-            <label>Ulangi Password Baru
-                <input type="password" name="password_confirmation" minlength="8" required>
-            </label>
+        <x-input label="Password Lama" type="password" name="password_lama" required />
+        <div class="grid gap-x-4 md:grid-cols-2">
+            <x-input label="Password Baru (minimal 8 karakter)" type="password" name="password" minlength="8" required />
+            <x-input label="Ulangi Password Baru" type="password" name="password_confirmation" minlength="8" required />
         </div>
-        <button type="submit" class="tombol">Ganti Password</button>
+        <x-tombol>Ganti Password</x-tombol>
     </form>
-</div>
+</x-kartu>
 @endsection

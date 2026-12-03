@@ -4,40 +4,44 @@
 @section('subjudul', 'Pemberitahuan untuk kamu')
 
 @section('konten')
-<div class="kartu">
-    <div class="kepala-baris">
-        <h3>Semua Notifikasi</h3>
-        <div class="aksi">
+<x-kartu>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-lg font-bold">Semua Notifikasi</h3>
+        <div class="flex flex-wrap gap-2">
             <form method="POST" action="{{ route('push.uji') }}">
                 @csrf
-                <button type="submit" class="tombol garis kecil">Kirim notifikasi uji</button>
+                <x-tombol gaya="garis" kecil>Kirim notifikasi uji</x-tombol>
             </form>
             <form method="POST" action="{{ route('notifikasi.baca-semua') }}">
                 @csrf
                 @method('PUT')
-                <button type="submit" class="tombol garis kecil">Tandai semua dibaca</button>
+                <x-tombol gaya="garis" kecil>Tandai semua dibaca</x-tombol>
             </form>
         </div>
     </div>
 
     @forelse ($daftar as $item)
-        <a href="{{ route('notifikasi.buka', $item) }}" class="notif {{ $item->dibaca_pada ? '' : 'baru' }}">
+        <a href="{{ route('notifikasi.buka', $item) }}" @class([
+            'mt-2.5 block rounded-xl border px-3 py-3.5 text-teks',
+            'border-garis' => $item->dibaca_pada,
+            'border-biru bg-biru-muda' => ! $item->dibaca_pada,
+        ])>
             <strong>{{ $item->judul }}</strong>
-            <p>{{ $item->isi }}</p>
-            <small>{{ $item->created_at->diffForHumans() }}</small>
+            <p class="text-abu">{{ $item->isi }}</p>
+            <small class="text-abu">{{ $item->created_at->diffForHumans() }}</small>
         </a>
     @empty
-        <p>Belum ada notifikasi.</p>
+        <p class="mt-2 text-abu">Belum ada notifikasi.</p>
     @endforelse
-</div>
+</x-kartu>
 
 @if ($daftar->hasPages())
-    <div class="aksi">
+    <div class="flex flex-wrap gap-2">
         @if ($daftar->previousPageUrl())
-            <a href="{{ $daftar->previousPageUrl() }}" class="tombol garis">Sebelumnya</a>
+            <x-tombol gaya="garis" :href="$daftar->previousPageUrl()">Sebelumnya</x-tombol>
         @endif
         @if ($daftar->nextPageUrl())
-            <a href="{{ $daftar->nextPageUrl() }}" class="tombol garis">Berikutnya</a>
+            <x-tombol gaya="garis" :href="$daftar->nextPageUrl()">Berikutnya</x-tombol>
         @endif
     </div>
 @endif

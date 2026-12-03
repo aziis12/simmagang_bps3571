@@ -1,51 +1,32 @@
 @extends('layouts.dasar')
 
 @section('isi')
-<div class="panel panel-admin"
-    data-notif="{{ route('notifikasi.hitung') }}"
+<div data-notif="{{ route('notifikasi.hitung') }}"
     data-push-kunci="{{ config('push.public') }}"
     data-push-simpan="{{ route('push.simpan') }}">
-    <input type="checkbox" id="buka-menu" hidden>
+    <input type="checkbox" id="buka-menu" class="peer" hidden>
+    <label for="buka-menu" class="fixed inset-0 z-10 hidden bg-slate-900/45 max-md:peer-checked:block"></label>
 
-    <aside class="sidebar">
+    <aside class="fixed inset-y-0 left-0 z-20 w-64 overflow-y-auto border-r border-garis bg-white px-4 py-5 transition-transform max-md:-translate-x-full max-md:peer-checked:translate-x-0">
         @include('partials.logo')
 
-        <nav class="menu">
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'aktif' : '' }}">
-                <i class="bi bi-grid"></i> Dashboard
-            </a>
-            <a href="{{ route('admin.pengajuan.index') }}" class="{{ request()->routeIs('admin.pengajuan.*') ? 'aktif' : '' }}">
-                <i class="bi bi-inbox"></i> Pengajuan
-                @include('partials.angka', ['kunci' => 'pengajuan'])
-            </a>
-            <a href="{{ route('admin.absensi') }}" class="{{ request()->routeIs('admin.absensi') ? 'aktif' : '' }}">
-                <i class="bi bi-geo-alt"></i> Absensi
-            </a>
-            <a href="{{ route('admin.logbook') }}" class="{{ request()->routeIs('admin.logbook') ? 'aktif' : '' }}">
-                <i class="bi bi-journal-text"></i> Logbook
-                @include('partials.angka', ['kunci' => 'logbook'])
-            </a>
-            <a href="{{ route('admin.tinjauan') }}" class="{{ request()->routeIs('admin.tinjauan') ? 'aktif' : '' }}">
-                <i class="bi bi-flag"></i> Tinjauan
-                @include('partials.angka', ['kunci' => 'tinjauan'])
-            </a>
-            <a href="{{ route('admin.bidang.index') }}" class="{{ request()->routeIs('admin.bidang.*') ? 'aktif' : '' }}">
-                <i class="bi bi-diagram-3"></i> Bidang
-            </a>
-            <a href="{{ route('admin.pengaturan') }}" class="{{ request()->routeIs('admin.pengaturan') ? 'aktif' : '' }}">
-                <i class="bi bi-gear"></i> Pengaturan
-            </a>
+        <nav class="mt-8 flex flex-col gap-1.5">
+            <x-menu ke="admin.dashboard" ikon="grid">Dashboard</x-menu>
+            <x-menu ke="admin.pengajuan.index" aktif="admin.pengajuan.*" ikon="inbox" kunci="pengajuan">Pengajuan</x-menu>
+            <x-menu ke="admin.absensi" ikon="geo-alt">Absensi</x-menu>
+            <x-menu ke="admin.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu>
+            <x-menu ke="admin.tinjauan" ikon="flag" kunci="tinjauan">Tinjauan</x-menu>
+            <x-menu ke="admin.bidang.index" aktif="admin.bidang.*" ikon="diagram-3">Bidang</x-menu>
+            <x-menu ke="admin.pengaturan" ikon="gear">Pengaturan</x-menu>
         </nav>
     </aside>
 
-    <label for="buka-menu" class="tirai"></label>
-
-    <main class="konten">
-        <header class="kepala">
-            <label for="buka-menu" class="tombol-menu"><i class="bi bi-list"></i></label>
-            <div>
-                <h1>@yield('judul')</h1>
-                <p>@yield('subjudul')</p>
+    <main class="konten max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:py-5">
+        <header class="mb-6 flex items-center gap-3.5">
+            <label for="buka-menu" class="cursor-pointer text-3xl md:hidden"><i class="bi bi-list"></i></label>
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold leading-snug">@yield('judul')</h1>
+                <p class="text-abu">@yield('subjudul')</p>
             </div>
             @include('partials.lonceng')
             @include('partials.akun')
@@ -55,14 +36,12 @@
         @include('partials.push')
 
         @if (request()->routeIs('admin.dashboard') && Hash::check('admin12345', auth()->user()->password))
-            <div class="catatan">
-                Password admin masih bawaan. <a href="{{ route('password') }}">Ganti sekarang</a>
+            <div class="mb-5 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
+                Password admin masih bawaan. <a href="{{ route('password') }}" class="font-semibold text-biru">Ganti sekarang</a>
             </div>
         @endif
 
         @yield('konten')
     </main>
 </div>
-<script src="{{ asset('js/notif.js') }}"></script>
-<script src="{{ asset('js/push.js') }}"></script>
 @endsection

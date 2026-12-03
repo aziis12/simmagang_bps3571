@@ -1,1 +1,2 @@
-<span class="angka" data-badge="{{ $kunci }}" @if (empty($badge[$kunci])) hidden @endif>{{ $badge[$kunci] ?? 0 }}</span>
+<span class="inline-grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1.5 text-xs font-bold leading-none text-white {{ $posisi ?? '' }}"
+    data-badge="{{ $kunci }}" @if (empty($badge[$kunci])) hidden @endif>{{ $badge[$kunci] ?? 0 }}</span>
