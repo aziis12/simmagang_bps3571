@@ -11,14 +11,28 @@ use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
 {
+    private const BERKAS = [
+        'surat' => 'file_surat',
+        'cv' => 'file_cv',
+        'proposal' => 'file_proposal',
+        'projek' => 'file_rencana_projek',
+    ];
+
     public function index(Request $request)
     {
-        $status = $request->query('status');
+        $request->validate([
+            'status' => 'nullable|in:diajukan,diproses,diterima,selesai,ditolak',
+        ]);
+
+        $status = $request->query('status') ?: null;
         $query = Pengajuan::with('user.profil')->latest('id');
 
-        if ($status) {
-            $query->where('status', $status);
-        }
+        match ($status) {
+            'selesai' => $query->where('status', 'diterima')->whereDate('tanggal_selesai', '<', today()),
+            'diterima' => $query->where('status', 'diterima')->whereDate('tanggal_selesai', '>=', today()),
+            null => null,
+            default => $query->where('status', $status),
+        };
 
         $daftar = $query->get();
 
@@ -89,7 +103,9 @@ class PengajuanController extends Controller
 
     public function berkas(Pengajuan $pengajuan, string $jenis)
     {
-        $file = $jenis === 'surat' ? $pengajuan->file_surat : $pengajuan->file_cv;
+        $file = $pengajuan->{self::BERKAS[$jenis]};
+
+        abort_unless($file, 404);
 
         return Storage::disk('local')->response($file);
     }

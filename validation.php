@@ -71,6 +71,8 @@ return [
         'kegiatan' => 'kegiatan',
         'password_lama' => 'password lama',
         'setuju' => 'persetujuan',
-        'file_loa' => 'surat LOA',
+         'file_loa' => 'surat LOA',
+        'file_proposal' => 'proposal',
+        'file_rencana_projek' => 'rencana mini projek',
     ],
 ];

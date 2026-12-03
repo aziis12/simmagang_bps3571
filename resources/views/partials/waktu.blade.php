@@ -1,6 +1,7 @@
 @php
     $jam = $absen?->{"jam_$waktu"};
     $lokasi = $absen?->{"lokasi_$waktu"};
+    $statusWaktu = $waktu === 'masuk' ? $absen?->status_masuk : $absen?->statusPulang();
     $warna = match ($lokasi) {
         'valid' => 'text-green-800',
         'toleransi' => 'text-amber-800',
@@ -10,12 +11,14 @@
 @endphp
 
 @if ($jam)
-    <strong>{{ substr($jam, 0, 5) }}</strong><br>
-    @if ($waktu === 'pulang' && $absen->pulang_cepat)
-        <span class="text-xs font-bold text-amber-800">Pulang cepat</span>
-    @else
+    <strong>{{ substr($jam, 0, 5) }}</strong>
+    @if ($statusWaktu)
+        <x-status :jenis="$statusWaktu" />
+    @endif
+    <br>
+    @if ($lokasi)
         <span class="text-xs font-bold {{ $warna }}">
-            {{ ucfirst(str_replace('_', ' ', $lokasi ?? '')) }}
+            {{ ucfirst(str_replace('_', ' ', $lokasi)) }}
         </span>
     @endif
     @if ($absen->{"latitude_$waktu"})
@@ -24,6 +27,8 @@
         </a>
     @endif
     <br><small class="text-abu">{{ $absen->{"alasan_$waktu"} }}</small>
+@elseif ($waktu === 'pulang' && $absen?->statusPulang() === 'tidak_absen')
+    <x-status jenis="tidak_absen" />
 @else
     -
 @endif

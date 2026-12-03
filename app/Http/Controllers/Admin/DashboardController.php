@@ -26,6 +26,10 @@ class DashboardController extends Controller
 
         $hariKerja = Absensi::hariKerja(today());
         $hariIni = $peserta->countBy(fn ($item) => $item->absensi->first()?->status ?? 'belum');
+        $terlambat = $peserta
+            ->filter(fn ($item) => $item->absensi->first()?->status === 'hadir'
+                && $item->absensi->first()?->status_masuk === 'terlambat')
+            ->count();
 
         $logbookMenunggu = Logbook::where('status', 'menunggu')->count();
         $absenDitandai = Absensi::ditandai()->whereNull('tinjauan')->count();
@@ -37,7 +41,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', compact(
-            'jumlahMahasiswa', 'menunggu', 'aktif', 'hariKerja', 'hariIni',
+            'jumlahMahasiswa', 'menunggu', 'aktif', 'hariKerja', 'hariIni', 'terlambat',
             'logbookMenunggu', 'absenDitandai', 'mahasiswaBaru'
         ));
     }

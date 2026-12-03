@@ -32,6 +32,14 @@
         <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'surat'])" target="_blank">Lihat Surat</x-tombol>
         <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'cv'])" target="_blank">Lihat CV</x-tombol>
 
+        @if ($pengajuan->file_proposal)
+            <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'proposal'])" target="_blank">Lihat Proposal</x-tombol>
+        @endif
+
+        @if ($pengajuan->file_rencana_projek)
+            <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'projek'])" target="_blank">Lihat Rencana Projek</x-tombol>
+        @endif
+
         @if ($pengajuan->file_loa)
             <x-tombol gaya="garis" :href="route('admin.pengajuan.loa', $pengajuan)" target="_blank">Lihat LOA</x-tombol>
         @endif
@@ -77,8 +85,16 @@
             </div>
         </form>
     @elseif ($pengajuan->status === 'diterima')
-        <p class="text-abu">Pengajuan ini sudah diterima.</p>
-        <p class="text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
+        @if ($pengajuan->selesai())
+            <p class="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
+                <i class="bi bi-check-circle-fill"></i>
+                Magang sudah selesai pada {{ $pengajuan->tanggal_selesai->translatedFormat('d F Y') }}.
+            </p>
+        @else
+            <p class="text-abu">Pengajuan ini sudah diterima dan magang sedang berjalan.</p>
+        @endif
+
+        <p class="mt-2 text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
 
         @if ($pengajuan->catatan_admin)
             <x-catatan><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>

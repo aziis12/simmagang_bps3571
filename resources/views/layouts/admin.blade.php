@@ -13,9 +13,8 @@
         <nav class="mt-8 flex flex-col gap-1.5">
             <x-menu ke="admin.dashboard" ikon="grid">Dashboard</x-menu>
             <x-menu ke="admin.pengajuan.index" aktif="admin.pengajuan.*" ikon="inbox" kunci="pengajuan">Pengajuan</x-menu>
-            <x-menu ke="admin.absensi" ikon="geo-alt">Absensi</x-menu>
-            <x-menu ke="admin.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu>
-            <x-menu ke="admin.tinjauan" ikon="flag" kunci="tinjauan">Tinjauan</x-menu>
+            <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt" kunci="tinjauan">Presensi</x-menu>
+            <x-menu ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu>
             <x-menu ke="admin.bidang.index" aktif="admin.bidang.*" ikon="diagram-3">Bidang</x-menu>
             <x-menu ke="admin.pengaturan" ikon="gear">Pengaturan</x-menu>
         </nav>

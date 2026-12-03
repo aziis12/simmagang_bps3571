@@ -33,7 +33,8 @@ class AbsensiController extends Controller
 
         $pengajuan->absensi()->create([
             'tanggal' => today(),
-            'status' => $terlambat ? 'terlambat' : 'hadir',
+            'status' => 'hadir',
+            'status_masuk' => $terlambat ? 'terlambat' : 'tepat',
             'jam_masuk' => now()->format('H:i:s'),
             'latitude_masuk' => $lokasi['latitude'],
             'longitude_masuk' => $lokasi['longitude'],
@@ -45,7 +46,7 @@ class AbsensiController extends Controller
             'catatan_sistem' => $this->cekJanggal($lokasi, $aturan),
         ]);
 
-        return back()->with('sukses', 'Absen masuk berhasil.');
+        return back()->with('sukses', 'Presensi masuk berhasil.');
     }
 
     public function pulang(Request $request)
@@ -54,8 +55,8 @@ class AbsensiController extends Controller
         $aturan = $pengajuan->periode;
         $absen = $pengajuan->absensi()->whereDate('tanggal', today())->first();
 
-        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Absen pulang tidak bisa dilakukan.');
-        abort_if(now()->format('H:i') < substr($aturan->buka_pulang, 0, 5), 403, 'Absen pulang belum dibuka.');
+        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Presensi pulang tidak bisa dilakukan.');
+        abort_if(now()->format('H:i') < substr($aturan->buka_pulang, 0, 5), 403, 'Presensi pulang belum dibuka.');
 
         $lokasi = $this->bacaLokasi($request, $aturan);
         $catatan = [$absen->catatan_sistem, $this->cekJanggal($lokasi, $aturan)];
@@ -67,6 +68,7 @@ class AbsensiController extends Controller
         }
 
         $absen->update([
+            'status_pulang' => 'normal',
             'jam_pulang' => now()->format('H:i:s'),
             'latitude_pulang' => $lokasi['latitude'],
             'longitude_pulang' => $lokasi['longitude'],
@@ -78,7 +80,7 @@ class AbsensiController extends Controller
             'catatan_sistem' => implode('. ', array_unique(array_filter($catatan))) ?: null,
         ]);
 
-        return back()->with('sukses', 'Absen pulang berhasil.');
+        return back()->with('sukses', 'Presensi pulang berhasil.');
     }
 
     public function izin(Request $request)
@@ -115,6 +117,7 @@ class AbsensiController extends Controller
         ]);
 
         $absen->update([
+            'status_pulang' => 'cepat',
             'jam_pulang' => now()->format('H:i:s'),
             'pulang_cepat' => ucfirst($data['jenis']).': '.$data['keterangan'],
         ]);
@@ -126,7 +129,7 @@ class AbsensiController extends Controller
     {
         $pengajuan = $request->user()->magangAktif();
 
-        abort_unless($pengajuan, 403, 'Menu absen aktif saat kamu sedang magang.');
+        abort_unless($pengajuan, 403, 'Menu presensi aktif saat kamu sedang magang.');
 
         return $pengajuan;
     }
@@ -134,7 +137,7 @@ class AbsensiController extends Controller
     private function cekBelumAbsen($pengajuan)
     {
         abort_unless(Absensi::hariKerja(today()), 403, 'Hari ini libur.');
-        abort_if($pengajuan->absensi()->whereDate('tanggal', today())->exists(), 403, 'Kamu sudah mengisi absen hari ini.');
+        abort_if($pengajuan->absensi()->whereDate('tanggal', today())->exists(), 403, 'Kamu sudah mengisi presensi hari ini.');
     }
 
     private function bacaLokasi(Request $request, PeriodeMagang $aturan)

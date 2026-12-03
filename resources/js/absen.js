@@ -38,7 +38,7 @@ if (form) {
                     " meter dari kantor.",
             );
         } else {
-            info.textContent = "Mengirim absen...";
+            info.textContent = "Mengirim presensi...";
             form.submit();
         }
     }

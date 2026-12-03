@@ -36,10 +36,14 @@
                 </option>
             @endforeach
         </x-select>
+    </x-kartu>
 
-        <div class="grid gap-x-4 md:grid-cols-2">
+    <x-kartu judul="Berkas">
+        <div class="mt-3 grid gap-x-4 md:grid-cols-2">
             <x-input label="Surat Pengajuan (PDF, maksimal 2 MB)" type="file" name="file_surat" accept=".pdf" required />
             <x-input label="CV (PDF, maksimal 2 MB)" type="file" name="file_cv" accept=".pdf" required />
+            <x-input label="Proposal (boleh kosong, PDF, maksimal 2 MB)" type="file" name="file_proposal" accept=".pdf" />
+            <x-input label="Rencana Mini Projek (boleh kosong, PDF, maksimal 2 MB)" type="file" name="file_rencana_projek" accept=".pdf" />
         </div>
     </x-kartu>
 

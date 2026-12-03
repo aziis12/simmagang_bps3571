@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
 use App\Http\Controllers\Admin\PengaturanController;
-use App\Http\Controllers\Admin\TinjauanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
@@ -54,14 +53,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
         Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
-        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
+        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal', 'projek']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 
-        Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi');
-        Route::post('/absensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk');
-        Route::post('/absensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang');
-        Route::post('/absensi/izin', [AbsensiController::class, 'izin'])->name('absensi.izin');
-        Route::post('/absensi/pulang-cepat', [AbsensiController::class, 'pulangCepat'])->name('absensi.pulang-cepat');
+        Route::get('/presensi', [AbsensiController::class, 'index'])->name('absensi');
+        Route::post('/presensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk');
+        Route::post('/presensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang');
+        Route::post('/presensi/izin', [AbsensiController::class, 'izin'])->name('absensi.izin');
+        Route::post('/presensi/pulang-cepat', [AbsensiController::class, 'pulangCepat'])->name('absensi.pulang-cepat');
 
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');
@@ -74,23 +73,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [AdminPengajuan::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'show'])->name('pengajuan.show');
         Route::put('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'update'])->name('pengajuan.update');
-        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv']);
+        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal', 'projek']);
         Route::get('/pengajuan/{pengajuan}/loa', [AdminPengajuan::class, 'loa'])->name('pengajuan.loa');
 
-        Route::get('/absensi', [AdminAbsensi::class, 'index'])->name('absensi');
-        Route::put('/absensi/{absensi}/tolak', [AdminAbsensi::class, 'tolak'])->name('absensi.tolak');
-        Route::put('/absensi/{absensi}/batal', [AdminAbsensi::class, 'batal'])->name('absensi.batal');
-        Route::get('/absensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
+        Route::get('/presensi', [AdminAbsensi::class, 'index'])->name('absensi');
+        Route::get('/presensi/peserta/{pengajuan}', [AdminAbsensi::class, 'show'])->name('absensi.peserta');
+        Route::put('/presensi/tinjau', [AdminAbsensi::class, 'tinjau'])->name('absensi.tinjau');
+        Route::put('/presensi/{absensi}/tolak', [AdminAbsensi::class, 'tolak'])->name('absensi.tolak');
+        Route::put('/presensi/{absensi}/batal', [AdminAbsensi::class, 'batal'])->name('absensi.batal');
+        Route::get('/presensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
-        Route::get('/laporan/{bulan}', [LaporanController::class, 'semua'])->name('laporan.semua')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/{bulan}/{pengajuan}', [LaporanController::class, 'satu'])->name('laporan.satu')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
 
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
+        Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
+        Route::put('/logbook/minggu', [AdminLogbook::class, 'setujuiMinggu'])->name('logbook.minggu');
         Route::put('/logbook/{logbook}/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
         Route::put('/logbook/{logbook}/perbaikan', [AdminLogbook::class, 'perbaikan'])->name('logbook.perbaikan');
-
-        Route::get('/tinjauan', [TinjauanController::class, 'index'])->name('tinjauan');
-        Route::put('/tinjauan', [TinjauanController::class, 'update'])->name('tinjauan.update');
 
         Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
         Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');

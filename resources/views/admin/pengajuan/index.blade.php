@@ -7,9 +7,9 @@
 <div class="mb-5 flex flex-wrap gap-2">
     <x-saring :href="route('admin.pengajuan.index')" :aktif="! $status">Semua</x-saring>
 
-    @foreach (['diajukan', 'diproses',  'diterima', 'ditolak'] as $pilihan)
+    @foreach (['diajukan' => 'Diajukan', 'diproses' => 'Diproses', 'diterima' => 'Berjalan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'] as $pilihan => $label)
         <x-saring :href="route('admin.pengajuan.index', ['status' => $pilihan])" :aktif="$status === $pilihan">
-            {{ ucfirst($pilihan) }}
+            {{ $label }}
         </x-saring>
     @endforeach
 </div>

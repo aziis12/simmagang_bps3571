@@ -10,6 +10,15 @@
         ['hourglass-split', $menunggu, 'Pengajuan menunggu'],
         ['briefcase', $aktif, 'Peserta magang aktif'],
     ];
+
+    $chipHariIni = [
+        'hadir' => 'Hadir',
+        'terlambat' => 'Terlambat masuk',
+        'sakit' => 'Sakit',
+        'izin' => 'Izin',
+        'alpa' => 'Alpa',
+        'belum' => 'Belum presensi',
+    ];
 @endphp
 
 <div class="mb-5 grid gap-4 md:grid-cols-3">
@@ -26,14 +35,14 @@
     @endforeach
 </div>
 
-<x-kartu judul="Absensi Hari Ini">
+<x-kartu judul="Presensi Hari Ini">
     @if ($hariKerja)
         <div class="mt-3 flex flex-wrap gap-2">
-            @foreach (['hadir', 'terlambat', 'sakit', 'izin', 'alpa', 'belum'] as $status)
-                <x-status :jenis="$status">{{ ucfirst($status) }}: {{ $hariIni->get($status, 0) }}</x-status>
+            @foreach ($chipHariIni as $status => $nama)
+                <x-status :jenis="$status">{{ $nama }}: {{ $status === 'terlambat' ? $terlambat : $hariIni->get($status, 0) }}</x-status>
             @endforeach
         </div>
-        <a href="{{ route('admin.absensi') }}" class="mt-3 inline-block font-semibold text-biru">Lihat absensi</a>
+        <a href="{{ route('admin.absensi') }}" class="mt-3 inline-block font-semibold text-biru">Lihat presensi</a>
     @else
         <p class="text-abu">Hari ini libur.</p>
     @endif
@@ -42,8 +51,8 @@
 <x-kartu judul="Perlu Ditindaklanjuti">
     <div class="mt-3 flex flex-wrap gap-2">
         <x-tombol gaya="garis" :href="route('admin.pengajuan.index')">{{ $menunggu }} pengajuan</x-tombol>
-        <x-tombol gaya="garis" :href="route('admin.logbook')">{{ $logbookMenunggu }} logbook</x-tombol>
-        <x-tombol gaya="garis" :href="route('admin.tinjauan')">{{ $absenDitandai }} absen ditandai</x-tombol>
+        <x-tombol gaya="garis" :href="route('admin.logbook', ['saring' => 'menunggu'])">{{ $logbookMenunggu }} logbook</x-tombol>
+        <x-tombol gaya="garis" :href="route('admin.absensi', ['lihat' => 'ditinjau'])">{{ $absenDitandai }} presensi perlu ditinjau</x-tombol>
     </div>
 </x-kartu>
 

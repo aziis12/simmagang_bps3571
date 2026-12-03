@@ -15,22 +15,109 @@ class AbsensiController extends Controller
     {
         $request->validate([
             'tanggal' => 'nullable|date',
-            'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+            'lihat' => 'nullable|in:semua,sudah,belum,izin,ditinjau',
         ]);
 
-        $tanggal = $request->date('tanggal') ?? today();
-        $bulan = Carbon::createFromFormat('!Y-m', $request->query('bulan') ?: today()->format('Y-m'));
+        $tanggal = ($request->date('tanggal') ?? today())->startOfDay();
+        $lihat = $request->query('lihat') ?: 'semua';
+        $hariKerja = Absensi::hariKerja($tanggal);
 
-        $peserta = Pengajuan::with(['user', 'absensi' => fn ($query) => $query->whereDate('tanggal', $tanggal)])
+        $peserta = Pengajuan::with(['user.profil', 'absensi' => fn ($query) => $query->whereDate('tanggal', $tanggal)])
             ->where('status', 'diterima')
             ->whereDate('tanggal_mulai', '<=', $tanggal)
             ->whereDate('tanggal_selesai', '>=', $tanggal)
+            ->get()
+            ->sortBy(fn ($item) => $item->user->name)
+            ->values();
+
+        $baris = $peserta->map(function ($item) use ($tanggal, $hariKerja) {
+            $absen = $item->absensi->first();
+
+            return (object) [
+                'pengajuan' => $item,
+                'absen' => $absen,
+                'status' => $absen?->status ?? (! $hariKerja ? 'libur' : ($tanggal->lt(today()) ? 'alpa' : 'belum')),
+            ];
+        });
+
+        $filter = [
+            'sudah' => fn ($b) => $b->status === 'hadir',
+            'belum' => fn ($b) => $hariKerja && ! $b->absen,
+            'izin' => fn ($b) => in_array($b->status, ['sakit', 'izin']),
+        ];
+
+        $jumlah = collect($filter)->map(fn ($saring) => $baris->filter($saring)->count())->all();
+        $jumlah['ditinjau'] = Absensi::ditandai()->whereNull('tinjauan')->count();
+
+        $daftar = isset($filter[$lihat]) ? $baris->filter($filter[$lihat])->values() : $baris;
+
+        $ditinjau = $lihat === 'ditinjau'
+            ? Absensi::ditandai()
+                ->whereNull('tinjauan')
+                ->with('pengajuan.user')
+                ->latest('tanggal')
+                ->latest('id')
+                ->get()
+            : collect();
+
+        return view('admin.absensi', compact(
+            'tanggal', 'lihat', 'hariKerja', 'daftar', 'jumlah', 'ditinjau'
+        ));
+    }
+
+    public function show(Request $request, Pengajuan $pengajuan)
+    {
+        $request->validate([
+            'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+        ]);
+
+        abort_unless($pengajuan->status === 'diterima', 404);
+
+        $bulanAwal = today()->min($pengajuan->tanggal_selesai)->max($pengajuan->tanggal_mulai)->format('Y-m');
+        $bulan = Carbon::createFromFormat('!Y-m', $request->query('bulan') ?: $bulanAwal);
+
+        $pengajuan->load(['user.profil', 'absensi']);
+
+        $rekap = collect($pengajuan->rekapBulan($bulan));
+
+        $ringkasan = [
+            'hadir' => $rekap->where('status', 'hadir')->count(),
+            'terlambat' => $rekap->where('masuk', 'terlambat')->count(),
+            'pulang_cepat' => $rekap->where('pulang', 'cepat')->count(),
+            'tanpa_pulang' => $rekap->where('pulang', 'tidak_absen')->count(),
+            'sakit' => $rekap->where('status', 'sakit')->count(),
+            'izin' => $rekap->where('status', 'izin')->count(),
+            'alpa' => $rekap->where('status', 'alpa')->count(),
+        ];
+
+        $bisaUnduh = $pengajuan->tanggal_mulai->lte(today());
+
+        return view('admin.absensi-peserta', compact('pengajuan', 'bulan', 'rekap', 'ringkasan', 'bisaUnduh'));
+    }
+
+    public function tinjau(Request $request)
+    {
+        $data = $request->validate([
+            'pilih' => 'required|array',
+            'pilih.*' => 'integer',
+            'aksi' => 'required|in:terima,tolak',
+        ], [
+            'pilih.required' => 'Centang minimal satu data.',
+        ]);
+
+        $daftar = Absensi::ditandai()
+            ->whereNull('tinjauan')
+            ->whereIn('id', $data['pilih'])
             ->get();
 
-        $hariKerja = Absensi::hariKerja($tanggal);
-        $pesertaBulan = Pengajuan::pesertaBulan($bulan);
+        foreach ($daftar as $absen) {
+            match ($data['aksi']) {
+                'terima' => $absen->terima(),
+                'tolak' => $absen->tolak(),
+            };
+        }
 
-        return view('admin.absensi', compact('peserta', 'tanggal', 'hariKerja', 'bulan', 'pesertaBulan'));
+        return back()->with('sukses', $daftar->count().' data presensi diperbarui.');
     }
 
     public function tolak(Absensi $absensi)

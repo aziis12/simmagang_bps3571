@@ -13,7 +13,7 @@
             <x-menu ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu>
             <x-menu ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu>
             @if ($magang)
-                <x-menu ke="mahasiswa.absensi" ikon="geo-alt">Absen</x-menu>
+                <x-menu ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu>
             @endif
             @if ($dimulai)
                 <x-menu ke="mahasiswa.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu>
@@ -40,7 +40,7 @@
         <x-menu-bawah ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu-bawah>
         <x-menu-bawah ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu-bawah>
         @if ($magang)
-            <x-menu-bawah ke="mahasiswa.absensi" ikon="geo-alt">Absen</x-menu-bawah>
+            <x-menu-bawah ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu-bawah>
         @endif
         @if ($dimulai)
             <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu-bawah>

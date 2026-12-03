@@ -25,6 +25,11 @@ class User extends Authenticatable
         return $this->hasMany(Pengajuan::class);
     }
 
+    public function notifikasi()
+    {
+        return $this->hasMany(Notifikasi::class);
+    }
+
     public function magangAktif()
     {
         return $this->pengajuan()
@@ -43,19 +48,29 @@ class User extends Authenticatable
             ->first();
     }
 
-        public function notifikasi()
+    /**
+     * Alasan mahasiswa tidak boleh mengajukan lagi.
+     * Null berarti boleh mengajukan (belum pernah mengajukan, atau semua pengajuan sebelumnya ditolak).
+     */
+    public function alasanTidakBisaMengajukan()
     {
-        return $this->hasMany(Notifikasi::class);
-    }
-    
-    public function bisaMengajukan()
-    {
-        foreach ($this->pengajuan as $item) {
-            if ($item->masihBerjalan()) {
-                return false;
-            }
+        $status = $this->pengajuan()
+            ->whereIn('status', ['diajukan', 'diproses', 'diterima'])
+            ->pluck('status');
+
+        if ($status->contains('diterima')) {
+            return 'Kamu sudah diterima magang, jadi tidak bisa mengajukan lagi.';
         }
 
-        return true;
+        if ($status->isNotEmpty()) {
+            return 'Pengajuanmu masih diproses admin, jadi belum bisa mengajukan lagi.';
+        }
+
+        return null;
+    }
+
+    public function bisaMengajukan()
+    {
+        return $this->alasanTidakBisaMengajukan() === null;
     }
 }

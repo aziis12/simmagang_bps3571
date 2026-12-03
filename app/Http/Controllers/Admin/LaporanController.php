@@ -10,18 +10,6 @@ use Illuminate\Support\Str;
 
 class LaporanController extends Controller
 {
-    public function semua(string $bulan)
-    {
-        $bulan = Carbon::createFromFormat('!Y-m', $bulan);
-        $peserta = Pengajuan::pesertaBulan($bulan);
-
-        return $this->pdf(
-            'pdf.laporan-semua',
-            compact('bulan', 'peserta'),
-            'rekap-magang-'.$bulan->format('Y-m').'.pdf'
-        );
-    }
-
     public function satu(string $bulan, Pengajuan $pengajuan)
     {
         abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);

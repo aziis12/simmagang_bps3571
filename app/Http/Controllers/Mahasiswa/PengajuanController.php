@@ -15,29 +15,28 @@ use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
 {
-    private const PESAN_PENUH = 'Kuota magang sudah penuh. Pengajuan baru belum bisa dikirim.';
+    private const BERKAS = [
+        'surat' => 'file_surat',
+        'cv' => 'file_cv',
+        'proposal' => 'file_proposal',
+        'projek' => 'file_rencana_projek',
+    ];
 
     public function index(Request $request)
     {
         $user = $request->user();
         $daftar = $user->pengajuan()->latest('id')->get();
-        $periode = PeriodeMagang::where('aktif', true)->first();
+        $alasan = $user->alasanTidakBisaMengajukan();
 
-        return view('mahasiswa.pengajuan.index', compact('user', 'daftar', 'periode'));
+        return view('mahasiswa.pengajuan.index', compact('user', 'daftar', 'alasan'));
     }
 
     public function create(Request $request)
     {
         $user = $request->user();
 
-        if (! $user->bisaMengajukan()) {
+        if ($user->alasanTidakBisaMengajukan()) {
             return redirect()->route('mahasiswa.pengajuan.index');
-        }
-
-        $periode = PeriodeMagang::where('aktif', true)->firstOrFail();
-
-        if ($periode->penuh()) {
-            return redirect()->route('mahasiswa.pengajuan.index')->withErrors(['kuota' => self::PESAN_PENUH]);
         }
 
         $profil = $user->profil;
@@ -50,13 +49,11 @@ class PengajuanController extends Controller
     {
         $user = $request->user();
 
-        abort_unless($user->bisaMengajukan(), 403);
+        if ($user->alasanTidakBisaMengajukan()) {
+            return redirect()->route('mahasiswa.pengajuan.index');
+        }
 
         $periode = PeriodeMagang::where('aktif', true)->firstOrFail();
-
-        if ($periode->penuh()) {
-            return redirect()->route('mahasiswa.pengajuan.index')->withErrors(['kuota' => self::PESAN_PENUH]);
-        }
 
         $data = $request->validate([
             'name' => 'required|string|max:100',
@@ -71,12 +68,16 @@ class PengajuanController extends Controller
             'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'file_surat' => 'required|file|mimes:pdf|max:2048',
             'file_cv' => 'required|file|mimes:pdf|max:2048',
+            'file_proposal' => 'nullable|file|mimes:pdf|max:2048',
+            'file_rencana_projek' => 'nullable|file|mimes:pdf|max:2048',
         ]);
 
         $fileSurat = $request->file('file_surat')->store('surat', 'local');
         $fileCv = $request->file('file_cv')->store('cv', 'local');
+        $fileProposal = $request->file('file_proposal')?->store('proposal', 'local');
+        $fileProjek = $request->file('file_rencana_projek')?->store('projek', 'local');
 
-        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $fileSurat, $fileCv) {
+        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $fileSurat, $fileCv, $fileProposal, $fileProjek) {
             $user->update(['name' => $data['name']]);
 
             $user->profil()->updateOrCreate([], Arr::only($data, [
@@ -90,6 +91,8 @@ class PengajuanController extends Controller
                 'tanggal_selesai' => $data['tanggal_selesai'],
                 'file_surat' => $fileSurat,
                 'file_cv' => $fileCv,
+                'file_proposal' => $fileProposal,
+                'file_rencana_projek' => $fileProjek,
             ]);
         });
 
@@ -106,7 +109,9 @@ class PengajuanController extends Controller
     {
         abort_unless($pengajuan->user_id === $request->user()->id, 403);
 
-        $file = $jenis === 'surat' ? $pengajuan->file_surat : $pengajuan->file_cv;
+        $file = $pengajuan->{self::BERKAS[$jenis]};
+
+        abort_unless($file, 404);
 
         return Storage::disk('local')->response($file);
     }

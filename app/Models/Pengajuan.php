@@ -30,47 +30,44 @@ class Pengajuan extends Model
             ->values();
     }
 
-    public function labelStatus()
+    public function selesai(): bool
     {
-        if ($this->status === 'diterima' && $this->tanggal_selesai->lt(today())) {
-            return 'selesai';
-        }
-
-        return $this->status;
+        return $this->status === 'diterima' && $this->tanggal_selesai->lt(today());
     }
 
-    public function masihBerjalan()
+    public function labelStatus()
     {
-        return ! in_array($this->labelStatus(), ['ditolak', 'selesai']);
+        return $this->selesai() ? 'selesai' : $this->status;
     }
 
     public function rekapAbsensi()
     {
-        $catatan = $this->absensi->keyBy(fn ($absen) => $absen->tanggal->toDateString());
-        $akhir = $this->tanggal_selesai->min(today());
-        $rekap = [];
+        $akhir = $this->tanggal_selesai->copy()->min(today());
 
-        for ($tanggal = $this->tanggal_mulai->copy(); $tanggal->lte($akhir); $tanggal->addDay()) {
-            if (! Absensi::hariKerja($tanggal)) {
-                continue;
-            }
-
-            $absen = $catatan->get($tanggal->toDateString());
-
-            $rekap[] = [
-                'tanggal' => $tanggal->copy(),
-                'status' => $absen?->status ?? ($tanggal->lt(today()) ? 'alpa' : 'belum'),
-                'absen' => $absen,
-            ];
-        }
-
-        return array_reverse($rekap);
+        return array_reverse($this->susunRekap($this->tanggal_mulai, $akhir));
     }
 
     public function rekapBulan($bulan)
     {
         $awal = $bulan->copy()->startOfMonth()->max($this->tanggal_mulai);
         $akhir = $bulan->copy()->endOfMonth()->min($this->tanggal_selesai)->min(today());
+
+        return $this->susunRekap($awal, $akhir);
+    }
+
+    public function logbookBulan($bulan)
+    {
+        return $this->logbook
+            ->filter(fn ($item) => $item->tanggal->isSameMonth($bulan))
+            ->sortBy('tanggal')
+            ->values();
+    }
+
+    /**
+     * Setiap baris: tanggal, status (hari), masuk (tepat/terlambat), pulang (normal/cepat/tidak_absen), absen.
+     */
+    private function susunRekap($awal, $akhir)
+    {
         $catatan = $this->absensi->keyBy(fn ($absen) => $absen->tanggal->toDateString());
         $rekap = [];
 
@@ -80,23 +77,18 @@ class Pengajuan extends Model
             }
 
             $absen = $catatan->get($tanggal->toDateString());
+            $hadir = $absen?->status === 'hadir';
 
             $rekap[] = [
                 'tanggal' => $tanggal->copy(),
                 'status' => $absen?->status ?? ($tanggal->lt(today()) ? 'alpa' : 'belum'),
+                'masuk' => $hadir ? $absen->status_masuk : null,
+                'pulang' => $hadir ? $absen->statusPulang() : null,
                 'absen' => $absen,
             ];
         }
 
         return $rekap;
-    }
-
-    public function logbookBulan($bulan)
-    {
-        return $this->logbook
-            ->filter(fn ($item) => $item->tanggal->isSameMonth($bulan))
-            ->sortBy('tanggal')
-            ->values();
     }
 
     public function user()

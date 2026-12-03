@@ -1,11 +1,22 @@
 @props(['jenis'])
 
+@php
+    $label = match ($jenis) {
+        'tepat' => 'Tepat waktu',
+        'cepat' => 'Pulang cepat',
+        'tidak_absen' => 'Tidak presensi pulang',
+        'belum' => 'Belum presensi',
+        default => ucfirst($jenis),
+    };
+@endphp
+
 <span {{ $attributes->class([
     'inline-block rounded-full px-3 py-0.5 text-xs font-bold',
     match ($jenis) {
-        'diterima', 'hadir', 'disetujui' => 'bg-green-100 text-green-800',
-        'revisi', 'terlambat', 'menunggu' => 'bg-amber-100 text-amber-800',
-        'ditolak', 'alpa', 'perbaikan' => 'bg-red-100 text-red-800',
+        'diterima', 'hadir', 'disetujui', 'tepat', 'normal' => 'bg-green-100 text-green-800',
+        'revisi', 'terlambat', 'menunggu', 'cepat' => 'bg-amber-100 text-amber-800',
+        'ditolak', 'alpa', 'perbaikan', 'tidak_absen' => 'bg-red-100 text-red-800',
+        'selesai' => 'bg-slate-200 text-slate-700',
         default => 'bg-biru-muda text-biru-tua',
     },
-]) }}>{{ $slot->isEmpty() ? ucfirst($jenis) : $slot }}</span>
+]) }}>{{ $slot->isEmpty() ? $label : $slot }}</span>

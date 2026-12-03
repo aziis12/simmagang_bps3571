@@ -34,6 +34,23 @@ class Absensi extends Model
             });
     }
 
+    /**
+     * normal / cepat bila sudah pulang, tidak_absen bila hari sudah lewat tanpa absen pulang,
+     * null bila belum waktunya atau tidak masuk.
+     */
+    public function statusPulang()
+    {
+        if (! $this->jam_masuk) {
+            return null;
+        }
+
+        if ($this->jam_pulang) {
+            return $this->status_pulang ?? 'normal';
+        }
+
+        return $this->tanggal->lt(today()) ? 'tidak_absen' : null;
+    }
+
     public function daftarTanda()
     {
         if (! $this->jam_masuk) {
@@ -57,6 +74,13 @@ class Absensi extends Model
         }
 
         return $tanda;
+    }
+
+    public function perluTinjauan()
+    {
+        return $this->tinjauan === null
+            && $this->daftarTanda() !== []
+            && ($this->jam_pulang || $this->tanggal->lt(today()));
     }
 
     public function terima()

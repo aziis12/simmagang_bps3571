@@ -39,10 +39,10 @@
         <div class="flex flex-wrap justify-center gap-4">
                 @foreach ([
                 ['bi-person-plus', 'Daftar Akun', 'Buat akun cukup dengan email dan password.'],
-                ['bi-file-earmark-arrow-up', 'Kirim Pengajuan', 'Isi data diri, pilih tanggal magang, lalu unggah surat pengajuan dan CV.'],
+                ['bi-file-earmark-arrow-up', 'Kirim Pengajuan', 'Isi data diri, pilih tanggal magang, lalu unggah surat pengajuan dan CV. Proposal dan rencana mini projek boleh dilampirkan.'],
                 ['bi-hourglass-split', 'Tunggu Verifikasi', 'Admin akan menerima atau menolak pengajuanmu.'],
-                ['bi-briefcase', 'Mulai Magang', 'Jika diterima, menu absen dan logbook aktif saat magang dimulai.'],
-                ['bi-journal-check', 'Absen dan Logbook', 'Isi setiap hari kerja, Senin sampai Jumat.'],
+                ['bi-briefcase', 'Mulai Magang', 'Jika diterima, menu presensi dan logbook aktif saat magang dimulai.'],
+                ['bi-journal-check', 'Presensi dan Logbook', 'Isi setiap hari kerja, Senin sampai Jumat.'],
             ] as [$bi, $judul, $isi])
                 <div class="{{ $kartu }}">
                     <div class="{{ $ikon }}"><i class="bi {{ $bi }}"></i></div>
@@ -68,6 +68,16 @@
                 <div class="{{ $ikon }}"><i class="bi bi-person-vcard"></i></div>
                 <h3 class="mb-1 text-lg font-bold">CV</h3>
                 <p class="text-abu">Daftar riwayat hidup terbaru dalam bentuk PDF.</p>
+            </div>
+            <div class="{{ $kartu }}">
+                <div class="{{ $ikon }}"><i class="bi bi-file-earmark-text"></i></div>
+                <h3 class="mb-1 text-lg font-bold">Proposal (opsional)</h3>
+                <p class="text-abu">Proposal magang dalam bentuk PDF, boleh dikosongkan.</p>
+            </div>
+            <div class="{{ $kartu }}">
+                <div class="{{ $ikon }}"><i class="bi bi-kanban"></i></div>
+                <h3 class="mb-1 text-lg font-bold">Rencana Mini Projek (opsional)</h3>
+                <p class="text-abu">Rencana projek selama magang dalam bentuk PDF, boleh dikosongkan.</p>
             </div>
         </div>
     </div>

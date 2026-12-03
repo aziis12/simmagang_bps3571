@@ -4,11 +4,9 @@
 @section('subjudul', 'Pengajuan magang kamu')
 
 @section('konten')
-@if ($periode)
-    @include('partials.kuota')
-@endif
-
-@if ($user->bisaMengajukan() && ! $periode?->penuh())
+@if ($alasan)
+    <x-catatan>{{ $alasan }}</x-catatan>
+@else
     <x-tombol class="mb-5" :href="route('mahasiswa.pengajuan.create')">
         <i class="bi bi-plus-lg"></i> Ajukan Magang
     </x-tombol>
@@ -28,6 +26,13 @@
             @endif
         </div>
 
+        @if ($item->selesai())
+            <p class="mt-3 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
+                <i class="bi bi-check-circle-fill"></i>
+                Masa magang sudah selesai pada {{ $item->tanggal_selesai->translatedFormat('d F Y') }}.
+            </p>
+        @endif
+
         @if ($item->catatan_admin && in_array($item->status, ['diterima', 'ditolak']))
             <x-catatan :merah="$item->status === 'ditolak'"><strong>Catatan admin:</strong> {{ $item->catatan_admin }}</x-catatan>
         @endif
@@ -35,6 +40,14 @@
         <div class="mt-4 flex flex-wrap gap-2">
             <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.berkas', [$item, 'surat'])" target="_blank">Lihat Surat</x-tombol>
             <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.berkas', [$item, 'cv'])" target="_blank">Lihat CV</x-tombol>
+
+            @if ($item->file_proposal)
+                <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.berkas', [$item, 'proposal'])" target="_blank">Lihat Proposal</x-tombol>
+            @endif
+
+            @if ($item->file_rencana_projek)
+                <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.berkas', [$item, 'projek'])" target="_blank">Lihat Rencana Projek</x-tombol>
+            @endif
 
             @if ($item->status === 'diterima' && $item->file_loa)
                 <x-tombol :href="route('mahasiswa.pengajuan.loa', $item)" target="_blank">

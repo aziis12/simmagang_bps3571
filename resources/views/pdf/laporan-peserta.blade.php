@@ -20,6 +20,8 @@
 @php($rekap = collect($pengajuan->rekapBulan($bulan)))
 @php($logbook = $pengajuan->logbookBulan($bulan))
 @php($profil = $pengajuan->user->profil)
+@php($labelMasuk = ['tepat' => 'Tepat waktu', 'terlambat' => 'Terlambat'])
+@php($labelPulang = ['normal' => 'Normal', 'cepat' => 'Pulang cepat', 'tidak_absen' => 'Tidak presensi pulang'])
 
 <h1>LAPORAN KEHADIRAN DAN KEGIATAN MAGANG</h1>
 <p class="sub">BPS Kota Kediri - {{ $bulan->copy()->locale('id')->translatedFormat('F Y') }}</p>
@@ -37,21 +39,28 @@
 <table>
     <tr>
         <th class="tengah">Hadir</th>
-        <th class="tengah">Terlambat</th>
+        <th class="tengah">Terlambat masuk</th>
+        <th class="tengah">Pulang cepat</th>
+        <th class="tengah">Tanpa presensi pulang</th>
         <th class="tengah">Sakit</th>
         <th class="tengah">Izin</th>
         <th class="tengah">Alpa</th>
         <th class="tengah">Logbook</th>
     </tr>
     <tr>
-        @foreach (['hadir', 'terlambat', 'sakit', 'izin', 'alpa'] as $status)
-            <td class="tengah">{{ $rekap->where('status', $status)->count() }}</td>
-        @endforeach
+        <td class="tengah">{{ $rekap->where('status', 'hadir')->count() }}</td>
+        <td class="tengah">{{ $rekap->where('masuk', 'terlambat')->count() }}</td>
+        <td class="tengah">{{ $rekap->where('pulang', 'cepat')->count() }}</td>
+        <td class="tengah">{{ $rekap->where('pulang', 'tidak_absen')->count() }}</td>
+        <td class="tengah">{{ $rekap->where('status', 'sakit')->count() }}</td>
+        <td class="tengah">{{ $rekap->where('status', 'izin')->count() }}</td>
+        <td class="tengah">{{ $rekap->where('status', 'alpa')->count() }}</td>
         <td class="tengah">{{ $logbook->count() }}</td>
     </tr>
 </table>
+<p class="kecil">Hadir sudah termasuk yang terlambat masuk atau pulang cepat.</p>
 
-<h2>Absensi Harian</h2>
+<h2>Presensi Harian</h2>
 <table>
     <thead>
         <tr>
@@ -67,8 +76,18 @@
             @php($absen = $baris['absen'])
             <tr>
                 <td>{{ $baris['tanggal']->copy()->locale('id')->translatedFormat('D, d M Y') }}</td>
-                <td>{{ substr($absen?->jam_masuk ?? '-', 0, 5) }}</td>
-                <td>{{ substr($absen?->jam_pulang ?? '-', 0, 5) }}</td>
+                <td>
+                    {{ substr($absen?->jam_masuk ?? '-', 0, 5) }}
+                    @if ($baris['masuk'])
+                        <div class="kecil">{{ $labelMasuk[$baris['masuk']] ?? '' }}</div>
+                    @endif
+                </td>
+                <td>
+                    {{ substr($absen?->jam_pulang ?? '-', 0, 5) }}
+                    @if ($baris['pulang'])
+                        <div class="kecil">{{ $labelPulang[$baris['pulang']] ?? '' }}</div>
+                    @endif
+                </td>
                 <td>{{ ucfirst($baris['status']) }}</td>
                 <td>
                     {{ $absen?->keterangan }}
