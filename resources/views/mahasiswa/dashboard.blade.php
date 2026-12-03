@@ -1,25 +1,56 @@
-@extends('layouts.dasar')
+@extends('layouts.mahasiswa')
 
-@section('judul', 'Daftar')
+@section('judul', 'Beranda')
+@section('subjudul', 'Halo, '.$user->name)
 
-@section('isi')
-<div class="grid min-h-screen place-items-center bg-linear-to-br from-biru-muda to-latar px-4 py-6">
-    <div class="w-full max-w-md rounded-3xl border border-garis bg-white p-7 shadow-xl">
-        @include('partials.logo')
-        <h1 class="mt-6 text-2xl font-bold">Daftar Akun</h1>
-        <p class="mb-5 text-abu">Cukup email dan password. Data dirimu diisi saat mengajukan magang.</p>
+@section('konten')
+@if ($periode)
+    @include('partials.kuota')
+@endif
 
-        @include('partials.pesan')
+@if ($perbaikan)
+    <x-catatan>
+        Ada <strong>{{ $perbaikan }} logbook</strong> yang perlu diperbaiki.
+        <a href="{{ route('mahasiswa.logbook') }}" class="font-semibold text-biru">Lihat logbook</a>
+    </x-catatan>
+@endif
 
-        <form method="POST" action="{{ route('daftar') }}">
-            @csrf
-            <x-input label="Email" type="email" name="email" value="{{ old('email') }}" required autofocus />
-            <x-input label="Password (minimal 8 karakter)" type="password" name="password" minlength="8" required />
-            <x-input label="Ulangi Password" type="password" name="password_confirmation" minlength="8" required />
-            <x-tombol class="w-full">Daftar</x-tombol>
-        </form>
+<x-kartu judul="Status Pengajuan">
+    @if ($pengajuan)
+        <x-status :jenis="$pengajuan->labelStatus()" class="mb-2" />
+        <h3 class="mb-1 text-lg font-bold">
+            {{ $pengajuan->tanggal_mulai->translatedFormat('d F Y') }} - {{ $pengajuan->tanggal_selesai->translatedFormat('d F Y') }}
+        </h3>
 
-        <p class="mt-4 text-center text-sm text-abu">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-biru">Masuk</a></p>
-    </div>
-</div>
+        @if ($pengajuan->nama_pembimbing)
+            <p class="text-abu">Pembimbing: {{ $pengajuan->nama_pembimbing }}</p>
+        @endif
+
+        @if ($pengajuan->catatan_admin && in_array($pengajuan->status, ['diterima', 'ditolak']))
+            <x-catatan :merah="$pengajuan->status === 'ditolak'">
+                <strong>Catatan admin:</strong> {{ $pengajuan->catatan_admin }}
+            </x-catatan>
+        @endif
+
+        <div class="mt-4 flex flex-wrap gap-2">
+            <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.index')">Lihat Pengajuan</x-tombol>
+        </div>
+    @else
+        <p class="text-abu">Kamu belum mengajukan magang.</p>
+        @if (! $periode?->penuh())
+            <x-tombol class="mt-3" :href="route('mahasiswa.pengajuan.create')">
+                <i class="bi bi-plus-lg"></i> Ajukan Magang
+            </x-tombol>
+        @endif
+    @endif
+</x-kartu>
+
+@if ($user->magangAktif())
+    <x-kartu judul="Hari Ini">
+        <div class="mt-3 flex flex-wrap gap-2">
+            <x-tombol :href="route('mahasiswa.absensi')"><i class="bi bi-geo-alt-fill"></i> Absen</x-tombol>
+            <x-tombol gaya="garis" :href="route('mahasiswa.logbook')"><i class="bi bi-journal-text"></i> Logbook</x-tombol>
+        </div>
+    </x-kartu>
+@endif
 @endsection
