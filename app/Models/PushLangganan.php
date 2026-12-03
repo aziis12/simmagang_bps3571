@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use GuzzleHttp\Client;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Minishlink\WebPush\Subscription;
@@ -33,7 +34,7 @@ class PushLangganan extends Model
                     'publicKey' => config('push.public'),
                     'privateKey' => config('push.private'),
                 ],
-            ], [], 5);
+            ], [], new Client(['timeout' => 5]));
 
             $isi = json_encode([
                 'judul' => $notifikasi->judul,

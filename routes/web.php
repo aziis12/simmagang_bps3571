@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
         Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
+        Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggah'])->name('pengajuan.unggah');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal', 'projek']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 

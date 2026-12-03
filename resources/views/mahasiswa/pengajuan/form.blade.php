@@ -4,7 +4,7 @@
 @section('subjudul', 'Lengkapi data diri dan data magang')
 
 @section('konten')
-<form method="POST" action="{{ route('mahasiswa.pengajuan.store') }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('mahasiswa.pengajuan.store') }}">
     @csrf
 
     <x-kartu judul="Data Diri">
@@ -39,11 +39,15 @@
     </x-kartu>
 
     <x-kartu judul="Berkas">
-        <div class="mt-3 grid gap-x-4 md:grid-cols-2">
-            <x-input label="Surat Pengajuan (PDF, maksimal 2 MB)" type="file" name="file_surat" accept=".pdf" required />
-            <x-input label="CV (PDF, maksimal 2 MB)" type="file" name="file_cv" accept=".pdf" required />
-            <x-input label="Proposal (boleh kosong, PDF, maksimal 2 MB)" type="file" name="file_proposal" accept=".pdf" />
-            <x-input label="Rencana Mini Projek (boleh kosong, PDF, maksimal 2 MB)" type="file" name="file_rencana_projek" accept=".pdf" />
+        <div class="mt-3 grid gap-x-4 md:grid-cols-2" data-unggah="{{ route('mahasiswa.pengajuan.unggah') }}">
+            @foreach (['surat' => 'Surat Pengajuan', 'cv' => 'CV', 'proposal' => 'Proposal (boleh kosong)', 'projek' => 'Rencana Mini Projek (boleh kosong)'] as $jenis => $label)
+                <div class="mb-3.5">
+                    <x-input :label="$label.' - PDF, maksimal 2 MB'" type="file" accept=".pdf" data-jenis="{{ $jenis }}" />
+                    <p class="text-sm text-abu" data-status="{{ $jenis }}">
+                        {{ Storage::disk('local')->exists('sementara/'.$user->id.'/'.$jenis.'.pdf') ? '✓ Sudah tersimpan. Pilih lagi kalau mau ganti.' : 'Belum diunggah' }}
+                    </p>
+                </div>
+            @endforeach
         </div>
     </x-kartu>
 
