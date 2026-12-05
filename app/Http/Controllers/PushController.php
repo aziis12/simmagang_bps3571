@@ -40,6 +40,6 @@ class PushController extends Controller
             route('notifikasi', [], false)
         );
 
-        return back()->with('sukses', 'Notifikasi uji dikirim.');
+        return back()->with('sukses', 'Hasil tes: '.PushLangganan::$hasil);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -21,11 +22,19 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (! Auth::attempt($data, $request->boolean('ingat'))) {
-            return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
+        $ingat = $request->boolean('ingat');
+
+        if (! Auth::attempt($data, $ingat)) {
+            return back()->withErrors(['email' => 'Email atau password salah.'])->withInput($request->only('email', 'ingat'));
         }
 
         $request->session()->regenerate();
+
+        if ($ingat) {
+            Cookie::queue('email_ingat', $data['email'], 60 * 24 * 30);
+        } else {
+            Cookie::queue(Cookie::forget('email_ingat'));
+        }
 
         return redirect()->route('dashboard');
     }

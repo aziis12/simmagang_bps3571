@@ -15,7 +15,6 @@ class PengajuanController extends Controller
         'surat' => 'file_surat',
         'cv' => 'file_cv',
         'proposal' => 'file_proposal',
-        'projek' => 'file_rencana_projek',
     ];
 
     public function index(Request $request)
@@ -45,17 +44,7 @@ class PengajuanController extends Controller
             $pengajuan->update(['status' => 'diproses']);
         }
 
-        $pesertaLain = Pengajuan::with('user')
-            ->where('status', 'diterima')
-            ->where('id', '!=', $pengajuan->id)
-            ->whereDate('tanggal_mulai', '<=', $pengajuan->tanggal_selesai)
-            ->whereDate('tanggal_selesai', '>=', $pengajuan->tanggal_mulai)
-            ->get();
-
-        $terbanyak = $this->hitungTerbanyak($pengajuan, $pesertaLain);
-        $kuota = $pengajuan->periode->kuota;
-
-        return view('admin.pengajuan.show', compact('pengajuan', 'pesertaLain', 'terbanyak', 'kuota'));
+        return view('admin.pengajuan.show', compact('pengajuan'));
     }
 
     public function update(Request $request, Pengajuan $pengajuan)
@@ -81,21 +70,14 @@ class PengajuanController extends Controller
 
         $pengajuan->update($data);
 
-        if ($data['status'] === 'diterima') {
-            Notifikasi::kirim(
-                $pengajuan->user,
-                'Selamat, kamu diterima magang',
-                'Surat LOA bisa diunduh di halaman Pengajuan.',
-                route('mahasiswa.pengajuan.index', [], false)
-            );
-        } else {
-            Notifikasi::kirim(
-                $pengajuan->user,
-                'Pengajuan ditolak',
-                $data['catatan_admin'],
-                route('mahasiswa.pengajuan.index', [], false)
-            );
-        }
+        $diterima = $data['status'] === 'diterima';
+
+        Notifikasi::kirim(
+            $pengajuan->user,
+            $diterima ? 'Selamat, kamu diterima magang' : 'Pengajuan ditolak',
+            $diterima ? 'Surat LOA bisa diunduh di halaman Pengajuan.' : $data['catatan_admin'],
+            route('mahasiswa.pengajuan.index', [], false)
+        );
 
         return redirect()->route('admin.pengajuan.index')
             ->with('sukses', 'Pengajuan '.$pengajuan->user->name.' berhasil '.$data['status'].'.');
@@ -115,23 +97,5 @@ class PengajuanController extends Controller
         abort_unless($pengajuan->file_loa, 404);
 
         return Storage::disk('local')->response($pengajuan->file_loa);
-    }
-
-    private function hitungTerbanyak(Pengajuan $pengajuan, $pesertaLain)
-    {
-        $daftarTanggal = $pesertaLain->pluck('tanggal_mulai')->push($pengajuan->tanggal_mulai);
-        $terbanyak = 0;
-
-        foreach ($daftarTanggal as $tanggal) {
-            $tanggal = $tanggal->max($pengajuan->tanggal_mulai);
-
-            $jumlah = $pesertaLain
-                ->filter(fn ($p) => $tanggal->between($p->tanggal_mulai, $p->tanggal_selesai))
-                ->count();
-
-            $terbanyak = max($terbanyak, $jumlah);
-        }
-
-        return $terbanyak;
     }
 }

@@ -28,6 +28,11 @@
         @endforeach
     </dl>
 
+    @if ($pengajuan->deskripsi_projek)
+        <p class="mt-3 text-abu">Rencana Mini Projek</p>
+        <p class="whitespace-pre-line wrap-anywhere">{{ $pengajuan->deskripsi_projek }}</p>
+    @endif
+
     <div class="mt-4 flex flex-wrap gap-2">
         <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'surat'])" target="_blank">Lihat Surat</x-tombol>
         <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'cv'])" target="_blank">Lihat CV</x-tombol>
@@ -36,32 +41,10 @@
             <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'proposal'])" target="_blank">Lihat Proposal</x-tombol>
         @endif
 
-        @if ($pengajuan->file_rencana_projek)
-            <x-tombol gaya="garis" :href="route('admin.pengajuan.berkas', [$pengajuan, 'projek'])" target="_blank">Lihat Rencana Projek</x-tombol>
-        @endif
-
         @if ($pengajuan->file_loa)
             <x-tombol gaya="garis" :href="route('admin.pengajuan.loa', $pengajuan)" target="_blank">Lihat LOA</x-tombol>
         @endif
     </div>
-</x-kartu>
-
-<x-kartu judul="Peserta pada Tanggal Ini">
-    <p class="text-abu">Paling banyak <strong class="text-teks">{{ $terbanyak }} peserta lain</strong> magang di hari yang sama.</p>
-
-    @if ($kuota)
-        <p class="text-abu">Kuota {{ $kuota }}, sisa tempat: <strong class="text-teks">{{ max($kuota - $terbanyak, 0) }}</strong></p>
-    @else
-        <p class="text-abu">Kuota belum diatur.</p>
-    @endif
-
-    @if ($pesertaLain->isNotEmpty())
-        <ul class="mt-2.5 ml-5 list-disc text-sm">
-            @foreach ($pesertaLain as $peserta)
-                <li>{{ $peserta->user->name }} ({{ $peserta->tanggal_mulai->format('d/m/Y') }} - {{ $peserta->tanggal_selesai->format('d/m/Y') }})</li>
-            @endforeach
-        </ul>
-    @endif
 </x-kartu>
 
 <x-kartu judul="Keputusan">
@@ -70,35 +53,18 @@
             @csrf
             @method('PUT')
 
-            <x-input label="Nama Pembimbing (wajib jika diterima)" type="text" name="nama_pembimbing"
-                value="{{ old('nama_pembimbing') }}" />
+            <x-input label="Nama Pembimbing (diisi jika diterima)" type="text" name="nama_pembimbing" value="{{ old('nama_pembimbing') }}" />
+            <x-input label="Surat LOA (diisi jika diterima)" bantuan="PDF, paling besar 2 MB." type="file" name="file_loa" accept=".pdf" />
+            <x-textarea label="Alasan Penolakan (diisi jika ditolak)" name="catatan_admin" rows="2">{{ old('catatan_admin') }}</x-textarea>
 
-            <x-input label="Surat LOA (PDF, maksimal 2 MB, wajib jika diterima)" type="file" name="file_loa" accept=".pdf" />
-
-            <x-textarea label="Catatan (wajib jika ditolak)" name="catatan_admin" rows="3">{{ old('catatan_admin') }}</x-textarea>
-
-            <div class="mt-4 flex flex-wrap gap-2">
-                <x-tombol name="status" value="diterima"
-                    onclick="return confirm('Terima pengajuan ini?')">Terima</x-tombol>
-                <x-tombol gaya="merah" name="status" value="ditolak"
-                    onclick="return confirm('Tolak pengajuan ini?')">Tolak</x-tombol>
+            <div class="flex flex-wrap gap-2">
+                <x-tombol name="status" value="diterima" onclick="return confirm('Terima pengajuan ini?')">Terima</x-tombol>
+                <x-tombol gaya="merah" name="status" value="ditolak" onclick="return confirm('Tolak pengajuan ini?')">Tolak</x-tombol>
             </div>
         </form>
     @elseif ($pengajuan->status === 'diterima')
-        @if ($pengajuan->selesai())
-            <p class="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
-                <i class="bi bi-check-circle-fill"></i>
-                Magang sudah selesai pada {{ $pengajuan->tanggal_selesai->translatedFormat('d F Y') }}.
-            </p>
-        @else
-            <p class="text-abu">Pengajuan ini sudah diterima dan magang sedang berjalan.</p>
-        @endif
-
+        <p class="text-abu">{{ $pengajuan->selesai() ? 'Magang sudah selesai.' : 'Pengajuan ini sudah diterima.' }}</p>
         <p class="mt-2 text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
-
-        @if ($pengajuan->catatan_admin)
-            <x-catatan><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
-        @endif
     @else
         <p class="text-abu">Pengajuan ini sudah ditolak.</p>
         <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>

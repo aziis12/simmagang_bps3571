@@ -16,7 +16,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['layouts.admin', 'layouts.mahasiswa'], function ($view) {
-            $view->with('badge', Notifikasi::hitungBadge(auth()->user()));
+            $user = auth()->user();
+
+            $user->notifikasi()
+                ->whereNull('dibaca_pada')
+                ->where('link', request()->getPathInfo())
+                ->update(['dibaca_pada' => now()]);
+
+            $view->with('badge', Notifikasi::hitungBadge($user));
         });
     }
 }

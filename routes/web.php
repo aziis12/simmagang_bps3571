@@ -53,8 +53,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
         Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
-        Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggah'])->name('pengajuan.unggah');
-        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal', 'projek']);
+        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 
         Route::get('/presensi', [AbsensiController::class, 'index'])->name('absensi');
@@ -74,7 +73,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [AdminPengajuan::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'show'])->name('pengajuan.show');
         Route::put('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'update'])->name('pengajuan.update');
-        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal', 'projek']);
+        Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [AdminPengajuan::class, 'loa'])->name('pengajuan.loa');
 
         Route::get('/presensi', [AdminAbsensi::class, 'index'])->name('absensi');

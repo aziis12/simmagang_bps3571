@@ -11,6 +11,8 @@ class NotifikasiController extends Controller
     {
         $daftar = $request->user()->notifikasi()->latest()->latest('id')->simplePaginate(20);
 
+        $request->user()->notifikasi()->whereNull('dibaca_pada')->update(['dibaca_pada' => now()]);
+
         return view('notifikasi', compact('daftar'));
     }
 

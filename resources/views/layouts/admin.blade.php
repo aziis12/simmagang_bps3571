@@ -2,6 +2,7 @@
 
 @section('isi')
 <div data-notif="{{ route('notifikasi.hitung') }}"
+    data-pengguna="{{ auth()->id() }}"
     data-push-kunci="{{ config('push.public') }}"
     data-push-simpan="{{ route('push.simpan') }}">
     <input type="checkbox" id="buka-menu" class="peer" hidden>
@@ -32,7 +33,6 @@
         </header>
 
         @include('partials.pesan')
-        @include('partials.push')
 
         @if (request()->routeIs('admin.dashboard') && Hash::check('admin12345', auth()->user()->password))
             <div class="mb-5 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">

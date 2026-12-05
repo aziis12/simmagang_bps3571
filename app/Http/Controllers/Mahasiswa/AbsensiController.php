@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\Notifikasi;
 use App\Models\PeriodeMagang;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -30,6 +31,7 @@ class AbsensiController extends Controller
         $aturan = $pengajuan->periode;
         $lokasi = $this->bacaLokasi($request, $aturan);
         $terlambat = now()->format('H:i') > substr($aturan->batas_masuk, 0, 5);
+        $janggal = $this->cekJanggal($lokasi, $aturan);
 
         $pengajuan->absensi()->create([
             'tanggal' => today(),
@@ -43,8 +45,12 @@ class AbsensiController extends Controller
             'ip_masuk' => $request->ip(),
             'lokasi_masuk' => $lokasi['status'],
             'alasan_masuk' => $lokasi['alasan'],
-            'catatan_sistem' => $this->cekJanggal($lokasi, $aturan),
+            'catatan_sistem' => $janggal,
         ]);
+
+        if (in_array($lokasi['status'], ['luar', 'tidak_tersedia']) || $janggal) {
+            $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi masuk ditandai.');
+        }
 
         return back()->with('sukses', 'Presensi masuk berhasil.');
     }
@@ -59,11 +65,14 @@ class AbsensiController extends Controller
         abort_if(now()->format('H:i') < substr($aturan->buka_pulang, 0, 5), 403, 'Presensi pulang belum dibuka.');
 
         $lokasi = $this->bacaLokasi($request, $aturan);
-        $catatan = [$absen->catatan_sistem, $this->cekJanggal($lokasi, $aturan)];
+        $janggal = $this->cekJanggal($lokasi, $aturan);
+        $catatan = [$absen->catatan_sistem, $janggal];
 
-        if ($lokasi['latitude'] !== null
+        $sama = $lokasi['latitude'] !== null
             && (float) $absen->latitude_masuk === round($lokasi['latitude'], 7)
-            && (float) $absen->longitude_masuk === round($lokasi['longitude'], 7)) {
+            && (float) $absen->longitude_masuk === round($lokasi['longitude'], 7);
+
+        if ($sama) {
             $catatan[] = 'Koordinat masuk dan pulang sama persis';
         }
 
@@ -79,6 +88,10 @@ class AbsensiController extends Controller
             'alasan_pulang' => $lokasi['alasan'],
             'catatan_sistem' => implode('. ', array_unique(array_filter($catatan))) ?: null,
         ]);
+
+        if (in_array($lokasi['status'], ['luar', 'tidak_tersedia']) || $janggal || $sama) {
+            $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi pulang ditandai.');
+        }
 
         return back()->with('sukses', 'Presensi pulang berhasil.');
     }
@@ -101,6 +114,8 @@ class AbsensiController extends Controller
             'file_bukti' => $request->file('file_bukti')?->store('bukti', 'local'),
         ]);
 
+        $this->kabariAdmin($pengajuan, 'Peserta '.$data['jenis'], $request->user()->name.': '.$data['keterangan']);
+
         return back()->with('sukses', 'Keterangan berhasil dikirim.');
     }
 
@@ -122,7 +137,14 @@ class AbsensiController extends Controller
             'pulang_cepat' => ucfirst($data['jenis']).': '.$data['keterangan'],
         ]);
 
-        return back()->with('sukses', 'Izin pulang cepat tercatat. Semoga lekas membaik.');
+        $this->kabariAdmin($pengajuan, 'Peserta pulang cepat', $request->user()->name.': '.$data['keterangan']);
+
+        return back()->with('sukses', 'Izin pulang cepat tercatat.');
+    }
+
+    private function kabariAdmin($pengajuan, string $judul, string $isi)
+    {
+        Notifikasi::kirimKeAdmin($judul, $isi, route('admin.absensi.peserta', $pengajuan, false));
     }
 
     private function magang(Request $request)

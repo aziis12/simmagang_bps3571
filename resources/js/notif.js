@@ -1,6 +1,15 @@
+import { tampilkanToast, ting } from "./toast";
+
 const panel = document.querySelector("[data-notif]");
 
 if (panel) {
+    const kunci = "notif-terakhir-" + panel.dataset.pengguna;
+    let terakhir = 0;
+
+    try {
+        terakhir = Number(localStorage.getItem(kunci)) || 0;
+    } catch {}
+
     function segarkan() {
         fetch(panel.dataset.notif, { headers: { Accept: "application/json" } })
             .then((respon) => (respon.ok ? respon.json() : null))
@@ -12,10 +21,24 @@ if (panel) {
                     el.textContent = jumlah;
                     el.hidden = jumlah === 0;
                 });
+
+                const baru = data.terbaru;
+
+                if (baru && baru.id > terakhir) {
+                    terakhir = baru.id;
+
+                    try {
+                        localStorage.setItem(kunci, terakhir);
+                    } catch {}
+
+                    tampilkanToast(baru.judul, baru.isi, baru.link);
+                    ting();
+                }
             })
             .catch(() => {});
     }
 
+    segarkan();
     setInterval(segarkan, 20000);
 
     document.addEventListener("visibilitychange", () => {

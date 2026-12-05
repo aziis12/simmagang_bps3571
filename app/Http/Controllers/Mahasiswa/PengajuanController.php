@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
@@ -20,7 +19,6 @@ class PengajuanController extends Controller
         'surat' => 'file_surat',
         'cv' => 'file_cv',
         'proposal' => 'file_proposal',
-        'projek' => 'file_rencana_projek',
     ];
 
     public function index(Request $request)
@@ -46,18 +44,6 @@ class PengajuanController extends Controller
         return view('mahasiswa.pengajuan.form', compact('user', 'profil', 'bidang'));
     }
 
-    public function unggah(Request $request)
-    {
-        $request->validate([
-            'jenis' => 'required|in:surat,cv,proposal,projek',
-            'file' => 'required|file|mimes:pdf|max:2048',
-        ]);
-
-        $request->file('file')->storeAs('sementara/'.$request->user()->id, $request->jenis.'.pdf', 'local');
-
-        return response()->json(['ok' => true]);
-    }
-
     public function store(Request $request)
     {
         $user = $request->user();
@@ -79,25 +65,17 @@ class PengajuanController extends Controller
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
             'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
-        ]);
+            'file_surat' => 'required|file|mimes:pdf|max:2048',
+            'file_cv' => 'required|file|mimes:pdf|max:2048',
+            'file_proposal' => 'nullable|file|mimes:pdf|max:2048',
+            'deskripsi_projek' => 'nullable|string|max:2000',
+        ], [], ['deskripsi_projek' => 'rencana mini projek']);
 
-        $disk = Storage::disk('local');
-        $folder = 'sementara/'.$user->id;
+        $fileSurat = $request->file('file_surat')->store('surat', 'local');
+        $fileCv = $request->file('file_cv')->store('cv', 'local');
+        $fileProposal = $request->file('file_proposal')?->store('proposal', 'local');
 
-        if (! $disk->exists("$folder/surat.pdf") || ! $disk->exists("$folder/cv.pdf")) {
-            return back()->withInput()->withErrors('Surat pengajuan dan CV wajib diunggah.');
-        }
-
-        $berkas = [];
-
-        foreach (self::BERKAS as $jenis => $kolom) {
-            if ($disk->exists("$folder/$jenis.pdf")) {
-                $berkas[$kolom] = $jenis.'/'.Str::random(40).'.pdf';
-                $disk->move("$folder/$jenis.pdf", $berkas[$kolom]);
-            }
-        }
-
-        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $berkas) {
+        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $fileSurat, $fileCv, $fileProposal) {
             $user->update(['name' => $data['name']]);
 
             $user->profil()->updateOrCreate([], Arr::only($data, [
@@ -109,7 +87,11 @@ class PengajuanController extends Controller
                 'unit_kerja_id' => $data['unit_kerja_id'] ?? null,
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
-            ] + $berkas);
+                'file_surat' => $fileSurat,
+                'file_cv' => $fileCv,
+                'file_proposal' => $fileProposal,
+                'deskripsi_projek' => $data['deskripsi_projek'] ?? null,
+            ]);
         });
 
         Notifikasi::kirimKeAdmin(

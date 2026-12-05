@@ -1,22 +1,31 @@
 const panel = document.querySelector("[data-push-kunci]");
+const tombol = document.getElementById("tombol-push");
+const status = document.getElementById("status-push");
 
-if (
+function tulis(teks) {
+    if (status) status.textContent = teks;
+}
+
+function selesai() {
+    tulis("Sudah aktif di perangkat ini.");
+    if (tombol) tombol.hidden = true;
+}
+
+const didukung =
     panel &&
     panel.dataset.pushKunci &&
     "serviceWorker" in navigator &&
     "PushManager" in window &&
-    "Notification" in window
-) {
-    const banner = document.getElementById("banner-push");
-    const tombol = document.getElementById("tombol-push");
+    "Notification" in window;
+
+if (didukung) {
     const token = document.querySelector('meta[name="csrf-token"]').content;
 
     function ubahKunci(teks) {
         const isi = "=".repeat((4 - (teks.length % 4)) % 4);
         const base64 = (teks + isi).replace(/-/g, "+").replace(/_/g, "/");
-        const mentah = atob(base64);
 
-        return Uint8Array.from(mentah, (huruf) => huruf.charCodeAt(0));
+        return Uint8Array.from(atob(base64), (huruf) => huruf.charCodeAt(0));
     }
 
     function simpanKeServer(langganan) {
@@ -38,26 +47,24 @@ if (
 
     async function mulai() {
         const pendaftaran = await navigator.serviceWorker.register("/sw.js");
-        await navigator.serviceWorker.ready;
-
         const langganan = await pendaftaran.pushManager.getSubscription();
 
         if (langganan) {
-            simpanKeServer(langganan);
-            return;
-        }
-
-        if (Notification.permission !== "denied") {
-            banner.hidden = false;
+            await simpanKeServer(langganan);
+            selesai();
+        } else if (Notification.permission === "denied") {
+            tulis(
+                "Notifikasi diblokir. Buka pengaturan situs di browser, lalu pilih Izinkan.",
+            );
         }
     }
 
-    tombol.addEventListener("click", async () => {
+    tombol?.addEventListener("click", async () => {
         try {
-            const izin = await Notification.requestPermission();
-
-            if (izin !== "granted") {
-                banner.hidden = true;
+            if ((await Notification.requestPermission()) !== "granted") {
+                tulis(
+                    "Belum aktif. Pilih Izinkan kalau mau menerima notifikasi.",
+                );
                 return;
             }
 
@@ -68,12 +75,16 @@ if (
             });
 
             await simpanKeServer(langganan);
-            banner.hidden = true;
-            alert("Notifikasi aktif di perangkat ini.");
+            selesai();
         } catch (error) {
-            alert("Gagal mengaktifkan notifikasi: " + error.message);
+            tulis("Gagal mengaktifkan: " + error.message);
         }
     });
 
     mulai().catch(() => {});
+} else if (tombol) {
+    tombol.hidden = true;
+    tulis(
+        "Perangkat ini belum mendukung. Notifikasi di dalam web tetap jalan.",
+    );
 }

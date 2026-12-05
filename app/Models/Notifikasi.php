@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Notifikasi extends Model
 {
@@ -20,7 +21,7 @@ class Notifikasi extends Model
         $notifikasi = static::create([
             'user_id' => $user->id,
             'judul' => $judul,
-            'isi' => $isi,
+            'isi' => Str::limit((string) $isi, 250),
             'link' => $link,
         ]);
 
@@ -47,6 +48,15 @@ class Notifikasi extends Model
         } else {
             $badge['logbook'] = $user->magangDimulai()?->logbook()->where('status', 'perbaikan')->count() ?? 0;
         }
+
+        $terbaru = $user->notifikasi()->whereNull('dibaca_pada')->latest('id')->first();
+
+        $badge['terbaru'] = $terbaru ? [
+            'id' => $terbaru->id,
+            'judul' => $terbaru->judul,
+            'isi' => $terbaru->isi,
+            'link' => route('notifikasi.buka', $terbaru, false),
+        ] : null;
 
         return $badge;
     }

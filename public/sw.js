@@ -1,3 +1,5 @@
+self.addEventListener("install", () => self.skipWaiting());
+
 self.addEventListener("push", (event) => {
     const data = event.data ? event.data.json() : {};
 
@@ -5,6 +7,8 @@ self.addEventListener("push", (event) => {
         self.registration.showNotification(data.judul || "SIMMAGANG", {
             body: data.isi || "",
             data: { link: data.link || "/" },
+            vibrate: [200, 100, 200],
+            requireInteraction: true,
         }),
     );
 });

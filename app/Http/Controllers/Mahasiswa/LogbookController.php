@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Logbook;
+use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 
@@ -36,6 +37,7 @@ class LogbookController extends Controller
             $logbook->update($data + ['status' => 'menunggu']);
         } else {
             $pengajuan->logbook()->create($data + ['tanggal' => today()]);
+            $this->kabariAdmin($request, $pengajuan, 'Logbook baru', ' mengirim logbook.');
         }
 
         return back()->with('sukses', 'Logbook berhasil disimpan.');
@@ -47,8 +49,18 @@ class LogbookController extends Controller
         abort_unless($logbook->status === 'perbaikan', 403, 'Logbook ini tidak sedang diminta perbaikan.');
 
         $logbook->update($this->validasi($request) + ['status' => 'menunggu']);
+        $this->kabariAdmin($request, $logbook->pengajuan, 'Perbaikan logbook', ' mengirim perbaikan logbook.');
 
         return back()->with('sukses', 'Perbaikan berhasil dikirim.');
+    }
+
+    private function kabariAdmin(Request $request, Pengajuan $pengajuan, string $judul, string $isi)
+    {
+        Notifikasi::kirimKeAdmin(
+            $judul,
+            $request->user()->name.$isi,
+            route('admin.logbook.peserta', $pengajuan, false)
+        );
     }
 
     private function magang(Request $request)

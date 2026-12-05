@@ -104,6 +104,12 @@ class LogbookController extends Controller
     {
         $logbook->update(['status' => 'disetujui', 'catatan_admin' => null]);
 
+        $this->kabari(
+            $logbook->pengajuan,
+            'Logbook disetujui',
+            'Logbook tanggal '.$logbook->tanggal->format('d/m/Y').' disetujui.'
+        );
+
         return back()->with('sukses', 'Logbook disetujui.');
     }
 
@@ -122,6 +128,10 @@ class LogbookController extends Controller
             ->where('status', 'menunggu')
             ->update(['status' => 'disetujui', 'catatan_admin' => null]);
 
+        if ($jumlah) {
+            $this->kabari(Pengajuan::find($data['pengajuan_id']), 'Logbook disetujui', $jumlah.' logbook kamu disetujui.');
+        }
+
         return back()->with('sukses', $jumlah.' logbook minggu ini disetujui.');
     }
 
@@ -131,13 +141,13 @@ class LogbookController extends Controller
 
         $logbook->update($data + ['status' => 'perbaikan']);
 
-        Notifikasi::kirim(
-            $logbook->pengajuan->user,
-            'Logbook perlu diperbaiki',
-            $data['catatan_admin'],
-            route('mahasiswa.logbook', [], false)
-        );
+        $this->kabari($logbook->pengajuan, 'Logbook perlu diperbaiki', $data['catatan_admin']);
 
         return back()->with('sukses', 'Permintaan perbaikan dikirim.');
+    }
+
+    private function kabari(Pengajuan $pengajuan, string $judul, string $isi)
+    {
+        Notifikasi::kirim($pengajuan->user, $judul, $isi, route('mahasiswa.logbook', [], false));
     }
 }

@@ -13,10 +13,10 @@
 
         <form method="POST" action="{{ route('login') }}">
             @csrf
-            <x-input label="Email" type="email" name="email" value="{{ old('email') }}" required autofocus />
-            <x-input label="Password" type="password" name="password" required />
-            <label class="mb-3.5 flex items-center gap-2 text-sm">
-                <input type="checkbox" name="ingat" class="m-0 w-auto"> Ingat saya
+            <x-input label="Email" type="email" name="email" value="{{ old('email', request()->cookie('email_ingat')) }}" autocomplete="username" required />
+            <x-input label="Password" type="password" name="password" autocomplete="current-password" required />
+            <label class="mb-4 flex items-center gap-2 text-sm">
+                <input type="checkbox" name="ingat" value="1" class="size-4" @checked(old('ingat', request()->cookie('email_ingat')))> Ingat saya
             </label>
             <x-tombol class="w-full">Masuk</x-tombol>
         </form>

@@ -26,6 +26,13 @@
             @endif
         </div>
 
+        @if ($item->deskripsi_projek)
+            <div class="mt-3">
+                <strong>Rencana Mini Projek</strong>
+                <p class="whitespace-pre-line wrap-anywhere text-abu">{{ $item->deskripsi_projek }}</p>
+            </div>
+        @endif
+
         @if ($item->selesai())
             <p class="mt-3 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
                 <i class="bi bi-check-circle-fill"></i>
@@ -43,10 +50,6 @@
 
             @if ($item->file_proposal)
                 <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.berkas', [$item, 'proposal'])" target="_blank">Lihat Proposal</x-tombol>
-            @endif
-
-            @if ($item->file_rencana_projek)
-                <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.berkas', [$item, 'projek'])" target="_blank">Lihat Rencana Projek</x-tombol>
             @endif
 
             @if ($item->status === 'diterima' && $item->file_loa)

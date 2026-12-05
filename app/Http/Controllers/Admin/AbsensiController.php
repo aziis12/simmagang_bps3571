@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -117,6 +118,12 @@ class AbsensiController extends Controller
             };
         }
 
+        $hasil = $data['aksi'] === 'terima' ? 'diterima' : 'ditolak';
+
+        foreach ($daftar->groupBy('pengajuan_id') as $kelompok) {
+            $this->kabari($kelompok->first(), $kelompok->count().' data presensimu '.$hasil.' admin.');
+        }
+
         return back()->with('sukses', $daftar->count().' data presensi diperbarui.');
     }
 
@@ -125,6 +132,7 @@ class AbsensiController extends Controller
         abort_unless(in_array($absensi->status, ['sakit', 'izin']), 403);
 
         $absensi->tolak();
+        $this->kabari($absensi, 'Keterangan tanggal '.$absensi->tanggal->format('d/m/Y').' ditolak.');
 
         return back()->with('sukses', 'Status diubah menjadi alpa.');
     }
@@ -134,6 +142,7 @@ class AbsensiController extends Controller
         abort_unless($absensi->tinjauan, 403);
 
         $absensi->batalkan();
+        $this->kabari($absensi, 'Keputusan presensi tanggal '.$absensi->tanggal->format('d/m/Y').' dibatalkan.');
 
         return back()->with('sukses', 'Keputusan dibatalkan.');
     }
@@ -143,5 +152,13 @@ class AbsensiController extends Controller
         abort_unless($absensi->file_bukti, 404);
 
         return Storage::disk('local')->response($absensi->file_bukti);
+    }
+
+    private function kabari(Absensi $absensi, string $isi)
+    {
+        $user = $absensi->pengajuan->user;
+        $tujuan = $user->magangAktif() ? 'mahasiswa.absensi' : 'mahasiswa.dashboard';
+
+        Notifikasi::kirim($user, 'Presensi ditinjau', $isi, route($tujuan, [], false));
     }
 }
