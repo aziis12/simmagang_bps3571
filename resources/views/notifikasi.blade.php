@@ -8,12 +8,8 @@
     <p class="text-abu">Supaya tetap dapat kabar walau web ditutup. Tekan Nyalakan, lalu pilih Izinkan.</p>
     <p id="status-push" class="mt-2 font-semibold"></p>
 
-    <div class="mt-3 flex flex-wrap gap-2">
+    <div class="mt-3">
         <x-tombol type="button" id="tombol-push" kecil>Nyalakan</x-tombol>
-        <form method="POST" action="{{ route('push.uji') }}">
-            @csrf
-            <x-tombol gaya="garis" kecil>Tes Notifikasi</x-tombol>
-        </form>
     </div>
 </x-kartu>
 
@@ -44,3 +40,4 @@
     </div>
 @endif
 @endsection
+

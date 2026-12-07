@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Notifikasi;
 use App\Models\PushLangganan;
 use Illuminate\Http\Request;
 
@@ -29,17 +28,5 @@ class PushController extends Controller
         );
 
         return response()->json(['ok' => true]);
-    }
-
-    public function uji(Request $request)
-    {
-        Notifikasi::kirim(
-            $request->user(),
-            'Tes notifikasi',
-            'Kalau kamu melihat ini, notifikasi sudah berfungsi.',
-            route('notifikasi', [], false)
-        );
-
-        return back()->with('sukses', 'Hasil tes: '.PushLangganan::$hasil);
     }
 }

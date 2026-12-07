@@ -2,8 +2,8 @@
 
 <div class="relative flex-none">
     <input type="checkbox" id="buka-akun" class="peer" hidden>
-    <label for="buka-akun" class="grid size-11 cursor-pointer place-items-center rounded-full bg-biru font-bold text-white">
-        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    <label for="buka-akun" class="block cursor-pointer">
+        <x-avatar :user="auth()->user()" />
     </label>
     <label for="buka-akun" class="fixed inset-0 z-30 hidden peer-checked:block"></label>
 

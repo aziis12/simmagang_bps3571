@@ -7,7 +7,9 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
 use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\Admin\SitusController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
 use App\Http\Controllers\Mahasiswa\LogbookController;
@@ -18,7 +20,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PushController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'beranda')->name('beranda');
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formLogin'])->name('login');
@@ -49,6 +51,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [MahasiswaDashboard::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+        Route::put('/profil/foto', [ProfilController::class, 'foto'])->name('profil.foto');
+        Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])->name('profil.foto.hapus');
 
         Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
@@ -94,6 +98,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
         Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');
         Route::put('/bidang/{bidang}', [BidangController::class, 'update'])->name('bidang.update');
+        Route::delete('/bidang/{bidang}', [BidangController::class, 'destroy'])->name('bidang.destroy');
+
+        Route::get('/tampilan', [SitusController::class, 'edit'])->name('tampilan');
+        Route::put('/tampilan/teks', [SitusController::class, 'teks'])->name('tampilan.teks');
+        Route::put('/tampilan/gambar/{kunci}', [SitusController::class, 'unggah'])->name('tampilan.unggah');
+        Route::delete('/tampilan/gambar/{kunci}', [SitusController::class, 'hapus'])->name('tampilan.hapus');
 
         Route::get('/pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan');
         Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');

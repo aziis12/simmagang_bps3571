@@ -19,14 +19,26 @@
 @endphp
 
 <x-kartu>
-    <x-status :jenis="$pengajuan->labelStatus()" />
+    <div class="flex flex-wrap items-start gap-5">
+        <div class="grid aspect-[3/4] w-28 flex-none place-items-center overflow-hidden rounded-xl border border-garis bg-biru-muda">
+            @if ($pengajuan->user->foto)
+                <img src="{{ $pengajuan->user->fotoUrl() }}" alt="Foto {{ $pengajuan->user->name }}" class="size-full object-cover object-top">
+            @else
+                <i class="bi bi-person text-5xl text-abu"></i>
+            @endif
+        </div>
 
-    <dl class="mt-3 grid grid-cols-[110px_1fr] gap-x-3.5 gap-y-1.5 md:grid-cols-[150px_1fr]">
-        @foreach ($rincian as $nama => $isi)
-            <dt class="text-abu">{{ $nama }}</dt>
-            <dd class="font-semibold wrap-anywhere">{{ $isi }}</dd>
-        @endforeach
-    </dl>
+        <div class="min-w-0 flex-1 basis-72">
+            <x-status :jenis="$pengajuan->labelStatus()" />
+
+            <dl class="mt-3 grid grid-cols-[110px_1fr] gap-x-3.5 gap-y-1.5 md:grid-cols-[150px_1fr]">
+                @foreach ($rincian as $nama => $isi)
+                    <dt class="text-abu">{{ $nama }}</dt>
+                    <dd class="font-semibold wrap-anywhere">{{ $isi }}</dd>
+                @endforeach
+            </dl>
+        </div>
+    </div>
 
     @if ($pengajuan->deskripsi_projek)
         <p class="mt-3 text-abu">Rencana Mini Projek</p>

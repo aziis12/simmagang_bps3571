@@ -1,10 +1,42 @@
 @extends('layouts.mahasiswa')
 
 @section('judul', 'Profil')
-@section('subjudul', 'Data diri dan password')
+@section('subjudul', 'Foto, data diri, dan password')
 
 @section('konten')
-<x-kartu>
+<x-kartu judul="Foto Profil">
+    <div class="mt-3 flex flex-wrap items-start gap-5">
+        <div class="grid aspect-[3/4] w-32 flex-none place-items-center overflow-hidden rounded-xl border border-garis bg-biru-muda">
+            @if ($user->foto)
+                <img src="{{ $user->fotoUrl() }}" alt="Foto {{ $user->name }}" class="size-full object-cover object-top">
+            @else
+                <i class="bi bi-person text-6xl text-abu"></i>
+            @endif
+        </div>
+
+        <div class="min-w-0 flex-1 basis-64">
+            <p class="text-abu">Gunakan pas foto tegak ukuran 3x4 atau 4x6. Format JPG atau PNG, maksimal 2 MB.</p>
+
+            <form method="POST" action="{{ route('mahasiswa.profil.foto') }}" enctype="multipart/form-data" class="mt-3">
+                @csrf
+                @method('PUT')
+                <x-input label="Pilih Foto" type="file" name="foto" accept="image/jpeg,image/png" required />
+                <x-tombol>Simpan Foto</x-tombol>
+            </form>
+
+            @if ($user->foto)
+                <form method="POST" action="{{ route('mahasiswa.profil.foto.hapus') }}" class="mt-2"
+                    onsubmit="return confirm('Hapus foto profil?')">
+                    @csrf
+                    @method('DELETE')
+                    <x-tombol gaya="merah" kecil>Hapus Foto</x-tombol>
+                </form>
+            @endif
+        </div>
+    </div>
+</x-kartu>
+
+<x-kartu judul="Data Diri">
     <form method="POST" action="{{ route('mahasiswa.profil.update') }}">
         @csrf
         @method('PUT')

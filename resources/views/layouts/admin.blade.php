@@ -17,6 +17,7 @@
             <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt" kunci="tinjauan">Presensi</x-menu>
             <x-menu ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu>
             <x-menu ke="admin.bidang.index" aktif="admin.bidang.*" ikon="diagram-3">Bidang</x-menu>
+            <x-menu ke="admin.tampilan" aktif="admin.tampilan*" ikon="palette">Tampilan Situs</x-menu>
             <x-menu ke="admin.pengaturan" ikon="gear">Pengaturan</x-menu>
         </nav>
     </aside>
