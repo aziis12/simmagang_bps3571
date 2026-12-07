@@ -20,8 +20,7 @@ class BidangController extends Controller
     {
         $data = $request->validate([
             'nama' => 'required|string|max:100|unique:unit_kerja',
-            'deskripsi' => 'nullable|string|max:300',
-        ], [], ['deskripsi' => 'deskripsi']);
+        ]);
 
         UnitKerja::create($data);
 
@@ -32,8 +31,7 @@ class BidangController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100', Rule::unique('unit_kerja')->ignore($bidang)],
-            'deskripsi' => 'nullable|string|max:300',
-        ], [], ['deskripsi' => 'deskripsi']);
+        ]);
 
         $data['aktif'] = $request->boolean('aktif');
         $bidang->update($data);

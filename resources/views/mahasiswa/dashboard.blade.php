@@ -6,7 +6,6 @@
 
 @section('konten')
 @php
-    $banner = Situs::gambar('banner_mahasiswa');
     $pengumuman = Situs::ambil('pengumuman');
 
     $jam = now()->hour;
@@ -29,13 +28,7 @@
     $tidakHadir = in_array($absen?->status, ['sakit', 'izin', 'alpa']);
 @endphp
 
-<section class="relative isolate mb-5 overflow-hidden rounded-3xl bg-biru-tua text-white shadow-lg">
-    @if ($banner)
-        <img src="{{ $banner }}" alt="" class="absolute inset-0 -z-10 size-full object-cover">
-    @endif
-    <div class="absolute inset-0 -z-10 bg-linear-to-r from-biru-tua via-biru-tua/85 to-biru/50"></div>
-    <div class="absolute -right-16 -bottom-20 -z-10 size-72 rounded-full bg-white/5"></div>
-
+<section class="mb-5 overflow-hidden rounded-3xl bg-biru-tua text-white shadow-lg">
     <div class="flex flex-wrap items-center gap-5 p-6 md:p-8">
         <x-avatar :user="$user" ukuran="size-20" class="ring-4 ring-white/40" />
 

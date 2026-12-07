@@ -5,70 +5,69 @@
 @section('subjudul', 'Atur isi landing page, halaman masuk, dan beranda mahasiswa')
 
 @section('konten')
-<x-kartu judul="Teks dan Kontak">
-    <p class="mb-4 text-sm text-abu">Kosongkan isian untuk kembali ke teks bawaan.</p>
+<p class="mb-5 text-sm text-abu">Tiap bagian disimpan sendiri-sendiri. Kosongkan isian teks untuk kembali ke teks bawaan.</p>
+
+<x-kartu>
+    <h3 class="mb-4 flex items-center gap-2 text-lg font-bold"><i class="bi bi-window-stack text-biru"></i> Banner Landing Page</h3>
 
     <form method="POST" action="{{ route('admin.tampilan.teks') }}">
         @csrf
         @method('PUT')
+        <x-input label="Judul Banner" type="text" name="hero_judul" maxlength="120" value="{{ old('hero_judul', Situs::ambil('hero_judul')) }}" />
+        <x-textarea label="Deskripsi Banner" name="hero_deskripsi" rows="3" maxlength="400">{{ old('hero_deskripsi', Situs::ambil('hero_deskripsi')) }}</x-textarea>
+        <x-tombol>Simpan Banner</x-tombol>
+    </form>
 
-        <x-input label="Judul Banner Landing Page" type="text" name="hero_judul" maxlength="120" value="{{ old('hero_judul', Situs::ambil('hero_judul')) }}" />
-        <x-textarea label="Deskripsi Banner" name="hero_deskripsi" rows="2" maxlength="400">{{ old('hero_deskripsi', Situs::ambil('hero_deskripsi')) }}</x-textarea>
+    @include('partials.gambar-situs', ['kunci' => 'hero_gambar'])
+</x-kartu>
 
-        <x-input label="Judul Bagian Tentang" type="text" name="tentang_judul" maxlength="100" value="{{ old('tentang_judul', Situs::ambil('tentang_judul')) }}" />
-        <x-textarea label="Isi Bagian Tentang" name="tentang_isi" rows="4" maxlength="1500">{{ old('tentang_isi', Situs::ambil('tentang_isi')) }}</x-textarea>
+<x-kartu>
+    <h3 class="mb-4 flex items-center gap-2 text-lg font-bold"><i class="bi bi-buildings text-biru"></i> Tentang BPS</h3>
 
+    <form method="POST" action="{{ route('admin.tampilan.teks') }}">
+        @csrf
+        @method('PUT')
+        <x-input label="Judul" type="text" name="tentang_judul" maxlength="100" value="{{ old('tentang_judul', Situs::ambil('tentang_judul')) }}" />
+        <x-textarea label="Isi" name="tentang_isi" rows="5" maxlength="1500">{{ old('tentang_isi', Situs::ambil('tentang_isi')) }}</x-textarea>
+        <x-tombol>Simpan Tentang BPS</x-tombol>
+    </form>
+
+    @include('partials.gambar-situs', ['kunci' => 'tentang_gambar'])
+</x-kartu>
+
+<x-kartu>
+    <h3 class="mb-4 flex items-center gap-2 text-lg font-bold"><i class="bi bi-telephone text-biru"></i> Kontak</h3>
+
+    <form method="POST" action="{{ route('admin.tampilan.teks') }}">
+        @csrf
+        @method('PUT')
         <div class="grid gap-x-4 md:grid-cols-2">
             <x-input label="Alamat" type="text" name="alamat" maxlength="200" value="{{ old('alamat', Situs::ambil('alamat')) }}" />
             <x-input label="Telepon" type="text" name="telepon" maxlength="40" value="{{ old('telepon', Situs::ambil('telepon')) }}" />
             <x-input label="Email" type="email" name="email" maxlength="100" value="{{ old('email', Situs::ambil('email')) }}" />
             <x-input label="Website" type="text" name="website" maxlength="100" value="{{ old('website', Situs::ambil('website')) }}" />
         </div>
-
-        <x-textarea label="Pengumuman untuk Mahasiswa (boleh kosong)" bantuan="Muncul di beranda mahasiswa. Kosongkan kalau tidak ada pengumuman."
-            name="pengumuman" rows="2" maxlength="300">{{ old('pengumuman', Situs::ambil('pengumuman')) }}</x-textarea>
-
-        <x-tombol>Simpan Teks</x-tombol>
+        <x-tombol>Simpan Kontak</x-tombol>
     </form>
 </x-kartu>
 
-<x-kartu judul="Gambar">
-    <p class="mb-2 text-sm text-abu">Format JPG, PNG, atau WEBP, maksimal 2 MB per gambar. Gambar yang dihapus kembali ke tampilan bawaan.</p>
+<x-kartu>
+    <h3 class="mb-4 flex items-center gap-2 text-lg font-bold"><i class="bi bi-megaphone text-biru"></i> Pengumuman Mahasiswa</h3>
 
-    @foreach (Situs::GAMBAR as $kunci => [$nama, $saran])
-        @php($url = Situs::gambar($kunci))
+    <form method="POST" action="{{ route('admin.tampilan.teks') }}">
+        @csrf
+        @method('PUT')
+        <x-textarea label="Isi Pengumuman (boleh kosong)" bantuan="Muncul di beranda mahasiswa. Kosongkan kalau tidak ada pengumuman."
+            name="pengumuman" rows="3" maxlength="300">{{ old('pengumuman', Situs::ambil('pengumuman')) }}</x-textarea>
+        <x-tombol>Simpan Pengumuman</x-tombol>
+    </form>
+</x-kartu>
 
-        <div class="mt-4 flex flex-wrap items-start gap-4 border-t border-garis pt-4">
-            <div class="grid h-24 w-40 flex-none place-items-center overflow-hidden rounded-xl border border-garis bg-biru-muda">
-                @if ($url)
-                    <img src="{{ $url }}" alt="{{ $nama }}" class="size-full object-cover">
-                @else
-                    <i class="bi bi-image text-3xl text-abu"></i>
-                @endif
-            </div>
+<x-kartu>
+    <h3 class="mb-1 flex items-center gap-2 text-lg font-bold"><i class="bi bi-image text-biru"></i> Logo dan Halaman Masuk</h3>
+    <p class="text-sm text-abu">Format JPG, PNG, atau WEBP, maksimal 2 MB per gambar. Gambar yang dihapus kembali ke tampilan bawaan.</p>
 
-            <div class="min-w-0 flex-1 basis-64">
-                <strong>{{ $nama }}</strong>
-                <p class="text-sm text-abu">{{ $saran }}</p>
-
-                <form method="POST" action="{{ route('admin.tampilan.unggah', $kunci) }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap items-center gap-2">
-                    @csrf
-                    @method('PUT')
-                    <input type="file" name="gambar" accept="image/jpeg,image/png,image/webp" required
-                        class="block max-w-full text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-biru-muda file:px-3 file:py-1.5 file:font-semibold file:text-biru">
-                    <x-tombol kecil>Unggah</x-tombol>
-                </form>
-
-                @if ($url)
-                    <form method="POST" action="{{ route('admin.tampilan.hapus', $kunci) }}" class="mt-2"
-                        onsubmit="return confirm('Kembalikan ke bawaan?')">
-                        @csrf
-                        @method('DELETE')
-                        <x-tombol gaya="merah" kecil>Hapus Gambar</x-tombol>
-                    </form>
-                @endif
-            </div>
-        </div>
-    @endforeach
+    @include('partials.gambar-situs', ['kunci' => 'logo'])
+    @include('partials.gambar-situs', ['kunci' => 'login_gambar'])
 </x-kartu>
 @endsection

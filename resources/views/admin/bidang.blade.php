@@ -9,22 +9,20 @@
 @endphp
 
 <x-kartu judul="Tambah Bidang">
-    <form method="POST" action="{{ route('admin.bidang.store') }}" class="mt-3 grid gap-3">
+    <form method="POST" action="{{ route('admin.bidang.store') }}" class="mt-3 flex flex-wrap gap-3">
         @csrf
-        <input type="text" name="nama" placeholder="Nama bidang" aria-label="Nama bidang" maxlength="100" required value="{{ old('nama') }}" class="{{ $kolom }}">
-        <textarea name="deskripsi" rows="2" maxlength="300" placeholder="Deskripsi singkat (boleh kosong, tampil di landing page)" aria-label="Deskripsi" class="{{ $kolom }}">{{ old('deskripsi') }}</textarea>
-        <div><x-tombol>Tambah</x-tombol></div>
+        <input type="text" name="nama" placeholder="Nama bidang" aria-label="Nama bidang" maxlength="100" required value="{{ old('nama') }}" class="{{ $kolom }} min-w-0 flex-1 basis-64">
+        <x-tombol>Tambah</x-tombol>
     </form>
 </x-kartu>
 
 <x-kartu :judul="'Daftar Bidang ('.$daftar->count().')'">
     @forelse ($daftar as $item)
         <div class="mt-4 rounded-xl border border-garis p-4">
-            <form method="POST" action="{{ route('admin.bidang.update', $item) }}" id="ubah-{{ $item->id }}" class="grid gap-3">
+            <form method="POST" action="{{ route('admin.bidang.update', $item) }}" id="ubah-{{ $item->id }}">
                 @csrf
                 @method('PUT')
                 <input type="text" name="nama" value="{{ $item->nama }}" aria-label="Nama bidang" maxlength="100" required class="{{ $kolom }}">
-                <textarea name="deskripsi" rows="2" maxlength="300" placeholder="Deskripsi singkat (boleh kosong)" aria-label="Deskripsi" class="{{ $kolom }}">{{ $item->deskripsi }}</textarea>
             </form>
 
             <form method="POST" action="{{ route('admin.bidang.destroy', $item) }}" id="hapus-{{ $item->id }}" hidden>

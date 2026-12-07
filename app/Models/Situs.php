@@ -25,11 +25,9 @@ class Situs extends Model
     /** Slot gambar: kunci => [nama, saran ukuran]. */
     public const GAMBAR = [
         'hero_gambar' => ['Banner Landing Page', 'Foto lebar di bagian atas halaman depan. Disarankan 16:9, minimal 1600 px.'],
-        'tentang_gambar' => ['Foto Bagian Tentang', 'Foto kantor atau kegiatan. Disarankan 4:3.'],
-        'login_gambar' => ['Gambar Halaman Masuk dan Daftar', 'Ilustrasi sisi kanan halaman masuk. Disarankan tegak (sekitar 4:5).'],
-        'banner_mahasiswa' => ['Banner Beranda Mahasiswa', 'Banner di bagian atas beranda mahasiswa. Disarankan lebar (3:1 atau 16:9).'],
-        'logo' => ['Logo SIMMAGANG', 'Logo kecil (persegi), PNG transparan lebih bagus.'],
-        'logo_bps' => ['Logo BPS', 'Logo BPS di pojok kiri atas halaman masuk.'],
+        'tentang_gambar' => ['Foto Tentang BPS', 'Foto kantor atau kegiatan. Disarankan 4:3.'],
+        'logo' => ['Logo SIMMAGANG', 'Logo persegi, PNG transparan lebih bagus. Tampil di menu, halaman masuk, dan daftar.'],
+        'login_gambar' => ['Gambar Halaman Masuk dan Daftar', 'Gambar di sisi kanan halaman masuk. Disarankan tegak (sekitar 4:5).'],
     ];
 
     private static ?array $cache = null;

@@ -20,13 +20,6 @@
     $kartu = 'rounded-2xl border border-garis bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md';
     $ikon = 'mb-4 grid size-12 place-items-center rounded-xl bg-biru-muda text-2xl text-biru';
 
-    $fitur = [
-        ['bi-geo-alt', 'Presensi Berbasis Lokasi', 'Presensi masuk dan pulang dicek lewat lokasi sehingga tercatat rapi dan transparan.'],
-        ['bi-journal-text', 'Logbook Harian', 'Catat kegiatan setiap hari kerja, lalu admin memeriksa dan menyetujuinya.'],
-        ['bi-bell', 'Notifikasi Langsung', 'Kabar status pengajuan dan logbook sampai ke HP, bahkan saat web ditutup.'],
-        ['bi-file-earmark-pdf', 'Laporan Otomatis', 'Rekap kehadiran dan logbook per bulan tersedia dalam bentuk PDF.'],
-    ];
-
     $langkah = [
         ['Daftar Akun', 'Buat akun cukup dengan email dan password.'],
         ['Kirim Pengajuan', 'Isi data diri, pilih tanggal magang, lalu unggah surat pengajuan dan CV.'],
@@ -50,9 +43,10 @@
         @include('partials.logo')
 
         <nav class="flex gap-7 text-sm font-semibold text-teks max-md:hidden">
-            <a href="#tentang" class="hover:text-biru">Tentang</a>
-            <a href="#bidang" class="hover:text-biru">Bidang</a>
             <a href="#alur" class="hover:text-biru">Alur</a>
+            <a href="#persyaratan" class="hover:text-biru">Persyaratan</a>
+            <a href="#bidang" class="hover:text-biru">Bidang</a>
+            <a href="#tentang" class="hover:text-biru">Tentang BPS</a>
             <a href="#kontak" class="hover:text-biru">Kontak</a>
         </nav>
 
@@ -67,6 +61,7 @@
     </div>
 </header>
 
+{{-- Banner dan informasi magang --}}
 <section class="relative isolate overflow-hidden bg-biru-tua text-white">
     @if ($hero)
         <img src="{{ $hero }}" alt="" class="absolute inset-0 -z-10 size-full object-cover">
@@ -108,68 +103,8 @@
     </div>
 </section>
 
-<section class="scroll-mt-20 py-16" id="tentang">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
-        <div class="aspect-4/3 overflow-hidden rounded-3xl bg-linear-to-br from-biru-muda to-sky-200 shadow-lg">
-            @if ($tentang)
-                <img src="{{ $tentang }}" alt="Kantor BPS Kota Kediri" class="size-full object-cover">
-            @else
-                <div class="grid size-full place-items-center text-8xl text-biru/40"><i class="bi bi-buildings"></i></div>
-            @endif
-        </div>
-
-        <div>
-            <small class="text-sm font-bold tracking-widest text-biru uppercase">Tentang Kami</small>
-            <h2 class="mt-2 text-3xl font-bold">{{ Situs::ambil('tentang_judul') }}</h2>
-            <p class="mt-4 whitespace-pre-line text-abu">{{ Situs::ambil('tentang_isi') }}</p>
-        </div>
-    </div>
-</section>
-
-<section class="bg-biru-muda py-16">
-    <div class="mx-auto max-w-6xl px-5">
-        <div class="mb-9 text-center">
-            <small class="text-sm font-bold tracking-widest text-biru uppercase">Kenapa SIMMAGANG</small>
-            <h2 class="mt-2 text-3xl font-bold">Magang Tertata dari Awal sampai Akhir</h2>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2 md:grid-cols-4">
-            @foreach ($fitur as [$bi, $judul, $isi])
-                <div class="{{ $kartu }}">
-                    <div class="{{ $ikon }}"><i class="bi {{ $bi }}"></i></div>
-                    <h3 class="mb-1 text-lg font-bold">{{ $judul }}</h3>
-                    <p class="text-abu">{{ $isi }}</p>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-<section class="scroll-mt-20 py-16" id="bidang">
-    <div class="mx-auto max-w-6xl px-5">
-        <div class="mb-9 text-center">
-            <small class="text-sm font-bold tracking-widest text-biru uppercase">Penempatan</small>
-            <h2 class="mt-2 text-3xl font-bold">Bidang Magang</h2>
-            <p class="mt-2 text-abu">Pilih bidang yang kamu minati saat mengajukan magang.</p>
-        </div>
-
-        @if ($bidang->isEmpty())
-            <p class="text-center text-abu">Daftar bidang belum tersedia.</p>
-        @else
-            <div class="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
-                @foreach ($bidang as $item)
-                    <div class="{{ $kartu }}">
-                        <div class="{{ $ikon }}"><i class="bi bi-{{ $ikonBidang[$loop->index % count($ikonBidang)] }}"></i></div>
-                        <h3 class="mb-1 text-lg font-bold">{{ $item->nama }}</h3>
-                        <p class="text-abu">{{ $item->deskripsi ?: 'Bidang kerja tempat peserta magang ditempatkan dan belajar langsung.' }}</p>
-                    </div>
-                @endforeach
-            </div>
-        @endif
-    </div>
-</section>
-
-<section class="scroll-mt-20 bg-biru-muda py-16" id="alur">
+{{-- Alur --}}
+<section class="scroll-mt-20 py-16" id="alur">
     <div class="mx-auto max-w-6xl px-5">
         <div class="mb-9 text-center">
             <small class="text-sm font-bold tracking-widest text-biru uppercase">Cara Mendaftar</small>
@@ -188,7 +123,8 @@
     </div>
 </section>
 
-<section class="py-16">
+{{-- Persyaratan --}}
+<section class="scroll-mt-20 bg-biru-muda py-16" id="persyaratan">
     <div class="mx-auto max-w-6xl px-5">
         <div class="mb-9 text-center">
             <small class="text-sm font-bold tracking-widest text-biru uppercase">Persyaratan</small>
@@ -207,7 +143,53 @@
     </div>
 </section>
 
-<section class="px-5 pb-16">
+{{-- Bidang --}}
+<section class="scroll-mt-20 py-16" id="bidang">
+    <div class="mx-auto max-w-6xl px-5">
+        <div class="mb-9 text-center">
+            <small class="text-sm font-bold tracking-widest text-biru uppercase">Penempatan</small>
+            <h2 class="mt-2 text-3xl font-bold">Bidang Magang</h2>
+            <p class="mt-2 text-abu">Pilih bidang yang kamu minati saat mengajukan magang.</p>
+        </div>
+
+        @if ($bidang->isEmpty())
+            <p class="text-center text-abu">Daftar bidang belum tersedia.</p>
+        @else
+            <div class="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+                @foreach ($bidang as $item)
+                    <div class="{{ $kartu }} flex items-center gap-4">
+                        <div class="grid size-12 flex-none place-items-center rounded-xl bg-biru-muda text-2xl text-biru">
+                            <i class="bi bi-{{ $ikonBidang[$loop->index % count($ikonBidang)] }}"></i>
+                        </div>
+                        <h3 class="text-lg font-bold">{{ $item->nama }}</h3>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</section>
+
+{{-- Tentang BPS --}}
+<section class="scroll-mt-20 bg-biru-muda py-16" id="tentang">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
+        <div class="aspect-4/3 overflow-hidden rounded-3xl bg-linear-to-br from-white to-sky-200 shadow-lg">
+            @if ($tentang)
+                <img src="{{ $tentang }}" alt="Kantor BPS Kota Kediri" class="size-full object-cover">
+            @else
+                <div class="grid size-full place-items-center text-8xl text-biru/40"><i class="bi bi-buildings"></i></div>
+            @endif
+        </div>
+
+        <div>
+            <small class="text-sm font-bold tracking-widest text-biru uppercase">Tentang BPS</small>
+            <h2 class="mt-2 text-3xl font-bold">{{ Situs::ambil('tentang_judul') }}</h2>
+            <p class="mt-4 whitespace-pre-line text-abu">{{ Situs::ambil('tentang_isi') }}</p>
+        </div>
+    </div>
+</section>
+
+{{-- Ajakan daftar --}}
+<section class="px-5 py-16">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 rounded-3xl bg-linear-to-r from-biru-tua to-biru p-8 text-white md:p-12">
         <div class="max-w-xl">
             <h2 class="text-2xl font-bold md:text-3xl">Siap memulai magangmu?</h2>
@@ -217,6 +199,7 @@
     </div>
 </section>
 
+{{-- Kontak --}}
 <section class="scroll-mt-20 bg-biru-muda py-16" id="kontak">
     <div class="mx-auto max-w-6xl px-5">
         <div class="mb-9 text-center">
@@ -261,9 +244,10 @@
         <div class="text-sm">
             <strong class="mb-2 block text-white">Menu</strong>
             <div class="flex flex-col gap-1.5">
-                <a href="#tentang">Tentang</a>
-                <a href="#bidang">Bidang Magang</a>
                 <a href="#alur">Alur Pengajuan</a>
+                <a href="#persyaratan">Persyaratan</a>
+                <a href="#bidang">Bidang Magang</a>
+                <a href="#tentang">Tentang BPS</a>
                 <a href="#kontak">Kontak</a>
             </div>
         </div>
