@@ -1,0 +1,18 @@
+[33m97acd59[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m perbaikan ornamen admin mhs
+[33mc726621[m perbaikan sesionStorage biar nyimpen berkas kalo lagi refresh
+[33m58a5af0[m perbaikan Animasi Login Smooth
+[33m873c82c[m perbaikan UI Landing Page Urutan
+[33m69d777f[m perubahan UI burung hantu dan poto profil
+[33m7a636ac[m checkpoint 1: udah semua fitur yang ak mau
+[33m2e35acb[m perbaikan berkas refresh dan notifikasi
+[33m159d531[m perbaikan absensi logbook yang ada detail nya
+[33ma7d7d49[m perbaikan error dashboard
+[33m19cea83[m perbaikan banner merah, daftar, kuota nol gabisa daftar
+[33m8501e1b[m pakai tailwind cp 3
+[33m22bcf65[m pakai tailwind cp 2
+[33me53bc33[m Penambahan fitur rekap pdf
+[33mfdd0a2b[m Penambahan fitur notifikasi
+[33m6616b7e[m Revisi Upload LoA, pengurangan fitur, dll
+[33m62ad4fe[m Penambahan Fitur Persetujuan absesnsi, ganti pw
+[33m721f9f9[m Penambahan Fitur Tinjauan admin dan rekapan
+[33m1b87f65[m first commit
