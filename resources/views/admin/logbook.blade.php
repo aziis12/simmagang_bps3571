@@ -5,7 +5,7 @@
 
 @section('konten')
 <div class="mb-5 flex flex-wrap gap-2">
-    @foreach (['semua' => 'Semua', 'menunggu' => 'Menunggu tinjauan', 'perbaikan' => 'Perlu perbaikan'] as $pilihan => $label)
+    @foreach (['semua' => 'Semua', 'menunggu' => 'Menunggu tinjauan'] as $pilihan => $label)
         <x-saring :href="route('admin.logbook', ['saring' => $pilihan])" :aktif="$saring === $pilihan">
             {{ $label }} ({{ $jumlah[$pilihan] }})
         </x-saring>
@@ -19,7 +19,6 @@
                 <th>Nama</th>
                 <th>Total</th>
                 <th>Menunggu</th>
-                <th>Perlu perbaikan</th>
                 <th>Disetujui</th>
                 <th>Aksi</th>
             </tr>
@@ -39,13 +38,6 @@
                             0
                         @endif
                     </td>
-                    <td>
-                        @if ($item->perbaikan)
-                            <x-status jenis="perbaikan">{{ $item->perbaikan }}</x-status>
-                        @else
-                            0
-                        @endif
-                    </td>
                     <td>{{ $item->disetujui }}</td>
                     <td>
                         <x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', $item->pengajuan)">Lihat Detail</x-tombol>
@@ -53,7 +45,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6">Tidak ada mahasiswa pada filter ini.</td>
+                    <td colspan="5">Tidak ada mahasiswa pada filter ini.</td>
                 </tr>
             @endforelse
         </tbody>

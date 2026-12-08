@@ -17,7 +17,7 @@
                 <x-menu ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu>
             @endif
             @if ($dimulai)
-                <x-menu ke="mahasiswa.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu>
+                <x-menu ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu>
             @endif
         </nav>
     </aside>
@@ -43,7 +43,7 @@
             <x-menu-bawah ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu-bawah>
         @endif
         @if ($dimulai)
-            <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text" kunci="logbook">Logbook</x-menu-bawah>
+            <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu-bawah>
         @endif
     </nav>
 </div>

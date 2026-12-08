@@ -45,8 +45,6 @@ class Notifikasi extends Model
             $badge['pengajuan'] = Pengajuan::whereIn('status', ['diajukan', 'diproses'])->count();
             $badge['logbook'] = Logbook::where('status', 'menunggu')->count();
             $badge['tinjauan'] = Absensi::ditandai()->whereNull('tinjauan')->count();
-        } else {
-            $badge['logbook'] = $user->magangDimulai()?->logbook()->where('status', 'perbaikan')->count() ?? 0;
         }
 
         $terbaru = $user->notifikasi()->whereNull('dibaca_pada')->latest('id')->first();

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
-use App\Models\Logbook;
 use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
@@ -28,39 +27,24 @@ class LogbookController extends Controller
 
         abort_if($halangan !== null, 403, $halangan ?? '');
 
-        $data = $this->validasi($request);
+        $data = $request->validate(['kegiatan' => 'required|string|min:10|max:2000']);
         $logbook = $pengajuan->logbook()->whereDate('tanggal', today())->first();
 
         abort_if($logbook?->status === 'disetujui', 403, 'Logbook yang sudah disetujui tidak bisa diubah.');
 
         if ($logbook) {
-            $logbook->update($data + ['status' => 'menunggu']);
+            $logbook->update($data);
         } else {
             $pengajuan->logbook()->create($data + ['tanggal' => today()]);
-            $this->kabariAdmin($request, $pengajuan, 'Logbook baru', ' mengirim logbook.');
+
+            Notifikasi::kirimKeAdmin(
+                'Logbook baru',
+                $request->user()->name.' mengirim logbook.',
+                route('admin.logbook.peserta', $pengajuan, false)
+            );
         }
 
         return back()->with('sukses', 'Logbook berhasil disimpan.');
-    }
-
-    public function perbaiki(Request $request, Logbook $logbook)
-    {
-        abort_unless($logbook->pengajuan->user_id === $request->user()->id, 403);
-        abort_unless($logbook->status === 'perbaikan', 403, 'Logbook ini tidak sedang diminta perbaikan.');
-
-        $logbook->update($this->validasi($request) + ['status' => 'menunggu']);
-        $this->kabariAdmin($request, $logbook->pengajuan, 'Perbaikan logbook', ' mengirim perbaikan logbook.');
-
-        return back()->with('sukses', 'Perbaikan berhasil dikirim.');
-    }
-
-    private function kabariAdmin(Request $request, Pengajuan $pengajuan, string $judul, string $isi)
-    {
-        Notifikasi::kirimKeAdmin(
-            $judul,
-            $request->user()->name.$isi,
-            route('admin.logbook.peserta', $pengajuan, false)
-        );
     }
 
     private function magang(Request $request)
@@ -95,10 +79,5 @@ class LogbookController extends Controller
         }
 
         return null;
-    }
-
-    private function validasi(Request $request)
-    {
-        return $request->validate(['kegiatan' => 'required|string|min:10|max:2000']);
     }
 }

@@ -64,7 +64,7 @@
             <p class="text-abu">Presensi hari ini sudah lengkap.</p>
         @endif
 
-        <p class="mt-3 text-sm text-abu">Batas masuk {{ substr($aturan->batas_masuk, 0, 5) }}. Browser akan meminta izin lokasi saat tombol presensi ditekan, dan lokasi hanya diambil saat itu.</p>
+        <p class="mt-3 text-sm text-abu">Batas masuk pukul {{ substr($aturan->batas_masuk, 0, 5) }}.</p>
     @endif
 
     @if ($hariKerja && ! $hariIni)
@@ -100,19 +100,30 @@
     @endif
 </x-kartu>
 
-<x-kartu judul="Riwayat">
-    @php($data = collect($rekap))
+@php($data = collect($rekap))
 
-    <div class="flex flex-wrap gap-2">
-        <x-status jenis="hadir">Hadir: {{ $data->where('status', 'hadir')->count() }}</x-status>
-        <x-status jenis="terlambat">Terlambat masuk: {{ $data->where('masuk', 'terlambat')->count() }}</x-status>
-        <x-status jenis="cepat">Pulang cepat: {{ $data->where('pulang', 'cepat')->count() }}</x-status>
-        <x-status jenis="tidak_absen">Tanpa presensi pulang: {{ $data->where('pulang', 'tidak_absen')->count() }}</x-status>
-        <x-status jenis="sakit">Sakit: {{ $data->where('status', 'sakit')->count() }}</x-status>
-        <x-status jenis="izin">Izin: {{ $data->where('status', 'izin')->count() }}</x-status>
-        <x-status jenis="alpa">Alpa: {{ $data->where('status', 'alpa')->count() }}</x-status>
+<x-kartu judul="Rekap Presensi">
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div class="rounded-xl bg-green-50 p-4 text-center">
+            <strong class="block text-3xl text-green-700">{{ $data->where('status', 'hadir')->count() }}</strong>
+            <small class="text-green-800">Hadir</small>
+        </div>
+        <div class="rounded-xl bg-amber-50 p-4 text-center">
+            <strong class="block text-3xl text-amber-700">{{ $data->where('masuk', 'terlambat')->count() }}</strong>
+            <small class="text-amber-800">Terlambat masuk</small>
+        </div>
+        <div class="rounded-xl bg-biru-muda p-4 text-center">
+            <strong class="block text-3xl text-biru-tua">{{ $data->whereIn('status', ['sakit', 'izin'])->count() }}</strong>
+            <small class="text-biru-tua">Sakit / Izin</small>
+        </div>
+        <div class="rounded-xl bg-red-50 p-4 text-center">
+            <strong class="block text-3xl text-red-700">{{ $data->where('status', 'alpa')->count() }}</strong>
+            <small class="text-red-800">Alpa</small>
+        </div>
     </div>
+</x-kartu>
 
+<x-kartu judul="Riwayat">
     <x-tabel>
         <thead>
             <tr>
@@ -124,30 +135,41 @@
         </thead>
         <tbody>
             @foreach ($rekap as $baris)
+                @php($absen = $baris['absen'])
                 <tr>
-                    <td>{{ $baris['tanggal']->format('d/m/Y') }}</td>
+                    <td class="font-semibold">{{ $baris['tanggal']->translatedFormat('D, d M Y') }}</td>
                     <td>
-                        {{ substr($baris['absen']?->jam_masuk ?? '-', 0, 5) }}
-                        @if ($baris['masuk'])
-                            <x-status :jenis="$baris['masuk']" />
+                        @if ($absen?->jam_masuk)
+                            <span @class(['font-semibold', 'text-amber-700' => $baris['masuk'] === 'terlambat'])>
+                                {{ substr($absen->jam_masuk, 0, 5) }}
+                            </span>
+                        @else
+                            <span class="text-abu">-</span>
                         @endif
                     </td>
                     <td>
-                        {{ substr($baris['absen']?->jam_pulang ?? '-', 0, 5) }}
-                        @if ($baris['pulang'])
-                            <x-status :jenis="$baris['pulang']" />
+                        @if ($absen?->jam_pulang)
+                            <span @class(['font-semibold', 'text-amber-700' => $baris['pulang'] === 'cepat'])>
+                                {{ substr($absen->jam_pulang, 0, 5) }}
+                            </span>
+                        @elseif ($baris['pulang'] === 'tidak_absen')
+                            <span class="font-semibold text-red-700">Tidak presensi</span>
+                        @else
+                            <span class="text-abu">-</span>
                         @endif
                     </td>
                     <td>
                         <x-status :jenis="$baris['status']" />
 
-                        @if ($baris['absen']?->tinjauan === 'ditolak')
-                            <br><small>Ditolak admin</small>
+                        @if ($absen?->tinjauan === 'ditolak')
+                            <small class="ml-1 text-abu">Ditolak admin</small>
                         @endif
                     </td>
                 </tr>
             @endforeach
         </tbody>
     </x-tabel>
+
+    <p class="mt-3 text-sm text-abu">Jam berwarna kuning artinya terlambat masuk atau pulang cepat.</p>
 </x-kartu>
 @endsection

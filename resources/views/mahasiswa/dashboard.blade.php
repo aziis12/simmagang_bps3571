@@ -21,11 +21,9 @@
         'diproses' => 'Pengajuanmu sedang diperiksa admin. Kamu akan dapat notifikasi begitu ada keputusan.',
         'ditolak' => 'Pengajuan sebelumnya belum bisa diterima. Kamu bisa mengajukan lagi.',
         'menunggu' => $hariKeMulai > 1 ? 'Pengajuanmu diterima. Magang dimulai '.$hariKeMulai.' hari lagi.' : 'Pengajuanmu diterima. Magang dimulai besok.',
-        'aktif' => 'Semangat magang hari ini. Jangan lupa presensi dan isi logbook.',
+        'aktif' => 'Semangat magang hari ini.',
         'selesai' => 'Masa magangmu sudah selesai. Terima kasih sudah magang di BPS Kota Kediri.',
     };
-
-    $tidakHadir = in_array($absen?->status, ['sakit', 'izin', 'alpa']);
 @endphp
 
 <section class="mb-5 overflow-hidden rounded-3xl bg-biru-tua text-white shadow-lg">
@@ -54,13 +52,6 @@
     </div>
 @endif
 
-@if ($perbaikan)
-    <x-catatan>
-        Ada <strong>{{ $perbaikan }} logbook</strong> yang perlu diperbaiki.
-        <a href="{{ route('mahasiswa.logbook') }}" class="font-semibold text-biru">Lihat logbook</a>
-    </x-catatan>
-@endif
-
 @if (! $user->foto)
     <x-catatan>
         Kamu belum punya foto profil.
@@ -68,88 +59,33 @@
     </x-catatan>
 @endif
 
-@if ($tahap === 'aktif')
-    <div class="grid gap-x-5 md:grid-cols-3">
-        <x-kartu>
-            <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-geo-alt-fill text-biru"></i> Presensi Hari Ini</h3>
-
-            @if (! $hariKerja)
-                <p class="text-abu">Hari ini libur. Tidak perlu presensi.</p>
-            @elseif ($tidakHadir)
-                <x-status :jenis="$absen->status" />
-                <p class="mt-2 text-abu">{{ $absen->keterangan }}</p>
-            @else
-                <div class="grid grid-cols-2 gap-2 text-center">
-                    @foreach ([['Masuk', $absen?->jam_masuk, $absen?->status_masuk], ['Pulang', $absen?->jam_pulang, $absen?->statusPulang()]] as [$nama, $jamAbsen, $statusAbsen])
-                        <div class="rounded-xl bg-biru-muda p-3">
-                            <small class="block text-abu">{{ $nama }}</small>
-                            <strong class="text-2xl text-biru-tua">{{ $jamAbsen ? substr($jamAbsen, 0, 5) : '--:--' }}</strong>
-                            @if ($statusAbsen)
-                                <div class="mt-1"><x-status :jenis="$statusAbsen" /></div>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-
-                <p class="mt-3 text-sm text-abu">
-                    @if (! $absen)
-                        Kamu belum presensi masuk.
-                    @elseif (! $absen->jam_pulang)
-                        Jangan lupa presensi pulang.
-                    @else
-                        Presensi hari ini sudah lengkap.
-                    @endif
-                </p>
-            @endif
-
-            <x-tombol class="mt-3 w-full" :href="route('mahasiswa.absensi')">
-                {{ ! $absen && $hariKerja ? 'Presensi Masuk' : ($absen && ! $absen->jam_pulang && ! $tidakHadir ? 'Presensi Pulang' : 'Lihat Riwayat') }}
-            </x-tombol>
-        </x-kartu>
-
-        <x-kartu>
-            <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-journal-text text-biru"></i> Logbook Hari Ini</h3>
-
-            @if (! $hariKerja)
-                <p class="text-abu">Hari ini libur. Logbook tidak perlu diisi.</p>
-            @elseif ($tidakHadir)
-                <p class="text-abu">Hari ini tercatat {{ $absen->status }}, logbook tidak perlu diisi.</p>
-            @elseif (! $logbook)
-                <x-status jenis="menunggu">Belum diisi</x-status>
-                <p class="mt-2 text-sm text-abu">
-                    @if (now()->format('H:i') < $bukaLogbook)
-                        Logbook dibuka pukul {{ $bukaLogbook }}.
-                    @else
-                        Tulis kegiatanmu hari ini sebelum pukul 24.00.
-                    @endif
-                </p>
-            @else
-                <x-status :jenis="$logbook->status">
-                    {{ ['menunggu' => 'Menunggu tinjauan', 'disetujui' => 'Disetujui', 'perbaikan' => 'Perlu diperbaiki'][$logbook->status] ?? ucfirst($logbook->status) }}
-                </x-status>
-                <p class="mt-2 text-sm text-abu wrap-anywhere">{{ \Illuminate\Support\Str::limit($logbook->kegiatan, 100) }}</p>
-            @endif
-
-            <x-tombol class="mt-3 w-full" gaya="garis" :href="route('mahasiswa.logbook')">
-                {{ $logbook?->status === 'perbaikan' ? 'Perbaiki Logbook' : (! $logbook && $hariKerja && ! $tidakHadir ? 'Isi Logbook' : 'Lihat Logbook') }}
-            </x-tombol>
-        </x-kartu>
-
-        <x-kartu>
-            <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-hourglass-split text-biru"></i> Progres Magang</h3>
-
-            <div class="flex items-end justify-between">
-                <strong class="text-4xl text-biru-tua">{{ $progres['persen'] }}%</strong>
-                <small class="text-abu">Hari ke-{{ $progres['lewat'] }} dari {{ $progres['total'] }}</small>
-            </div>
-            <div class="mt-2 h-3 overflow-hidden rounded-full bg-biru-muda">
-                <div class="h-full rounded-full bg-biru" style="width: {{ $progres['persen'] }}%"></div>
-            </div>
-            <p class="mt-3 text-sm text-abu">
-                Sisa {{ $progres['sisa'] }} hari, selesai {{ $dimulai->tanggal_selesai->translatedFormat('d F Y') }}.
-            </p>
-        </x-kartu>
+@if ($pengingat)
+    <div class="mb-5 flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+        <i class="bi bi-bell-fill text-xl"></i>
+        <div>
+            <strong class="block">Pengingat hari ini</strong>
+            @foreach ($pengingat as $teks)
+                <p>{{ $teks }}</p>
+            @endforeach
+        </div>
     </div>
+@endif
+
+@if ($progres && $tahap === 'aktif')
+    <x-kartu>
+        <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-hourglass-split text-biru"></i> Progres Magang</h3>
+
+        <div class="flex items-end justify-between">
+            <strong class="text-4xl text-biru-tua">{{ $progres['persen'] }}%</strong>
+            <small class="text-abu">Hari ke-{{ $progres['lewat'] }} dari {{ $progres['total'] }}</small>
+        </div>
+        <div class="mt-2 h-3 overflow-hidden rounded-full bg-biru-muda">
+            <div class="h-full rounded-full bg-biru" style="width: {{ $progres['persen'] }}%"></div>
+        </div>
+        <p class="mt-3 text-sm text-abu">
+            Sisa {{ $progres['sisa'] }} hari, selesai {{ $dimulai->tanggal_selesai->translatedFormat('d F Y') }}.
+        </p>
+    </x-kartu>
 @endif
 
 @if ($dimulai && in_array($tahap, ['aktif', 'selesai']))

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Logbook;
-use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,7 +13,7 @@ class LogbookController extends Controller
     public function index(Request $request)
     {
         $request->validate([
-            'saring' => 'nullable|in:semua,menunggu,perbaikan',
+            'saring' => 'nullable|in:semua,menunggu',
         ]);
 
         $saring = $request->query('saring') ?: 'semua';
@@ -29,21 +28,17 @@ class LogbookController extends Controller
                 'pengajuan' => $item,
                 'total' => $item->logbook->count(),
                 'menunggu' => $item->logbook->where('status', 'menunggu')->count(),
-                'perbaikan' => $item->logbook->where('status', 'perbaikan')->count(),
                 'disetujui' => $item->logbook->where('status', 'disetujui')->count(),
             ]);
 
         $jumlah = [
             'semua' => $baris->count(),
             'menunggu' => $baris->where('menunggu', '>', 0)->count(),
-            'perbaikan' => $baris->where('perbaikan', '>', 0)->count(),
         ];
 
-        $daftar = match ($saring) {
-            'menunggu' => $baris->where('menunggu', '>', 0)->values(),
-            'perbaikan' => $baris->where('perbaikan', '>', 0)->values(),
-            default => $baris,
-        };
+        $daftar = $saring === 'menunggu'
+            ? $baris->where('menunggu', '>', 0)->values()
+            : $baris;
 
         return view('admin.logbook', compact('daftar', 'saring', 'jumlah'));
     }
@@ -51,7 +46,7 @@ class LogbookController extends Controller
     public function show(Request $request, Pengajuan $pengajuan)
     {
         $request->validate([
-            'status' => 'nullable|in:menunggu,perbaikan,disetujui,semua',
+            'status' => 'nullable|in:menunggu,disetujui,semua',
             'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
         ]);
 
@@ -65,7 +60,6 @@ class LogbookController extends Controller
         $jumlah = [
             'semua' => $pengajuan->logbook->count(),
             'menunggu' => $pengajuan->logbook->where('status', 'menunggu')->count(),
-            'perbaikan' => $pengajuan->logbook->where('status', 'perbaikan')->count(),
             'disetujui' => $pengajuan->logbook->where('status', 'disetujui')->count(),
         ];
 
@@ -102,13 +96,7 @@ class LogbookController extends Controller
 
     public function setujui(Logbook $logbook)
     {
-        $logbook->update(['status' => 'disetujui', 'catatan_admin' => null]);
-
-        $this->kabari(
-            $logbook->pengajuan,
-            'Logbook disetujui',
-            'Logbook tanggal '.$logbook->tanggal->format('d/m/Y').' disetujui.'
-        );
+        $logbook->update(['status' => 'disetujui']);
 
         return back()->with('sukses', 'Logbook disetujui.');
     }
@@ -126,28 +114,8 @@ class LogbookController extends Controller
         $jumlah = Logbook::where('pengajuan_id', $data['pengajuan_id'])
             ->whereBetween('tanggal', [$awal->toDateString(), $akhir->toDateString()])
             ->where('status', 'menunggu')
-            ->update(['status' => 'disetujui', 'catatan_admin' => null]);
-
-        if ($jumlah) {
-            $this->kabari(Pengajuan::find($data['pengajuan_id']), 'Logbook disetujui', $jumlah.' logbook kamu disetujui.');
-        }
+            ->update(['status' => 'disetujui']);
 
         return back()->with('sukses', $jumlah.' logbook minggu ini disetujui.');
-    }
-
-    public function perbaikan(Request $request, Logbook $logbook)
-    {
-        $data = $request->validate(['catatan_admin' => 'required|string|max:500']);
-
-        $logbook->update($data + ['status' => 'perbaikan']);
-
-        $this->kabari($logbook->pengajuan, 'Logbook perlu diperbaiki', $data['catatan_admin']);
-
-        return back()->with('sukses', 'Permintaan perbaikan dikirim.');
-    }
-
-    private function kabari(Pengajuan $pengajuan, string $judul, string $isi)
-    {
-        Notifikasi::kirim($pengajuan->user, $judul, $isi, route('mahasiswa.logbook', [], false));
     }
 }

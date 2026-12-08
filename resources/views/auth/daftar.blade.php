@@ -16,5 +16,5 @@
     <x-tombol class="w-full !bg-biru-tua !border-biru-tua py-3 text-lg">Daftar</x-tombol>
 </form>
 
-<p class="mt-5 text-center text-sm text-abu">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-biru">Masuk</a></p>
+<p class="mt-5 text-center text-sm text-abu">Sudah punya akun? <a href="{{ route('login') }}" data-auth-link class="font-semibold text-biru">Masuk</a></p>
 @endsection

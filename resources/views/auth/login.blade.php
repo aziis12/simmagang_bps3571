@@ -1,6 +1,7 @@
 @extends('layouts.auth')
 
 @section('judul', 'Masuk')
+@section('gambar_kiri', '1')
 
 @section('form')
 <h1 class="text-4xl font-extrabold text-biru-tua">Selamat Datang!</h1>
@@ -18,5 +19,5 @@
     <x-tombol class="w-full !bg-biru-tua !border-biru-tua py-3 text-lg"><i class="bi bi-box-arrow-in-right"></i> Masuk</x-tombol>
 </form>
 
-<p class="mt-5 text-center text-sm text-abu">Belum punya akun? <a href="{{ route('daftar') }}" class="font-semibold text-biru">Daftar</a></p>
+<p class="mt-5 text-center text-sm text-abu">Belum punya akun? <a href="{{ route('daftar') }}" data-auth-link class="font-semibold text-biru">Daftar</a></p>
 @endsection

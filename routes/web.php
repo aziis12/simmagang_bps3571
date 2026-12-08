@@ -68,7 +68,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');
-        Route::put('/logbook/{logbook}', [LogbookController::class, 'perbaiki'])->name('logbook.perbaiki');
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
@@ -93,7 +92,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
         Route::put('/logbook/minggu', [AdminLogbook::class, 'setujuiMinggu'])->name('logbook.minggu');
         Route::put('/logbook/{logbook}/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
-        Route::put('/logbook/{logbook}/perbaikan', [AdminLogbook::class, 'perbaikan'])->name('logbook.perbaikan');
 
         Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
         Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');

@@ -25,13 +25,12 @@
 
     <div class="mt-4 flex flex-wrap gap-2">
         <x-status jenis="menunggu">Menunggu: {{ $jumlah['menunggu'] }}</x-status>
-        <x-status jenis="perbaikan">Perlu perbaikan: {{ $jumlah['perbaikan'] }}</x-status>
         <x-status jenis="disetujui">Disetujui: {{ $jumlah['disetujui'] }}</x-status>
     </div>
 </x-kartu>
 
 <div class="mb-5 flex flex-wrap gap-2">
-    @foreach (['semua' => 'Semua', 'menunggu' => 'Menunggu', 'perbaikan' => 'Perbaikan', 'disetujui' => 'Disetujui'] as $pilihan => $label)
+    @foreach (['semua' => 'Semua', 'menunggu' => 'Menunggu', 'disetujui' => 'Disetujui'] as $pilihan => $label)
         <x-saring :href="route('admin.logbook.peserta', array_filter(['pengajuan' => $pengajuan->id, 'status' => $pilihan, 'bulan' => $bulan]))" :aktif="$status === $pilihan">
             {{ $label }} ({{ $jumlah[$pilihan] }})
         </x-saring>
@@ -97,32 +96,13 @@
                     @endif
                 </p>
 
-                @if ($item->catatan_admin)
-                    <x-catatan>Catatan perbaikan: {{ $item->catatan_admin }}</x-catatan>
+                @if ($item->status !== 'disetujui')
+                    <form method="POST" action="{{ route('admin.logbook.setujui', $item) }}" class="mt-3">
+                        @csrf
+                        @method('PUT')
+                        <x-tombol gaya="garis" kecil><i class="bi bi-check-lg"></i> Setujui</x-tombol>
+                    </form>
                 @endif
-
-                <input type="checkbox" id="perbaiki-{{ $item->id }}" class="peer" hidden>
-
-                <div class="mt-3 flex flex-wrap items-center gap-2">
-                    @if ($item->status !== 'disetujui')
-                        <form method="POST" action="{{ route('admin.logbook.setujui', $item) }}">
-                            @csrf
-                            @method('PUT')
-                            <x-tombol gaya="garis" kecil><i class="bi bi-check-lg"></i> Setujui</x-tombol>
-                        </form>
-                    @endif
-
-                    <x-tombol gaya="kuning" kecil untuk="perbaiki-{{ $item->id }}">
-                        <i class="bi bi-pencil"></i> Minta Perbaikan
-                    </x-tombol>
-                </div>
-
-                <form method="POST" action="{{ route('admin.logbook.perbaikan', $item) }}" class="mt-3.5 hidden peer-checked:block">
-                    @csrf
-                    @method('PUT')
-                    <x-textarea label="Catatan untuk mahasiswa" name="catatan_admin" rows="2" maxlength="500" required></x-textarea>
-                    <x-tombol gaya="kuning" kecil>Kirim</x-tombol>
-                </form>
             </div>
         @endforeach
     </x-kartu>

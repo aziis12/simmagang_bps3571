@@ -26,12 +26,29 @@ class DashboardController extends Controller
 
         $hariKeMulai = $tahap === 'menunggu' ? (int) today()->diffInDays($pengajuan->tanggal_mulai) : 0;
 
-        $perbaikan = $dimulai?->logbook()->where('status', 'perbaikan')->count() ?? 0;
+        $pengingat = [];
 
-        $hariKerja = Absensi::hariKerja(today());
-        $absen = $magang?->absensi()->whereDate('tanggal', today())->first();
-        $logbook = $magang?->logbook()->whereDate('tanggal', today())->first();
-        $bukaLogbook = $magang ? substr($magang->periode->buka_logbook, 0, 5) : null;
+        if ($tahap === 'aktif' && $magang && Absensi::hariKerja(today())) {
+            $absen = $magang->absensi()->whereDate('tanggal', today())->first();
+            $tidakHadir = in_array($absen?->status, ['sakit', 'izin', 'alpa']);
+
+            if (! $tidakHadir) {
+                $sekarang = now()->format('H:i');
+                $bukaPulang = substr($magang->periode->buka_pulang, 0, 5);
+                $bukaLogbook = substr($magang->periode->buka_logbook, 0, 5);
+                $logbook = $magang->logbook()->whereDate('tanggal', today())->first();
+
+                if (! $absen) {
+                    $pengingat[] = 'Kamu belum presensi masuk hari ini.';
+                } elseif (! $absen->jam_pulang && $sekarang >= $bukaPulang) {
+                    $pengingat[] = 'Jangan lupa presensi pulang.';
+                }
+
+                if (! $logbook && $sekarang >= $bukaLogbook) {
+                    $pengingat[] = 'Logbook hari ini belum diisi. Ditutup pukul 24.00.';
+                }
+            }
+        }
 
         $rekap = $dimulai ? collect($dimulai->rekapAbsensi()) : collect();
 
@@ -57,8 +74,8 @@ class DashboardController extends Controller
         }
 
         return view('mahasiswa.dashboard', compact(
-            'user', 'pengajuan', 'tahap', 'hariKeMulai', 'perbaikan', 'hariKerja',
-            'absen', 'logbook', 'bukaLogbook', 'ringkasan', 'progres', 'dimulai'
+            'user', 'pengajuan', 'tahap', 'hariKeMulai', 'pengingat',
+            'ringkasan', 'progres', 'dimulai'
         ));
     }
 }
