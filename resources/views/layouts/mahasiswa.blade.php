@@ -4,9 +4,11 @@
 @php($magang = auth()->user()->magangAktif())
 @php($dimulai = auth()->user()->magangDimulai())
 <div data-notif="{{ route('notifikasi.hitung') }}"
+    
     data-pengguna="{{ auth()->id() }}"
     data-push-kunci="{{ config('push.public') }}"
     data-push-simpan="{{ route('push.simpan') }}">
+    @include('partials.ornamen', ['ikon' => 'mortarboard'])
     <aside class="fixed inset-y-0 left-0 w-64 border-r border-garis bg-white px-4 py-5 max-md:hidden">
         @include('partials.logo')
 
