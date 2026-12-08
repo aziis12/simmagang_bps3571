@@ -21,6 +21,8 @@ class PengajuanController extends Controller
         'proposal' => 'file_proposal',
     ];
 
+    private const SESI = 'berkas_sementara';
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -40,8 +42,53 @@ class PengajuanController extends Controller
 
         $profil = $user->profil;
         $bidang = UnitKerja::where('aktif', true)->get();
+        $sementara = collect($this->berkasSementara())->map(fn ($item) => $item['nama'])->all();
 
-        return view('mahasiswa.pengajuan.form', compact('user', 'profil', 'bidang'));
+        return view('mahasiswa.pengajuan.form', compact('user', 'profil', 'bidang', 'sementara'));
+    }
+
+    /** Unggah satu berkas langsung saat dipilih (dipanggil lewat JS). */
+    public function unggahSementara(Request $request)
+    {
+        abort_if($request->user()->alasanTidakBisaMengajukan(), 403);
+
+        $data = $request->validate([
+            'jenis' => ['required', Rule::in(array_keys(self::BERKAS))],
+            'file' => 'required|file|mimes:pdf|max:2048',
+        ], [], ['file' => 'berkas']);
+
+        $daftar = $this->berkasSementara();
+        $jenis = $data['jenis'];
+
+        if (isset($daftar[$jenis])) {
+            Storage::disk('local')->delete($daftar[$jenis]['path']);
+        }
+
+        $file = $request->file('file');
+
+        $daftar[$jenis] = [
+            'path' => $file->store('sementara', 'local'),
+            'nama' => $file->getClientOriginalName(),
+        ];
+
+        session([self::SESI => $daftar]);
+
+        return response()->json(['nama' => $daftar[$jenis]['nama']]);
+    }
+
+    /** Hapus satu berkas sementara. */
+    public function hapusSementara(Request $request, string $jenis)
+    {
+        $daftar = $this->berkasSementara();
+
+        if (isset($daftar[$jenis])) {
+            Storage::disk('local')->delete($daftar[$jenis]['path']);
+            unset($daftar[$jenis]);
+        }
+
+        session([self::SESI => $daftar]);
+
+        return response()->json(['ok' => true]);
     }
 
     public function store(Request $request)
@@ -53,6 +100,14 @@ class PengajuanController extends Controller
         }
 
         $periode = PeriodeMagang::where('aktif', true)->firstOrFail();
+        $sementara = $this->berkasSementara();
+
+        // Berkas sudah diunggah lewat JS, jadi cek keberadaannya di sini supaya
+        // pesan eror berkas muncul bersamaan dengan eror isian lain.
+        $request->merge([
+            'file_surat' => $sementara['surat']['nama'] ?? null,
+            'file_cv' => $sementara['cv']['nama'] ?? null,
+        ]);
 
         $data = $request->validate([
             'name' => 'required|string|max:100',
@@ -65,17 +120,23 @@ class PengajuanController extends Controller
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
             'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
-            'file_surat' => 'required|file|mimes:pdf|max:2048',
-            'file_cv' => 'required|file|mimes:pdf|max:2048',
-            'file_proposal' => 'nullable|file|mimes:pdf|max:2048',
+            'file_surat' => 'required',
+            'file_cv' => 'required',
             'deskripsi_projek' => 'nullable|string|max:2000',
-        ], [], ['deskripsi_projek' => 'rencana mini projek']);
+        ], [
+            'file_surat.required' => 'Surat pengajuan belum diunggah.',
+            'file_cv.required' => 'CV belum diunggah.',
+        ], ['deskripsi_projek' => 'rencana mini projek']);
 
-        $fileSurat = $request->file('file_surat')->store('surat', 'local');
-        $fileCv = $request->file('file_cv')->store('cv', 'local');
-        $fileProposal = $request->file('file_proposal')?->store('proposal', 'local');
+        $path = [];
 
-        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $fileSurat, $fileCv, $fileProposal) {
+        foreach (self::BERKAS as $jenis => $kolom) {
+            $path[$kolom] = isset($sementara[$jenis])
+                ? $this->salinKeFinal($sementara[$jenis]['path'], $jenis)
+                : null;
+        }
+
+        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $path) {
             $user->update(['name' => $data['name']]);
 
             $user->profil()->updateOrCreate([], Arr::only($data, [
@@ -87,12 +148,14 @@ class PengajuanController extends Controller
                 'unit_kerja_id' => $data['unit_kerja_id'] ?? null,
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
-                'file_surat' => $fileSurat,
-                'file_cv' => $fileCv,
-                'file_proposal' => $fileProposal,
+                'file_surat' => $path['file_surat'],
+                'file_cv' => $path['file_cv'],
+                'file_proposal' => $path['file_proposal'],
                 'deskripsi_projek' => $data['deskripsi_projek'] ?? null,
             ]);
         });
+
+        $this->bersihkanSementara();
 
         Notifikasi::kirimKeAdmin(
             'Ada pengajuan baru',
@@ -119,5 +182,34 @@ class PengajuanController extends Controller
         abort_unless($pengajuan->user_id === $request->user()->id && $pengajuan->status === 'diterima' && $pengajuan->file_loa, 404);
 
         return Storage::disk('local')->response($pengajuan->file_loa);
+    }
+
+    /** Berkas sementara di session ini: jenis => ['path' => ..., 'nama' => ...]. */
+    private function berkasSementara(): array
+    {
+        return array_filter(
+            session(self::SESI, []),
+            fn ($item) => isset($item['path']) && Storage::disk('local')->exists($item['path'])
+        );
+    }
+
+    private function salinKeFinal(string $asal, string $folder): string
+    {
+        $tujuan = $folder.'/'.basename($asal);
+
+        Storage::disk('local')->copy($asal, $tujuan);
+
+        return $tujuan;
+    }
+
+    private function bersihkanSementara(): void
+    {
+        foreach (session(self::SESI, []) as $item) {
+            if (isset($item['path'])) {
+                Storage::disk('local')->delete($item['path']);
+            }
+        }
+
+        session()->forget(self::SESI);
     }
 }

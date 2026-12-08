@@ -4,7 +4,8 @@
 @section('subjudul', 'Isi 4 bagian di bawah, lalu tekan Kirim Pengajuan')
 
 @section('konten')
-<form method="POST" action="{{ route('mahasiswa.pengajuan.store') }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('mahasiswa.pengajuan.store') }}" enctype="multipart/form-data"
+    data-simpan="pengajuan-{{ auth()->id() }}" @if ($errors->any()) data-eror @endif>
     @csrf
 
     <x-kartu judul="1. Data Diri">
@@ -39,11 +40,16 @@
     </x-kartu>
 
     <x-kartu judul="3. Unggah Berkas">
-        <p class="mb-4 text-abu">Format PDF, paling besar 2 MB per berkas. Kalau ada isian yang salah, berkas perlu dipilih ulang.</p>
+        <p class="mb-4 text-abu">Format PDF, paling besar 2 MB per berkas. Berkas yang sudah dipilih tetap tersimpan walau ada isian yang salah atau halaman dimuat ulang.</p>
 
-        <x-input label="Surat Pengajuan" bantuan="Surat pengantar magang dari kampus." type="file" name="file_surat" accept=".pdf" required />
-        <x-input label="CV" bantuan="Daftar riwayat hidup." type="file" name="file_cv" accept=".pdf" required />
-        <x-input label="Proposal (boleh kosong)" bantuan="Kalau kampusmu meminta proposal magang." type="file" name="file_proposal" accept=".pdf" />
+        <div data-unggah="{{ route('mahasiswa.pengajuan.sementara') }}">
+            <x-berkas label="Surat Pengajuan" bantuan="Surat pengantar magang dari kampus."
+                jenis="surat" :nama="$sementara['surat'] ?? null" name="file_surat" accept=".pdf,application/pdf" />
+            <x-berkas label="CV" bantuan="Daftar riwayat hidup."
+                jenis="cv" :nama="$sementara['cv'] ?? null" name="file_cv" accept=".pdf,application/pdf" />
+            <x-berkas label="Proposal (boleh kosong)" bantuan="Kalau kampusmu meminta proposal magang."
+                jenis="proposal" :nama="$sementara['proposal'] ?? null" name="file_proposal" accept=".pdf,application/pdf" />
+        </div>
     </x-kartu>
 
     <x-kartu judul="4. Rencana Mini Projek (boleh kosong)">

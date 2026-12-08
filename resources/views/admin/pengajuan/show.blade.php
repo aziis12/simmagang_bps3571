@@ -61,12 +61,14 @@
 
 <x-kartu judul="Keputusan">
     @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
-        <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}" enctype="multipart/form-data" class="mt-3">
+        <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}" enctype="multipart/form-data" class="mt-3"
+            data-simpan="keputusan-{{ $pengajuan->id }}" @if ($errors->any()) data-eror @endif>
             @csrf
             @method('PUT')
 
             <x-input label="Nama Pembimbing (diisi jika diterima)" type="text" name="nama_pembimbing" value="{{ old('nama_pembimbing') }}" />
-            <x-input label="Surat LOA (diisi jika diterima)" bantuan="PDF, paling besar 2 MB." type="file" name="file_loa" accept=".pdf" />
+            <x-berkas label="Surat LOA (diisi jika diterima)" bantuan="PDF, paling besar 2 MB."
+                name="file_loa" accept=".pdf,application/pdf" />
             <x-textarea label="Alasan Penolakan (diisi jika ditolak)" name="catatan_admin" rows="2">{{ old('catatan_admin') }}</x-textarea>
 
             <div class="flex flex-wrap gap-2">

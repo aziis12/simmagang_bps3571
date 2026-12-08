@@ -68,16 +68,18 @@
     @endif
 
     @if ($hariKerja && ! $hariIni)
-        <details class="mt-3">
+        <details class="mt-3" @if ($errors->has('keterangan') || $errors->has('file_bukti')) open @endif>
             <summary class="{{ $lipat }}"><i class="bi bi-heart-pulse"></i> Sakit / Izin</summary>
-            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data" class="mt-4">
+            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data" class="mt-4"
+                data-simpan="izin-{{ auth()->id() }}" @if ($errors->any()) data-eror @endif>
                 @csrf
                 <x-select label="Jenis" name="jenis">
-                    <option value="sakit">Sakit</option>
-                    <option value="izin">Izin</option>
+                    <option value="sakit" @selected(old('jenis') === 'sakit')>Sakit</option>
+                    <option value="izin" @selected(old('jenis') === 'izin')>Izin</option>
                 </x-select>
                 <x-textarea label="Alasan" name="keterangan" rows="2" required>{{ old('keterangan') }}</x-textarea>
-                <x-input label="Bukti (boleh kosong, PDF atau foto, maksimal 2 MB)" type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png" />
+                <x-berkas label="Bukti (boleh kosong)" bantuan="PDF atau foto, maksimal 2 MB."
+                    name="file_bukti" accept=".pdf,.jpg,.jpeg,.png" />
                 <x-tombol>Kirim</x-tombol>
             </form>
         </details>
@@ -87,6 +89,7 @@
         <details class="mt-3">
             <summary class="{{ $lipat }}"><i class="bi bi-box-arrow-right"></i> Izin Pulang Cepat</summary>
             <form method="POST" action="{{ route('mahasiswa.absensi.pulang-cepat') }}" class="mt-4"
+                data-simpan="pulang-cepat-{{ auth()->id() }}"
                 onsubmit="return confirm('Kirim dan catat jam pulang sekarang?')">
                 @csrf
                 <x-select label="Jenis" name="jenis">

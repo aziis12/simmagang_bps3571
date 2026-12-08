@@ -60,6 +60,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 
+        Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
+        Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggahSementara'])->name('pengajuan.sementara');
+        Route::delete('/pengajuan/berkas-sementara/{jenis}', [PengajuanController::class, 'hapusSementara'])->name('pengajuan.sementara.hapus')->whereIn('jenis', ['surat', 'cv', 'proposal']);
+
         Route::get('/presensi', [AbsensiController::class, 'index'])->name('absensi');
         Route::post('/presensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk');
         Route::post('/presensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang');

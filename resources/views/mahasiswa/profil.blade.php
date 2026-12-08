@@ -20,7 +20,7 @@
             <form method="POST" action="{{ route('mahasiswa.profil.foto') }}" enctype="multipart/form-data" class="mt-3">
                 @csrf
                 @method('PUT')
-                <x-input label="Pilih Foto" type="file" name="foto" accept="image/jpeg,image/png" required />
+                <x-berkas label="Pilih Foto" name="foto" accept="image/jpeg,image/png" required />
                 <x-tombol>Simpan Foto</x-tombol>
             </form>
 

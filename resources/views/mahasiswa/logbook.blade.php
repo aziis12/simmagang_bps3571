@@ -10,7 +10,8 @@
     @elseif ($halangan)
         <p class="text-abu">{{ $halangan }}</p>
     @else
-        <form method="POST" action="{{ route('mahasiswa.logbook.simpan') }}">
+        <form method="POST" action="{{ route('mahasiswa.logbook.simpan') }}"
+            data-simpan="logbook-{{ auth()->id() }}-{{ today()->format('Ymd') }}" @if ($errors->any()) data-eror @endif>
             @csrf
             <x-textarea label="Kegiatan" name="kegiatan" rows="5" minlength="10" maxlength="2000" required>{{ old('kegiatan', $hariIni?->kegiatan) }}</x-textarea>
             <x-tombol>{{ $hariIni ? 'Simpan Perubahan' : 'Simpan' }}</x-tombol>
