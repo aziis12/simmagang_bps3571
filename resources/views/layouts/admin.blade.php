@@ -2,10 +2,10 @@
 
 @section('isi')
 <div data-notif="{{ route('notifikasi.hitung') }}"
-    
     data-pengguna="{{ auth()->id() }}"
     data-push-kunci="{{ config('push.public') }}"
-    data-push-simpan="{{ route('push.simpan') }}">
+    data-push-simpan="{{ route('push.simpan') }}"
+    data-push-sw="{{ asset('sw.js') }}">
     @include('partials.ornamen', ['ikon' => 'graph-up-arrow'])
     <input type="checkbox" id="buka-menu" class="peer" hidden>
     <label for="buka-menu" class="fixed inset-0 z-10 hidden bg-slate-900/45 max-md:peer-checked:block"></label>

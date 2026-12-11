@@ -45,7 +45,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
 
     Route::post('/push/langganan', [PushController::class, 'simpan'])->name('push.simpan');
-    Route::post('/push/uji', [PushController::class, 'uji'])->name('push.uji');
 
     Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/', [MahasiswaDashboard::class, 'index'])->name('dashboard');
@@ -60,7 +59,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
 
-        Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
         Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggahSementara'])->name('pengajuan.sementara');
         Route::delete('/pengajuan/berkas-sementara/{jenis}', [PengajuanController::class, 'hapusSementara'])->name('pengajuan.sementara.hapus')->whereIn('jenis', ['surat', 'cv', 'proposal']);
 

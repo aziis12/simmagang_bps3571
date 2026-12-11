@@ -39,7 +39,7 @@ class PushLangganan extends Model
             $isi = json_encode([
                 'judul' => $notifikasi->judul,
                 'isi' => Str::limit((string) $notifikasi->isi, 150),
-                'link' => route('notifikasi.buka', $notifikasi, false),
+                'link' => route('notifikasi.buka', $notifikasi),
             ], JSON_UNESCAPED_UNICODE);
 
             foreach ($daftar as $item) {

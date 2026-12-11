@@ -46,7 +46,9 @@ if (didukung) {
     }
 
     async function mulai() {
-        const pendaftaran = await navigator.serviceWorker.register("/sw.js");
+        const pendaftaran = await navigator.serviceWorker.register(
+            panel.dataset.pushSw,
+        );
         const langganan = await pendaftaran.pushManager.getSubscription();
 
         if (langganan) {

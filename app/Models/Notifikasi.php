@@ -53,7 +53,7 @@ class Notifikasi extends Model
             'id' => $terbaru->id,
             'judul' => $terbaru->judul,
             'isi' => $terbaru->isi,
-            'link' => route('notifikasi.buka', $terbaru, false),
+            'link' => route('notifikasi.buka', $terbaru),
         ] : null;
 
         return $badge;
