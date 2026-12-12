@@ -32,7 +32,7 @@
     </div>
 @elseif ($gaya === 'tautan')
     <a href="{{ $href }}" {{ $attributes->class([
-        'block rounded-2xl border bg-white p-4 shadow-sm',
+        'angkat block rounded-2xl border bg-white p-4 shadow-sm',
         'border-biru ring-2 ring-biru-muda' => $aktif,
         'border-garis' => ! $aktif,
     ]) }}>
@@ -48,7 +48,7 @@
         @endif
     </a>
 @else
-    <div {{ $attributes->class('flex items-center gap-4 rounded-2xl border border-garis bg-white p-5 shadow-sm') }}>
+    <div {{ $attributes->class('angkat flex items-center gap-4 rounded-2xl border border-garis bg-white p-5 shadow-sm') }}>
         <div class="grid size-12 flex-none place-items-center rounded-xl bg-biru-muda text-2xl text-biru">
             <i class="bi bi-{{ $ikon }}"></i>
         </div>

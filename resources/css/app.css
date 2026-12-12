@@ -61,3 +61,96 @@
     background-size: 20px 20px;
     opacity: 0.18;
 }
+
+.tombol {
+    transition: transform 0.15s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.kartu {
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.angkat,
+#alur .grid > div {
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+@media (hover: hover) {
+    .tombol:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgb(7 72 109 / 0.2);
+    }
+
+    .kartu:hover {
+        border-color: #b5d7ea;
+        box-shadow: 0 10px 25px rgb(7 72 109 / 0.08);
+    }
+
+    .angkat:hover,
+    #alur .grid > div:hover {
+        transform: translateY(-4px);
+        border-color: var(--color-biru);
+        box-shadow: 0 12px 24px rgb(7 72 109 / 0.12);
+    }
+}
+
+.tombol:active:not(:disabled),
+nav a:active {
+    transform: scale(0.96);
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--color-garis);
+}
+
+.skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, white, transparent);
+    transform: translateX(-100%);
+    animation: kilau 1.2s infinite;
+}
+
+.gambar-memuat {
+    background: linear-gradient(90deg, var(--color-garis) 25%, white 50%, var(--color-garis) 75%);
+    background-size: 200% 100%;
+    animation: kilau-gambar 1.2s infinite linear;
+}
+
+main.memuat > :not(header):not(#kerangka) {
+    display: none;
+}
+
+@keyframes kilau {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes kilau-gambar {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tombol,
+    .angkat,
+    #alur .grid > div {
+        transition: none;
+    }
+
+    .skeleton::after,
+    .gambar-memuat {
+        animation: none;
+    }
+}
+

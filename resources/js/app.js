@@ -5,3 +5,7 @@ import "./absen";
 import "./auth";
 import "./berkas";
 import "./simpan-form";
+import "./skeleton";
+import "./gulir";
+import "./animasi";
+import "./angka";

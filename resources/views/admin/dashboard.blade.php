@@ -23,15 +23,7 @@
 
 <div class="mb-5 grid gap-4 md:grid-cols-3">
     @foreach ($statistik as [$bi, $angka, $label])
-        <div class="flex items-center gap-4 rounded-2xl border border-garis bg-white p-5 shadow-sm">
-            <div class="grid size-12 flex-none place-items-center rounded-xl bg-biru-muda text-2xl text-biru">
-                <i class="bi bi-{{ $bi }}"></i>
-            </div>
-            <div>
-                <h2 class="text-2xl font-bold leading-tight">{{ $angka }}</h2>
-                <p class="text-abu">{{ $label }}</p>
-            </div>
-        </div>
+        <x-statistik :ikon="$bi" :angka="$angka" :label="$label" />
     @endforeach
 </div>
 

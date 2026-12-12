@@ -2,7 +2,7 @@
 
 @php
     $kelas = [
-        'inline-block cursor-pointer rounded-xl border-2 text-center font-semibold disabled:cursor-wait disabled:opacity-60',
+        'tombol inline-block cursor-pointer rounded-xl border-2 text-center font-semibold disabled:cursor-wait disabled:opacity-60',
         'px-5 py-2' => ! $kecil,
         'px-3.5 py-1 text-sm' => $kecil,
         'border-biru bg-biru text-white hover:bg-biru-tua' => $gaya === 'utama',
