@@ -76,7 +76,8 @@ class PengajuanController extends Controller
             $pengajuan->user,
             $diterima ? 'Selamat, kamu diterima magang' : 'Pengajuan ditolak',
             $diterima ? 'Surat LOA bisa diunduh di halaman Pengajuan.' : $data['catatan_admin'],
-            route('mahasiswa.pengajuan.index', [], false)
+            route('mahasiswa.pengajuan.index', [], false),
+            true
         );
 
         return redirect()->route('admin.pengajuan.index')

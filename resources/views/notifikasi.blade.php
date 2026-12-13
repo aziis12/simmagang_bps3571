@@ -4,14 +4,7 @@
 @section('subjudul', 'Pemberitahuan untuk kamu')
 
 @section('konten')
-<x-kartu judul="Notifikasi di HP (opsional)">
-    <p class="text-abu">Supaya tetap dapat kabar walau web ditutup. Tekan Nyalakan, lalu pilih Izinkan.</p>
-    <p id="status-push" class="mt-2 font-semibold"></p>
 
-    <div class="mt-3">
-        <x-tombol type="button" id="tombol-push" kecil>Nyalakan</x-tombol>
-    </div>
-</x-kartu>
 
 <x-kartu judul="Semua Notifikasi">
     @forelse ($daftar as $item)

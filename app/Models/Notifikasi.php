@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Mail\NotifikasiEmail;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 class Notifikasi extends Model
 {
@@ -16,7 +19,7 @@ class Notifikasi extends Model
         return ['dibaca_pada' => 'datetime'];
     }
 
-    public static function kirim($user, $judul, $isi, $link)
+    public static function kirim($user, $judul, $isi, $link, bool $email = false)
     {
         $notifikasi = static::create([
             'user_id' => $user->id,
@@ -25,15 +28,30 @@ class Notifikasi extends Model
             'link' => $link,
         ]);
 
-        PushLangganan::kirimKe($user, $notifikasi);
+        if ($email) {
+            static::kirimEmail($user, $notifikasi);
+        }
 
         return $notifikasi;
     }
 
-    public static function kirimKeAdmin($judul, $isi, $link)
+    public static function kirimKeAdmin($judul, $isi, $link, bool $email = false)
     {
         foreach (User::where('role', 'admin')->get() as $admin) {
-            static::kirim($admin, $judul, $isi, $link);
+            static::kirim($admin, $judul, $isi, $link, $email);
+        }
+    }
+
+    private static function kirimEmail($user, $notifikasi)
+    {
+        if (! $user->email) {
+            return;
+        }
+
+        try {
+            Mail::to($user->email)->send(new NotifikasiEmail($notifikasi));
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 

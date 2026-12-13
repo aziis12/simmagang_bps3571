@@ -160,7 +160,8 @@ class PengajuanController extends Controller
         Notifikasi::kirimKeAdmin(
             'Ada pengajuan baru',
             $user->name.' mengajukan magang.',
-            route('admin.pengajuan.show', $pengajuan, false)
+            route('admin.pengajuan.show', $pengajuan, false),
+            true
         );
 
         return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Pengajuan berhasil dikirim.');
