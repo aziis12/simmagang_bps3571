@@ -1,66 +1,75 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
+import { animate, hover, press } from "motion";
 
 const tenang = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-if (document.getElementById("alur") && !tenang) {
-    gsap.registerPlugin(ScrollTrigger, SplitText);
+if (document.getElementById("konten")) {
+    if (tenang) {
+        document.querySelectorAll(".kata").forEach((k) => k.classList.add("nyala"));
+    } else {
+        gsap.registerPlugin(ScrollTrigger);
 
-    const judul = document.querySelector("section:first-of-type h1");
-
-    gsap.set(judul, { opacity: 0 });
-
-    document.fonts.ready.then(() => {
-        const teks = SplitText.create(judul, {
-            type: "words,chars",
-            mask: "words",
+        // GSAP: isi hero muncul saat halaman dibuka
+        gsap.from("#konten h1", {
+            clipPath: "inset(0 100% 0 0)",
+            duration: 1,
+            ease: "power3.out",
+            clearProps: "clipPath",
         });
 
-        gsap.set(judul, { opacity: 1 });
-        gsap.from(teks.chars, {
-            yPercent: 100,
-            duration: 0.6,
-            ease: "back.out(1.7)",
-            stagger: 0.03,
-        });
-    });
-
-    gsap.from(
-        "section:first-of-type > div > div > span, " +
-            "section:first-of-type h1 ~ *, " +
-            "section:first-of-type > div > div + div",
-        {
+        gsap.from("#konten h1 ~ *", {
             opacity: 0,
-            y: 30,
-            duration: 0.8,
-            delay: 0.5,
+            y: 24,
+            duration: 0.7,
+            delay: 0.3,
             stagger: 0.15,
-            clearProps: "all",
-        },
-    );
+            clearProps: "opacity,transform",
+        });
 
-    const isi = gsap.utils.toArray(
-        "#alur .mb-9, #alur .grid > div, " +
-            "#persyaratan .mb-9, #persyaratan .grid > div, " +
-            "#bidang .mb-9, #bidang .grid > div, " +
-            "#tentang > div > div, " +
-            "section > .rounded-3xl, " +
-            "#kontak .mb-9, #kontak .grid > div",
-    );
+        // GSAP: bagian lain muncul saat di-scroll
+        const isi = gsap.utils.toArray("[data-muncul]");
 
-    gsap.set(isi, { opacity: 0, y: 40, transition: "none" });
+        gsap.set(isi, { opacity: 0, y: 40, transition: "none" });
 
-    ScrollTrigger.batch(isi, {
-        start: "top 90%",
-        once: true,
-        onEnter: (kelompok) =>
-            gsap.to(kelompok, {
-                opacity: 1,
-                y: 0,
-                duration: 0.7,
-                stagger: { amount: 0.4 },
-                clearProps: "all",
-            }),
-    });
+        ScrollTrigger.batch(isi, {
+            start: "top 90%",
+            once: true,
+            onEnter: (kelompok) =>
+                gsap.to(kelompok, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.7,
+                    stagger: 0.12,
+                    clearProps: "opacity,transform,transition",
+                }),
+        });
+
+        // GSAP: tulisan tagline menyala mengikuti scroll
+        gsap.set(".kata", { transition: "none" });
+        gsap.to(".kata", {
+            opacity: 1,
+            stagger: 0.1,
+            scrollTrigger: {
+                trigger: ".kata",
+                start: "top 80%",
+                end: "top 40%",
+                scrub: true,
+            },
+        });
+
+        // Motion: kartu terangkat saat disentuh kursor
+        hover("#layanan article, #cara li", (kartu) => {
+            animate(kartu, { y: -6 }, { type: "spring", stiffness: 300 });
+
+            return () => animate(kartu, { y: 0 });
+        });
+
+        // Motion: tombol membal saat ditekan
+        press("#konten a.btn", (tombol) => {
+            animate(tombol, { scale: 0.94 });
+
+            return () => animate(tombol, { scale: 1 }, { type: "spring", stiffness: 500 });
+        });
+    }
 }

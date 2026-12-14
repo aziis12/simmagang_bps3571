@@ -21,6 +21,8 @@ use App\Http\Controllers\PasswordController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::view('/kebijakan-privasi', 'privasi')->name('privasi');
+Route::view('/syarat-penggunaan', 'syarat')->name('syarat');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'formLogin'])->name('login');

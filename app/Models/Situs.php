@@ -24,7 +24,7 @@ class Situs extends Model
 
     /** Slot gambar: kunci => [nama, saran ukuran]. */
     public const GAMBAR = [
-        'hero_gambar' => ['Banner Landing Page', 'Foto lebar di bagian atas halaman depan. Disarankan 16:9, minimal 1600 px.'],
+        'hero_gambar' => ['Banner Landing Page', 'Foto tegak di bagian atas halaman depan, pengganti gambar HP. Disarankan 4:5, orangnya di tengah.'],
         'tentang_gambar' => ['Foto Tentang BPS', 'Foto kantor atau kegiatan. Disarankan 4:3.'],
         'logo' => ['Logo SIMMAGANG', 'Logo persegi, PNG transparan lebih bagus. Tampil di menu, halaman masuk, dan daftar.'],
         'login_gambar' => ['Gambar Halaman Masuk dan Daftar', 'Gambar di sisi kanan halaman masuk. Disarankan tegak (sekitar 4:5).'],
