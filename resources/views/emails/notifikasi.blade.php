@@ -9,13 +9,17 @@
             <p style="margin:0 0 20px; line-height:1.6;">{{ $notifikasi->isi }}</p>
         @endif
 
+        @if ($pengirim)
+            <p style="margin:0 0 20px; font-size:13px;">Dari: {{ $pengirim->name }} ({{ $pengirim->email }})</p>
+        @endif
+
         <a href="{{ route('notifikasi.buka', $notifikasi) }}"
            style="display:inline-block; background:#0a6c9f; color:#ffffff; padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:bold;">
             Buka di SIMMAGANG
         </a>
 
         <p style="margin:24px 0 0; font-size:12px; color:#627d8a;">
-            Email ini dikirim otomatis, mohon tidak membalas.
+            Email ini dikirim otomatis oleh sistem.
         </p>
     </div>
 </body>

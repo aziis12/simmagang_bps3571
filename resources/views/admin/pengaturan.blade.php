@@ -9,7 +9,9 @@
         @csrf
         @method('PUT')
 
-        <div class="grid gap-x-4 md:grid-cols-2">
+        <div class="grid items-end gap-x-4 md:grid-cols-2">
+            <x-input label="Kuota Peserta Aktif" type="number" name="kuota" min="1" max="1000"
+                value="{{ old('kuota', $aturan->kuota) }}" />
             <x-input label="Batas Jam Masuk" type="time" name="batas_masuk" required
                 value="{{ old('batas_masuk', substr($aturan->batas_masuk, 0, 5)) }}" />
             <x-input label="Jam Buka Presensi Pulang" type="time" name="buka_pulang" required

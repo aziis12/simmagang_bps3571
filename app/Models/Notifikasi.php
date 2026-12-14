@@ -48,8 +48,14 @@ class Notifikasi extends Model
             return;
         }
 
+        $pengirim = auth()->user();
+
+        if ($pengirim?->role !== 'mahasiswa') {
+            $pengirim = null;
+        }
+
         try {
-            Mail::to($user->email)->send(new NotifikasiEmail($notifikasi));
+            Mail::to($user->email)->send(new NotifikasiEmail($notifikasi, $pengirim));
         } catch (Throwable $e) {
             report($e);
         }

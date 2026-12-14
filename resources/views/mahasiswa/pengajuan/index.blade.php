@@ -11,7 +11,9 @@
         <i class="bi bi-plus-lg"></i> Ajukan Magang
     </x-tombol>
 @endif
-
+@if ($daftar->isNotEmpty())
+    <x-catatan>Hasil pengajuan juga dikirim ke email. Kalau belum ada, cek folder <strong>Spam</strong>.</x-catatan>
+@endif
 @forelse ($daftar as $item)
     <x-kartu>
         <x-status :jenis="$item->labelStatus()" class="mb-2" />
