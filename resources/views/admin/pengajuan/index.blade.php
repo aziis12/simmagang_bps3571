@@ -4,7 +4,7 @@
 @section('subjudul', 'Daftar pengajuan magang')
 
 @section('konten')
-<div class="mb-5 flex flex-wrap gap-2">
+<div class="mb-3 flex flex-wrap gap-2">
     <x-saring :href="route('admin.pengajuan.index')" :aktif="! $status">Semua</x-saring>
 
     @foreach (['diajukan' => 'Diajukan', 'diproses' => 'Diproses', 'diterima' => 'Berjalan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'] as $pilihan => $label)
@@ -15,31 +15,18 @@
 </div>
 
 <x-kartu>
-    <x-tabel>
-        <thead>
-            <tr>
-                <th>Nama</th>
-                <th>Universitas</th>
-                <th>Periode</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($daftar as $item)
-                <tr>
-                    <td><a href="{{ route('admin.pengajuan.show', $item) }}" class="font-semibold text-biru">{{ $item->user->name }}</a></td>
-                    <td>{{ $item->user->profil?->universitas }}</td>
-                    <td>{{ $item->tanggal_mulai->format('d/m/Y') }} - {{ $item->tanggal_selesai->format('d/m/Y') }}</td>
-                    <td><x-status :jenis="$item->labelStatus()" /></td>
-                    <td><x-tombol kecil :href="route('admin.pengajuan.show', $item)">Periksa</x-tombol></td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="5">Tidak ada pengajuan.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </x-tabel>
+    @forelse ($daftar as $item)
+        <a href="{{ route('admin.pengajuan.show', $item) }}" class="flex items-center gap-3 border-t border-garis py-3 first:border-0 first:pt-0 last:pb-0">
+            <x-avatar :user="$item->user" ukuran="size-11" />
+            <span class="min-w-0 flex-1">
+                <strong class="block truncate">{{ $item->user->name }}</strong>
+                <small class="block truncate text-abu">{{ $item->user->profil?->universitas }}</small>
+                <small class="block text-abu">{{ $item->tanggal_mulai->format('d/m/Y') }} sampai {{ $item->tanggal_selesai->format('d/m/Y') }}</small>
+            </span>
+            <x-status :jenis="$item->labelStatus()" />
+        </a>
+    @empty
+        <p class="text-sm text-abu">Tidak ada pengajuan.</p>
+    @endforelse
 </x-kartu>
 @endsection

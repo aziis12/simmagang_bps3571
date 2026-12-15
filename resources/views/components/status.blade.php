@@ -11,7 +11,7 @@
 @endphp
 
 <span {{ $attributes->class([
-    'inline-block rounded-full px-3 py-0.5 text-xs font-bold',
+    'inline-block rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
     match ($jenis) {
         'diterima', 'hadir', 'disetujui', 'tepat', 'normal' => 'bg-green-100 text-green-800',
         'revisi', 'terlambat', 'menunggu', 'cepat' => 'bg-amber-100 text-amber-800',

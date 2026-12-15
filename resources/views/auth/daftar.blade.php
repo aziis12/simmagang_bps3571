@@ -3,8 +3,8 @@
 @section('judul', 'Daftar')
 
 @section('form')
-<h1 class="judul">Buat akun magang</h1>
-<p class="mt-2 mb-6 text-abu">Cukup email dan password. Data diri diisi saat mengajukan magang.</p>
+<h1 class="text-2xl font-bold">Buat akun magang</h1>
+<p class="mt-1 mb-5 text-abu">Cukup email dan password. Data diri diisi saat mengajukan magang.</p>
 
 @include('partials.pesan')
 
@@ -13,7 +13,7 @@
     <x-input label="Email" type="email" name="email" placeholder="Masukkan email" value="{{ old('email') }}" autocomplete="username" required autofocus />
     <x-input label="Password (minimal 8 karakter)" type="password" name="password" placeholder="Masukkan password" minlength="8" autocomplete="new-password" required />
     <x-input label="Ulangi password" type="password" name="password_confirmation" placeholder="Ulangi password" minlength="8" autocomplete="new-password" required />
-    <x-tombol class="w-full !rounded-full py-3">Daftar</x-tombol>
+    <x-tombol class="w-full">Daftar</x-tombol>
 </form>
 
 <p class="mt-4 text-center text-xs text-abu">

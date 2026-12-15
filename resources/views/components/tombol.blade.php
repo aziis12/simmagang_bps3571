@@ -2,9 +2,9 @@
 
 @php
     $kelas = [
-        'tombol inline-block cursor-pointer rounded-xl border-2 text-center font-semibold disabled:cursor-wait disabled:opacity-60',
-        'px-5 py-2' => ! $kecil,
-        'px-3.5 py-1 text-sm' => $kecil,
+        'tombol inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 text-center font-semibold disabled:cursor-wait disabled:opacity-60',
+        'min-h-11 px-5 py-2' => ! $kecil,
+        'min-h-9 px-3.5 py-1 text-sm' => $kecil,
         'border-biru bg-biru text-white hover:bg-biru-tua' => $gaya === 'utama',
         'border-biru text-biru hover:bg-biru-muda' => $gaya === 'garis',
         'border-white bg-white text-biru-tua' => $gaya === 'putih',

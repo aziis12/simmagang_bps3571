@@ -24,30 +24,66 @@
         'aktif' => 'Semangat magang hari ini.',
         'selesai' => 'Masa magangmu sudah selesai. Terima kasih sudah magang di BPS Kota Kediri.',
     };
+
+    $pintasan = [['mahasiswa.pengajuan.index', 'file-earmark-text', 'Pengajuan']];
+
+    if ($tahap === 'aktif') {
+        $pintasan[] = ['mahasiswa.absensi', 'geo-alt', 'Presensi'];
+    }
+
+    if ($dimulai && in_array($tahap, ['aktif', 'selesai'])) {
+        $pintasan[] = ['mahasiswa.logbook', 'journal-text', 'Logbook'];
+    }
+
+    if (count($pintasan) < 3) {
+        $pintasan[] = ['mahasiswa.profil', 'person', 'Profil'];
+    }
 @endphp
 
-<section class="mb-5 overflow-hidden rounded-3xl bg-biru-tua text-white shadow-lg">
-    <div class="flex flex-wrap items-center gap-5 p-6 md:p-8">
-        <x-avatar :user="$user" ukuran="size-20" class="ring-4 ring-white/40" />
+<section class="mb-3 rounded-2xl bg-biru-tua p-4 text-white md:p-6">
+    <div class="flex items-center gap-3.5">
+        <x-avatar :user="$user" ukuran="size-14" class="ring-2 ring-white/40" />
 
-        <div class="min-w-0 flex-1 basis-64">
+        <div class="min-w-0 flex-1">
             <small class="text-sky-100">{{ $salam }}</small>
-            <h2 class="text-2xl leading-tight font-extrabold wrap-anywhere md:text-3xl">Selamat datang, {{ $user->name }}!</h2>
-            <p class="mt-1 text-sky-100">{{ $kalimat }}</p>
-
-            @if ($pengajuan)
-                <div class="mt-3"><x-status :jenis="$pengajuan->labelStatus()" /></div>
-            @endif
+            <h2 class="text-lg leading-tight font-bold wrap-anywhere md:text-2xl">{{ $user->name }}</h2>
         </div>
+
+        @if ($pengajuan)
+            <x-status :jenis="$pengajuan->labelStatus()" class="self-start" />
+        @endif
     </div>
+
+    <p class="mt-3 text-sm text-sky-100">{{ $kalimat }}</p>
 </section>
 
+<div class="mb-3 grid grid-cols-3 gap-2.5">
+    @foreach ($pintasan as [$rute, $ikon, $nama])
+        <a href="{{ route($rute) }}" class="angkat flex flex-col items-center gap-1.5 rounded-2xl border border-garis bg-white px-2 py-3 text-sm font-semibold">
+            <span class="grid size-10 place-items-center rounded-full bg-biru-muda text-lg text-biru"><i class="bi bi-{{ $ikon }}"></i></span>
+            {{ $nama }}
+        </a>
+    @endforeach
+</div>
+
 @if ($pengumuman)
-    <div class="mb-5 flex gap-3 rounded-2xl border border-biru bg-biru-muda p-4 text-biru-tua">
-        <i class="bi bi-megaphone-fill text-xl"></i>
-        <div>
+    <div class="mb-3 flex gap-3 rounded-2xl border border-biru bg-biru-muda p-3.5 text-sm text-biru-tua">
+        <i class="bi bi-megaphone-fill text-lg"></i>
+        <div class="min-w-0">
             <strong class="block">Pengumuman</strong>
             <p class="whitespace-pre-line wrap-anywhere">{{ $pengumuman }}</p>
+        </div>
+    </div>
+@endif
+
+@if ($pengingat)
+    <div class="mb-3 flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-900">
+        <i class="bi bi-bell-fill text-lg"></i>
+        <div class="min-w-0">
+            <strong class="block">Pengingat hari ini</strong>
+            @foreach ($pengingat as $teks)
+                <p>{{ $teks }}</p>
+            @endforeach
         </div>
     </div>
 @endif
@@ -59,70 +95,43 @@
     </x-catatan>
 @endif
 
-@if ($pengingat)
-    <div class="mb-5 flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
-        <i class="bi bi-bell-fill text-xl"></i>
-        <div>
-            <strong class="block">Pengingat hari ini</strong>
-            @foreach ($pengingat as $teks)
-                <p>{{ $teks }}</p>
-            @endforeach
-        </div>
-    </div>
-@endif
-
 @if ($progres && $tahap === 'aktif')
     <x-kartu>
-        <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-hourglass-split text-biru"></i> Progres Magang</h3>
-
         <div class="flex items-end justify-between">
-            <strong class="text-4xl text-biru-tua">{{ $progres['persen'] }}%</strong>
+            <div>
+                <small class="text-abu">Progres magang</small>
+                <strong class="block text-3xl leading-none text-biru-tua">{{ $progres['persen'] }}%</strong>
+            </div>
             <small class="text-abu">Hari ke-{{ $progres['lewat'] }} dari {{ $progres['total'] }}</small>
         </div>
-        <div class="mt-2 h-3 overflow-hidden rounded-full bg-biru-muda">
+        <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-biru-muda">
             <div class="h-full rounded-full bg-biru" style="width: {{ $progres['persen'] }}%"></div>
         </div>
-        <p class="mt-3 text-sm text-abu">
+        <p class="mt-2 text-xs text-abu">
             Sisa {{ $progres['sisa'] }} hari, selesai {{ $dimulai->tanggal_selesai->translatedFormat('d F Y') }}.
         </p>
     </x-kartu>
 @endif
 
 @if ($dimulai && in_array($tahap, ['aktif', 'selesai']))
-    <x-kartu>
-        <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-bar-chart-line-fill text-biru"></i> Ringkasan Kehadiran</h3>
-
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div class="rounded-xl bg-green-50 p-4 text-center">
-                <strong class="block text-3xl text-green-700">{{ $ringkasan['hadir'] }}</strong>
-                <small class="text-green-800">Hadir</small>
-            </div>
-            <div class="rounded-xl bg-amber-50 p-4 text-center">
-                <strong class="block text-3xl text-amber-700">{{ $ringkasan['terlambat'] }}</strong>
-                <small class="text-amber-800">Terlambat masuk</small>
-            </div>
-            <div class="rounded-xl bg-biru-muda p-4 text-center">
-                <strong class="block text-3xl text-biru-tua">{{ $ringkasan['izin'] }}</strong>
-                <small class="text-biru-tua">Sakit / Izin</small>
-            </div>
-            <div class="rounded-xl bg-red-50 p-4 text-center">
-                <strong class="block text-3xl text-red-700">{{ $ringkasan['alpa'] }}</strong>
-                <small class="text-red-800">Alpa</small>
-            </div>
+    <x-kartu judul="Ringkasan kehadiran">
+        <div class="grid grid-cols-4 gap-2">
+            <x-statistik gaya="ubin" warna="hijau" label="Hadir" :angka="$ringkasan['hadir']" />
+            <x-statistik gaya="ubin" warna="kuning" label="Telat" :angka="$ringkasan['terlambat']" />
+            <x-statistik gaya="ubin" warna="biru" label="Izin" :angka="$ringkasan['izin']" />
+            <x-statistik gaya="ubin" warna="merah" label="Alpa" :angka="$ringkasan['alpa']" />
         </div>
     </x-kartu>
 @endif
 
-<x-kartu>
-    <h3 class="mb-3 flex items-center gap-2 text-lg font-bold"><i class="bi bi-file-earmark-text text-biru"></i> Status Pengajuan</h3>
-
+<x-kartu judul="Status pengajuan">
     @if ($pengajuan)
-        <x-status :jenis="$pengajuan->labelStatus()" class="mb-2" />
-        <h4 class="mb-1 text-lg font-bold">
-            {{ $pengajuan->tanggal_mulai->translatedFormat('d F Y') }} - {{ $pengajuan->tanggal_selesai->translatedFormat('d F Y') }}
-        </h4>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong>{{ $pengajuan->tanggal_mulai->translatedFormat('d M Y') }} sampai {{ $pengajuan->tanggal_selesai->translatedFormat('d M Y') }}</strong>
+            <x-status :jenis="$pengajuan->labelStatus()" />
+        </div>
 
-        <div class="text-abu">
+        <div class="mt-1 text-sm text-abu">
             <p>Bidang: {{ $pengajuan->unit?->nama ?? 'Tidak memilih' }}</p>
             @if ($pengajuan->nama_pembimbing)
                 <p>Pembimbing: {{ $pengajuan->nama_pembimbing }}</p>
@@ -135,21 +144,21 @@
             </x-catatan>
         @endif
 
-        <div class="mt-4 flex flex-wrap gap-2">
-            <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.index')">Lihat Pengajuan</x-tombol>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <x-tombol gaya="garis" kecil :href="route('mahasiswa.pengajuan.index')">Lihat pengajuan</x-tombol>
 
             @if ($pengajuan->status === 'diterima' && $pengajuan->file_loa)
-                <x-tombol :href="route('mahasiswa.pengajuan.loa', $pengajuan)" target="_blank"><i class="bi bi-download"></i> Unduh Surat LOA</x-tombol>
+                <x-tombol kecil :href="route('mahasiswa.pengajuan.loa', $pengajuan)" target="_blank"><i class="bi bi-download"></i> Surat LOA</x-tombol>
             @endif
 
             @if ($user->bisaMengajukan())
-                <x-tombol :href="route('mahasiswa.pengajuan.create')"><i class="bi bi-plus-lg"></i> Ajukan Lagi</x-tombol>
+                <x-tombol kecil :href="route('mahasiswa.pengajuan.create')"><i class="bi bi-plus-lg"></i> Ajukan lagi</x-tombol>
             @endif
         </div>
     @else
-        <p class="text-abu">Kamu belum mengajukan magang. Siapkan surat pengajuan dan CV dalam bentuk PDF, lalu isi formulir pengajuan.</p>
-        <x-tombol class="mt-3" :href="route('mahasiswa.pengajuan.create')">
-            <i class="bi bi-plus-lg"></i> Ajukan Magang
+        <p class="text-sm text-abu">Siapkan surat pengajuan dan CV dalam bentuk PDF, lalu isi formulir pengajuan.</p>
+        <x-tombol class="mt-3 w-full" :href="route('mahasiswa.pengajuan.create')">
+            <i class="bi bi-plus-lg"></i> Ajukan magang
         </x-tombol>
     @endif
 </x-kartu>

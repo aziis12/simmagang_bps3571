@@ -26,35 +26,35 @@
 @endphp
 
 @if ($gaya === 'ubin')
-    <div {{ $attributes->class(['rounded-xl p-4 text-center', $latar]) }}>
-        <strong class="block text-3xl {{ $angkaWarna }}">{{ $angka }}</strong>
-        <small class="{{ $labelWarna }}">{{ $label }}</small>
+    <div {{ $attributes->class(['rounded-xl px-3 py-2.5 text-center', $latar]) }}>
+        <strong class="block text-2xl leading-tight {{ $angkaWarna }}">{{ $angka }}</strong>
+        <small class="text-xs {{ $labelWarna }}">{{ $label }}</small>
     </div>
 @elseif ($gaya === 'tautan')
     <a href="{{ $href }}" {{ $attributes->class([
-        'angkat block rounded-2xl border bg-white p-4 shadow-sm',
+        'angkat block rounded-2xl border bg-white p-3.5',
         'border-biru ring-2 ring-biru-muda' => $aktif,
         'border-garis' => ! $aktif,
     ]) }}>
-        <div class="flex items-center gap-2 text-sm text-abu">
+        <div class="flex items-center gap-1.5 text-xs text-abu">
             @if ($ikon)
-                <i class="bi bi-{{ $ikon }} {{ $ikonWarna }}"></i>
+                <i class="bi bi-{{ $ikon }} text-sm {{ $ikonWarna }}"></i>
             @endif
             {{ $label }}
         </div>
-        <strong class="text-2xl">{{ $angka }}</strong>
+        <strong class="text-2xl leading-tight">{{ $angka }}</strong>
         @if ($catatan)
             <small class="block text-xs text-abu">{{ $catatan }}</small>
         @endif
     </a>
 @else
-    <div {{ $attributes->class('angkat flex items-center gap-4 rounded-2xl border border-garis bg-white p-5 shadow-sm') }}>
-        <div class="grid size-12 flex-none place-items-center rounded-xl bg-biru-muda text-2xl text-biru">
+    <div {{ $attributes->class('flex items-center gap-3 rounded-2xl border border-garis bg-white p-3.5') }}>
+        <div class="grid size-11 flex-none place-items-center rounded-xl bg-biru-muda text-xl text-biru">
             <i class="bi bi-{{ $ikon }}"></i>
         </div>
-        <div>
-            <strong class="block text-2xl leading-tight">{{ $angka }}</strong>
-            <p class="text-abu">{{ $label }}</p>
+        <div class="min-w-0">
+            <strong class="block text-xl leading-tight">{{ $angka }}</strong>
+            <p class="truncate text-sm text-abu">{{ $label }}</p>
         </div>
     </div>
 @endif

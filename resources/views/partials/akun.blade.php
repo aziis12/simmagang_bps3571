@@ -3,11 +3,11 @@
 <div class="relative flex-none">
     <input type="checkbox" id="buka-akun" class="peer" hidden>
     <label for="buka-akun" class="block cursor-pointer">
-        <x-avatar :user="auth()->user()" />
+        <x-avatar :user="auth()->user()" ukuran="size-10" />
     </label>
     <label for="buka-akun" class="fixed inset-0 z-30 hidden peer-checked:block"></label>
 
-    <div class="absolute top-14 right-0 z-40 hidden w-60 rounded-2xl border border-garis bg-white p-2 shadow-xl peer-checked:block">
+    <div class="absolute top-12 right-0 z-40 hidden w-60 rounded-2xl border border-garis bg-white p-2 shadow-lg peer-checked:block">
         <div class="mb-1.5 border-b border-garis px-3 py-2.5">
             <strong class="block truncate">{{ auth()->user()->name }}</strong>
             <small class="block truncate text-abu">{{ auth()->user()->email }}</small>

@@ -6,7 +6,7 @@
     --color-biru: #0a6c9f;
     --color-biru-tua: #07486d;
     --color-biru-muda: #e6f4fb;
-    --color-latar: #f5fafd;
+    --color-latar: #f3f8fb;
     --color-teks: #16323f;
     --color-abu: #627d8a;
     --color-garis: #dcebf3;
@@ -15,12 +15,27 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 16px supaya iPhone tidak memperbesar layar saat kolom diisi */
+    input,
+    select,
+    textarea {
+        font-size: 16px;
     }
 }
 
+/* ---------- Halaman masuk dan daftar ---------- */
 .auth-root {
     display: flex;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: clip;
 }
 
@@ -56,49 +71,114 @@
     }
 }
 
-.ornamen-titik {
-    background-image: radial-gradient(var(--color-biru) 1.5px, transparent 1.5px);
-    background-size: 20px 20px;
-    opacity: 0.18;
-}
-
+/* ---------- Tombol dan kartu ---------- */
 .tombol {
-    transition: transform 0.15s, box-shadow 0.2s, background-color 0.2s;
-}
-
-.kartu {
-    transition: box-shadow 0.2s, border-color 0.2s;
-}
-
-.angkat,
-#alur .grid > div {
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-
-@media (hover: hover) {
-    .tombol:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgb(7 72 109 / 0.2);
-    }
-
-    .kartu:hover {
-        border-color: #b5d7ea;
-        box-shadow: 0 10px 25px rgb(7 72 109 / 0.08);
-    }
-
-    .angkat:hover,
-    #alur .grid > div:hover {
-        transform: translateY(-4px);
-        border-color: var(--color-biru);
-        box-shadow: 0 12px 24px rgb(7 72 109 / 0.12);
-    }
+    transition: transform 0.15s, background-color 0.2s;
 }
 
 .tombol:active:not(:disabled),
+.angkat:active,
 nav a:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
 }
 
+.angkat {
+    transition: transform 0.15s;
+}
+
+/* ---------- Tabel: di HP berubah jadi daftar kartu ---------- */
+.tabel table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.tabel th {
+    background: var(--color-biru-muda);
+    color: var(--color-biru-tua);
+    padding: 0.75rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tabel td {
+    border-bottom: 1px solid var(--color-garis);
+    padding: 0.75rem;
+    vertical-align: top;
+}
+
+@media (max-width: 799.98px) {
+    .tabel table,
+    .tabel tbody,
+    .tabel tr,
+    .tabel td {
+        display: block;
+    }
+
+    .tabel thead {
+        display: none;
+    }
+
+    .tabel tr {
+        margin-top: 0.625rem;
+        border: 1px solid var(--color-garis);
+        border-radius: 1rem;
+        background: white;
+        padding: 0.25rem 0.875rem;
+    }
+
+    .tabel td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 0;
+        padding: 0.375rem 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .tabel td::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--color-abu);
+        text-align: left;
+    }
+
+    .tabel td:not([data-label])::before,
+    .tabel td[data-label='']::before {
+        content: none;
+    }
+
+    /* Kolom pertama menjadi judul kartu */
+    .tabel td:first-child {
+        display: block;
+        margin-bottom: 0.25rem;
+        border-bottom: 1px solid var(--color-garis);
+        padding: 0.5rem 0;
+        text-align: left;
+    }
+
+    .tabel td:first-child::before {
+        content: none;
+    }
+
+    .tabel td.kosong {
+        display: none;
+    }
+
+    .tabel td[colspan] {
+        display: block;
+        text-align: center;
+        border: 0;
+        margin: 0;
+        padding: 0.75rem 0;
+    }
+}
+
+/* ---------- Skeleton ---------- */
 .skeleton {
     position: relative;
     overflow: hidden;
@@ -143,8 +223,7 @@ main.memuat > :not(header):not(#kerangka) {
 
 @media (prefers-reduced-motion: reduce) {
     .tombol,
-    .angkat,
-    #alur .grid > div {
+    .angkat {
         transition: none;
     }
 
@@ -153,4 +232,3 @@ main.memuat > :not(header):not(#kerangka) {
         animation: none;
     }
 }
-

@@ -1,13 +1,13 @@
 @use('App\Models\Situs')
 
 {{-- Persyaratan --}}
-<section id="syarat" class="scroll-mt-24 bg-biru-muda px-6 py-24">
-    <div class="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
+<section id="syarat" class="scroll-mt-24 bg-biru-muda px-6 py-12 md:py-24">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 md:gap-12 md:grid-cols-2">
         <div data-muncul>
             <h2 class="heading-3">Siapkan berkas sebelum mendaftar</h2>
             <p class="body-3 mt-4 text-abu">Semua berkas dalam bentuk PDF dengan ukuran maksimal 2 MB per berkas.</p>
         </div>
-        <ul class="space-y-4">
+        <ul class="space-y-3">
             @foreach ($berkas as [$ikon, $judul, $isi, $tanda])
                 <li class="flex items-center gap-4 rounded-2xl bg-white p-4" data-muncul>
                     <span class="grid size-12 flex-none place-items-center rounded-full bg-biru-muda text-2xl text-biru"><i class="ph {{ $ikon }}"></i></span>
@@ -23,7 +23,7 @@
 </section>
 
 {{-- Tentang BPS --}}
-<section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-24 md:grid-cols-2">
+<section class="mx-auto grid max-w-6xl items-center gap-8 px-6 pt-12 md:gap-12 md:pt-24 md:grid-cols-2">
     <div data-muncul>
         @if ($tentang)
             <img src="{{ $tentang }}" alt="Kantor BPS Kota Kediri" class="aspect-4/3 w-full rounded-2xl object-cover">
@@ -38,9 +38,9 @@
 </section>
 
 {{-- Kontak --}}
-<section id="kontak" class="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
-    <h2 class="heading-3 mb-8 text-center" data-muncul>Hubungi BPS Kota Kediri</h2>
-    <div class="grid gap-8 text-center sm:grid-cols-2 lg:grid-cols-4">
+<section id="kontak" class="mx-auto max-w-6xl scroll-mt-24 px-6 py-12 md:py-24">
+    <h2 class="heading-3 mb-6 md:mb-8 text-center" data-muncul>Hubungi BPS Kota Kediri</h2>
+    <div class="grid gap-6 text-center sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <div data-muncul>
             <i class="ph ph-map-pin text-3xl text-biru"></i>
             <p class="body-3 mt-2 wrap-anywhere">{{ $alamat }}</p>
@@ -62,5 +62,5 @@
     </div>
 
     <iframe src="{{ $peta }}&output=embed" title="Peta kantor BPS Kota Kediri" loading="lazy"
-        class="mt-12 h-80 w-full rounded-2xl border border-garis" data-muncul></iframe>
+        class="mt-8 h-64 md:mt-12 md:h-80 w-full rounded-2xl border border-garis" data-muncul></iframe>
 </section>

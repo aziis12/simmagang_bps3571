@@ -1,6 +1,6 @@
 {{-- Daftar bidang --}}
 @if ($bidang->isNotEmpty())
-    <section class="px-6 pt-8">
+    <section class="px-6 pt-6 md:pt-8">
         <h2 class="body-5 text-center text-abu">{{ $bidang->count() }} bidang di BPS Kota Kediri</h2>
         <ul class="mx-auto mt-4 flex max-w-4xl flex-wrap justify-center gap-x-8 gap-y-3">
             @foreach ($bidang as $item)
@@ -11,13 +11,13 @@
 @endif
 
 {{-- Layanan --}}
-<section id="layanan" class="scroll-mt-24 px-6 pt-24">
+<section id="layanan" class="scroll-mt-24 px-6 pt-12 md:pt-24">
     <div class="mx-auto max-w-xl text-center" data-muncul>
         <h2 class="heading-3">Satu web untuk seluruh masa magang</h2>
         <p class="body-3 mt-4 text-abu">SIMMAGANG mengurus pengajuan, presensi, dan logbook magang di BPS Kota Kediri.</p>
     </div>
 
-    <div class="mx-auto mt-20 grid max-w-6xl gap-16 md:grid-cols-3 md:gap-6">
+    <div class="mx-auto mt-14 grid max-w-6xl gap-12 md:mt-20 md:grid-cols-3 md:gap-6">
         @foreach ($layanan as [$ikon, $warna, $judul, $isi])
             <article class="rounded-2xl bg-white px-6 pb-8 text-center shadow-xl shadow-biru-tua/10" data-muncul>
                 <div class="{{ $warna }} mx-auto grid size-16 -translate-y-8 place-items-center rounded-full text-3xl text-white shadow-lg">
@@ -31,12 +31,12 @@
 </section>
 
 {{-- Cara daftar --}}
-<section id="cara" class="scroll-mt-24 px-6 pt-24">
+<section id="cara" class="scroll-mt-24 px-6 pt-12 md:pt-24">
     <div class="mx-auto max-w-xl text-center" data-muncul>
         <h2 class="heading-3">Tiga langkah sampai mulai magang</h2>
     </div>
 
-    <ol class="mx-auto mt-12 grid max-w-5xl gap-8 md:grid-cols-3">
+    <ol class="mx-auto mt-8 grid max-w-5xl gap-6 md:mt-12 md:gap-8 md:grid-cols-3">
         @foreach ($langkah as [$judul, $isi])
             <li class="text-center" data-muncul>
                 <span class="heading-6 mx-auto grid size-12 place-items-center rounded-full border-2 border-biru text-biru">{{ $loop->iteration }}</span>
@@ -54,9 +54,9 @@
             ['ph-notebook', 'Logbook harian', "Dibuka $bukaLogbook"],
         ];
     @endphp
-    <div class="mx-auto mt-16 max-w-4xl rounded-3xl bg-biru-tua p-8 text-center text-white" data-muncul>
+    <div class="mx-auto mt-10 max-w-4xl rounded-3xl bg-biru-tua p-6 md:mt-16 md:p-8 text-center text-white" data-muncul>
         <h3 class="heading-6">Jadwal harian peserta magang</h3>
-        <div class="mt-6 grid gap-6 sm:grid-cols-3">
+        <div class="mt-5 grid gap-5 sm:grid-cols-3">
             @foreach ($jadwal as [$ikon, $nama, $waktu])
                 <div>
                     <i class="ph {{ $ikon }} text-3xl text-[#8fdcf7]"></i>
@@ -69,7 +69,7 @@
 </section>
 
 {{-- Fitur: status --}}
-<section class="mx-auto grid max-w-6xl items-center gap-16 px-6 pt-24 md:grid-cols-2">
+<section class="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-12 md:gap-16 md:pt-24 md:grid-cols-2">
     <div data-muncul>
         <h2 class="heading-3">Status pengajuan bisa dipantau sendiri</h2>
         <p class="body-3 mt-4 text-abu">Tidak perlu bertanya lewat chat. Buka akunmu untuk melihat apakah pengajuan baru dikirim, sedang diproses, diterima, atau ditolak.</p>
@@ -86,7 +86,7 @@
 </section>
 
 {{-- Fitur: logbook --}}
-<section class="mx-auto grid max-w-6xl items-center gap-16 px-6 pt-24 md:grid-cols-2">
+<section class="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-12 md:gap-16 md:pt-24 md:grid-cols-2">
     <div class="relative max-md:order-2" data-muncul>
         <span class="absolute -top-8 left-4 size-32 rounded-full bg-[#bfe6f7]"></span>
         <span class="absolute right-8 -bottom-6 size-24 rounded-full bg-biru/30"></span>
@@ -103,7 +103,7 @@
 </section>
 
 {{-- Tagline --}}
-<section class="mx-auto max-w-[680px] px-6 py-32 text-center">
+<section class="mx-auto max-w-[680px] px-6 py-16 text-center md:py-32">
     <p class="heading-3">
         @foreach ($tagline as $baris)
             <span class="block text-balance">

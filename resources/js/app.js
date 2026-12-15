@@ -8,3 +8,4 @@ import "./skeleton";
 import "./gulir";
 import "./animasi";
 import "./angka";
+import "./tabel";

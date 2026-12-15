@@ -1,26 +1,29 @@
 @extends('layouts.'.auth()->user()->role)
 
-@section('judul', 'Notifikasi Web')
+@section('judul', 'Notifikasi')
 @section('subjudul', 'Pemberitahuan untuk kamu')
 
 @section('konten')
-
-
-<x-kartu judul="Semua Notifikasi">
+<div class="mb-3">
     @forelse ($daftar as $item)
         <a href="{{ route('notifikasi.buka', $item) }}" @class([
-            'mt-2.5 block rounded-xl border px-3 py-3.5 text-teks',
-            'border-garis' => $item->dibaca_pada,
+            'mb-2 flex gap-3 rounded-2xl border p-3.5 text-teks',
+            'border-garis bg-white' => $item->dibaca_pada,
             'border-biru bg-biru-muda' => ! $item->dibaca_pada,
         ])>
-            <strong>{{ $item->judul }}</strong>
-            <p class="text-abu">{{ $item->isi }}</p>
-            <small class="text-abu">{{ $item->created_at->locale('id')->diffForHumans() }}</small>
+            <span class="mt-1.5 size-2 flex-none rounded-full {{ $item->dibaca_pada ? 'bg-transparent' : 'bg-biru' }}"></span>
+            <span class="min-w-0 flex-1">
+                <strong class="block text-sm">{{ $item->judul }}</strong>
+                <span class="block text-sm text-abu">{{ $item->isi }}</span>
+                <small class="text-xs text-abu">{{ $item->created_at->locale('id')->diffForHumans() }}</small>
+            </span>
         </a>
     @empty
-        <p class="text-abu">Belum ada notifikasi.</p>
+        <x-kartu>
+            <p class="text-center text-sm text-abu">Belum ada notifikasi.</p>
+        </x-kartu>
     @endforelse
-</x-kartu>
+</div>
 
 @if ($daftar->hasPages())
     <div class="flex flex-wrap gap-2">
@@ -33,4 +36,3 @@
     </div>
 @endif
 @endsection
-

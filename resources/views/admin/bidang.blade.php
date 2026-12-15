@@ -5,20 +5,20 @@
 
 @section('konten')
 @php
-    $kolom = 'block w-full rounded-xl border border-garis bg-white px-3 py-2.5 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda';
+    $kolom = 'block min-h-11 w-full rounded-xl border border-garis bg-white px-3 py-2 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda';
 @endphp
 
-<x-kartu judul="Tambah Bidang">
-    <form method="POST" action="{{ route('admin.bidang.store') }}" class="mt-3 flex flex-wrap gap-3">
+<x-kartu judul="Tambah bidang">
+    <form method="POST" action="{{ route('admin.bidang.store') }}" class="flex gap-2.5">
         @csrf
-        <input type="text" name="nama" placeholder="Nama bidang" aria-label="Nama bidang" maxlength="100" required value="{{ old('nama') }}" class="{{ $kolom }} min-w-0 flex-1 basis-64">
+        <input type="text" name="nama" placeholder="Nama bidang" aria-label="Nama bidang" maxlength="100" required value="{{ old('nama') }}" class="{{ $kolom }} min-w-0 flex-1">
         <x-tombol>Tambah</x-tombol>
     </form>
 </x-kartu>
 
-<x-kartu :judul="'Daftar Bidang ('.$daftar->count().')'">
+<x-kartu :judul="'Daftar bidang ('.$daftar->count().')'">
     @forelse ($daftar as $item)
-        <div class="mt-4 rounded-xl border border-garis p-4">
+        <div class="mb-2.5 rounded-xl border border-garis p-3 last:mb-0">
             <form method="POST" action="{{ route('admin.bidang.update', $item) }}" id="ubah-{{ $item->id }}">
                 @csrf
                 @method('PUT')
@@ -30,9 +30,9 @@
                 @method('DELETE')
             </form>
 
-            <div class="mt-3 flex flex-wrap items-center gap-3">
-                <label class="flex cursor-pointer items-center gap-2 text-sm">
-                    <input type="checkbox" name="aktif" value="1" form="ubah-{{ $item->id }}" class="size-4" @checked($item->aktif)> Aktif
+            <div class="mt-2.5 flex flex-wrap items-center gap-3">
+                <label class="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
+                    <input type="checkbox" name="aktif" value="1" form="ubah-{{ $item->id }}" class="size-5 accent-biru" @checked($item->aktif)> Aktif
                 </label>
 
                 <small class="text-abu">{{ $item->pengajuan_count }} pengajuan</small>
@@ -45,7 +45,7 @@
             </div>
         </div>
     @empty
-        <p class="mt-3 text-abu">Belum ada bidang.</p>
+        <p class="text-sm text-abu">Belum ada bidang.</p>
     @endforelse
 </x-kartu>
 @endsection

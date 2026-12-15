@@ -5,8 +5,7 @@
 @php($dimulai = auth()->user()->magangDimulai())
 <div data-notif="{{ route('notifikasi.hitung') }}"
     data-pengguna="{{ auth()->id() }}">
-    @include('partials.ornamen', ['ikon' => 'mortarboard'])
-    <aside class="fixed inset-y-0 left-0 w-64 border-r border-garis bg-white px-4 py-5 max-md:hidden">
+    <aside class="fixed inset-y-0 left-0 w-60 border-r border-garis bg-white px-4 py-5 max-md:hidden">
         @include('partials.logo')
 
         <nav class="mt-8 flex flex-col gap-1.5">
@@ -18,24 +17,27 @@
             @if ($dimulai)
                 <x-menu ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu>
             @endif
+            <x-menu ke="mahasiswa.profil" ikon="person">Profil</x-menu>
         </nav>
     </aside>
 
-    <main class="max-w-7xl p-8 md:ml-64 max-md:px-4 max-md:pt-5 max-md:pb-28">
-        <header class="mb-6 flex items-center gap-3.5">
-            <div class="flex-1">
-                <h1 class="text-2xl font-bold leading-snug">@yield('judul')</h1>
-                <p class="text-abu">@yield('subjudul')</p>
+    <main class="min-h-dvh md:ml-60">
+        <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-garis bg-white/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md md:px-8">
+            <div class="min-w-0 flex-1 py-2.5">
+                <h1 class="truncate text-lg leading-tight font-bold md:text-2xl">@yield('judul')</h1>
+                <p class="truncate text-xs text-abu md:text-sm">@yield('subjudul')</p>
             </div>
             @include('partials.lonceng')
             @include('partials.akun')
         </header>
 
-        @include('partials.pesan')
-        @yield('konten')
+        <div class="mx-auto max-w-5xl px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-10">
+            @include('partials.pesan')
+            @yield('konten')
+        </div>
     </main>
 
-    <nav class="fixed inset-x-0 bottom-0 z-10 flex rounded-t-3xl border-t border-garis bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-lg md:hidden">
+    <nav aria-label="Menu utama" class="fixed inset-x-0 bottom-0 z-20 flex border-t border-garis bg-white px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         <x-menu-bawah ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu-bawah>
         <x-menu-bawah ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu-bawah>
         @if ($magang)
@@ -44,6 +46,7 @@
         @if ($dimulai)
             <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu-bawah>
         @endif
+        <x-menu-bawah ke="mahasiswa.profil" ikon="person">Profil</x-menu-bawah>
     </nav>
 </div>
 @endsection

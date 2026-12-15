@@ -1,8 +1,8 @@
 @props(['label', 'bantuan' => null])
 
-@php($gaya = 'block w-full rounded-xl border border-garis bg-white px-3 py-2.5 text-base font-normal focus:border-biru focus:outline-3 focus:outline-biru-muda')
+@php($gaya = 'block min-h-12 w-full rounded-xl border border-garis bg-white px-3.5 py-2.5 text-base font-normal placeholder:text-abu/70 focus:border-biru focus:outline-3 focus:outline-biru-muda disabled:bg-latar')
 
-<label class="mb-4 block text-sm font-bold">
+<label class="mb-3.5 block text-sm font-semibold">
     {{ $label }}
 
     @if ($bantuan)

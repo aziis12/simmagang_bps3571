@@ -2,7 +2,7 @@
 
 {{-- Hero --}}
 <section class="bg-biru-muda">
-    <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-24 lg:grid-cols-[1.3fr_1fr] lg:pt-32">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 px-6 md:gap-12 pt-24 lg:grid-cols-[1.3fr_1fr] lg:pt-32">
         <div class="text-center lg:text-left">
             <p class="body-5 mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-2">
                 <span class="size-2 rounded-full {{ $penuh ? 'bg-red-500' : 'bg-green-500' }}"></span>
@@ -33,9 +33,9 @@
             <div class="absolute inset-x-8 top-8 bottom-0 rounded-t-full bg-[#bfe6f7]"></div>
 
             @if ($hero)
-                <img src="{{ $hero }}" alt="" class="relative mx-auto h-112 w-4/5 rounded-t-full object-cover">
+                <img src="{{ $hero }}" alt="" class="relative mx-auto h-80 w-4/5 lg:h-112 rounded-t-full object-cover">
             @else
-                <div class="relative mx-auto flex h-112 w-3/5 min-w-60 flex-col rounded-t-3xl bg-white p-4 shadow-xl">
+                <div class="relative mx-auto flex h-80 w-3/5 lg:h-112 min-w-60 flex-col rounded-t-3xl bg-white p-4 shadow-xl">
                     <p class="caption-3 text-abu">Tampilan presensi</p>
                     <p class="heading-3 mt-2">07.52</p>
                     <p class="body-6 text-abu">Senin, hari kerja</p>
@@ -66,7 +66,7 @@
         </div>
     </div>
 
-    <svg class="relative -mt-12 block h-24 w-full text-white" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <svg class="relative -mt-6 block h-12 md:-mt-12 md:h-24 w-full text-white" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M600,112.77C268.63,112.77,0,65.52,0,7.23V120H1200V7.23C1200,65.52,931.37,112.77,600,112.77Z" fill="currentColor"/>
     </svg>
 </section>
