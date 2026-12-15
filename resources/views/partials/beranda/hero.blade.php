@@ -33,7 +33,7 @@
             <div class="absolute inset-x-8 top-8 bottom-0 rounded-t-full bg-[#bfe6f7]"></div>
 
             @if ($hero)
-                <img src="{{ $hero }}" alt="" class="relative mx-auto h-80 w-4/5 lg:h-112 rounded-t-full object-cover">
+                <img src="{{ $hero }}" alt="" data-tanpa-skeleton class="relative mx-auto h-80 w-4/5 lg:h-112 rounded-t-full object-cover">
             @else
                 <div class="relative mx-auto flex h-80 w-3/5 lg:h-112 min-w-60 flex-col rounded-t-3xl bg-white p-4 shadow-xl">
                     <p class="caption-3 text-abu">Tampilan presensi</p>

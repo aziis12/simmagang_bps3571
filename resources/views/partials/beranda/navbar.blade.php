@@ -3,7 +3,7 @@
     <div class="flex w-full items-center justify-between gap-6 rounded-full border border-white bg-white/75 py-2 pr-2 pl-6 shadow-sm backdrop-blur-md lg:w-auto">
         <a href="{{ route('beranda') }}" class="relative flex items-center gap-2">
             @if ($logo)
-                <img src="{{ $logo }}" alt="" class="size-8 rounded-lg object-contain">
+               <img src="{{ $logo }}" alt="" data-tanpa-skeleton class="size-8 rounded-lg object-contain">
             @else
                 <span class="absolute -left-2 size-6 rotate-45 rounded-sm bg-[#8fdcf7]"></span>
             @endif

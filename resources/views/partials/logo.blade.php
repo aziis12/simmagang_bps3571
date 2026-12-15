@@ -2,7 +2,7 @@
 
 <a href="{{ route('beranda') }}" class="flex items-center gap-2.5 text-teks">
     @if ($logoSitus)
-        <img src="{{ $logoSitus }}" alt="Logo" class="size-10 flex-none rounded-xl object-contain">
+        <img src="{{ $logoSitus }}" alt="Logo" data-tanpa-skeleton class="size-10 flex-none rounded-xl object-contain">
     @else
         <span class="grid size-10 place-items-center rounded-xl bg-biru text-xl text-white">
             <i class="bi bi-mortarboard-fill"></i>

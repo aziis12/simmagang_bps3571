@@ -1,0 +1,11 @@
+@theme {
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --breakpoint-md: 800px;
+    --color-biru: #0a6c9f;
+    --color-biru-tua: #07486d;
+    --color-biru-muda: #e6f4fb;
+    --color-latar: #f3f8fb;
+    --color-teks: #16323f;
+    --color-abu: #627d8a;
+    --color-garis: #dcebf3;
+}

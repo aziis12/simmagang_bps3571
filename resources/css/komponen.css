@@ -1,0 +1,21 @@
+/* Tombol dan kartu */
+.tombol {
+    transition: transform 0.15s, background-color 0.2s;
+}
+
+.tombol:active:not(:disabled),
+.angkat:active,
+nav a:active {
+    transform: scale(0.97);
+}
+
+.angkat {
+    transition: transform 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tombol,
+    .angkat {
+        transition: none;
+    }
+}

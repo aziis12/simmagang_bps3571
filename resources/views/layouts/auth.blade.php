@@ -16,7 +16,7 @@
             <span aria-hidden="true" class="absolute top-16 right-12 size-10 rounded-full bg-white/10"></span>
             <span class="relative flex items-center gap-3">
                 @if ($logo)
-                    <img src="{{ $logo }}" alt="" class="size-11 rounded-xl bg-white object-contain p-1">
+                    <img src="{{ $logo }}" alt="" data-tanpa-skeleton class="size-11 rounded-xl bg-white object-contain p-1">
                 @else
                     <span class="grid size-11 place-items-center rounded-xl bg-white text-xl text-biru"><i class="bi bi-mortarboard-fill"></i></span>
                 @endif
@@ -31,7 +31,7 @@
             <div class="mx-auto w-full max-w-md">
                 <a href="{{ route('beranda') }}" class="relative mb-10 hidden items-center gap-2 lg:inline-flex">
                     @if ($logo)
-                        <img src="{{ $logo }}" alt="" class="size-8 rounded-lg object-contain">
+                        <img src="{{ $logo }}" alt="" data-tanpa-skeleton class="size-8 rounded-lg object-contain">
                     @else
                         <span class="absolute -left-2 size-6 rotate-45 rounded-sm bg-[#8fdcf7]"></span>
                     @endif
@@ -48,7 +48,7 @@
     <div id="auth-panel" class="auth-panel relative hidden flex-1 overflow-hidden bg-biru-muda lg:block">
         @if ($gambar)
             {{-- Foto tidak diberi class auth-gambar supaya tidak terbalik seperti cermin --}}
-            <img src="{{ $gambar }}" alt="" class="absolute inset-0 size-full object-cover">
+                        <img src="{{ $gambar }}" alt="" data-tanpa-skeleton class="auth-gambar absolute inset-0 size-full object-cover">
         @else
             <div class="auth-gambar absolute inset-0">
                 <div class="absolute inset-x-[18%] top-[18%] bottom-0 rounded-t-full bg-[#bfe6f7]"></div>

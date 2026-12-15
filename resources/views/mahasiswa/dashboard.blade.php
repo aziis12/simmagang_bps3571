@@ -24,20 +24,6 @@
         'aktif' => 'Semangat magang hari ini.',
         'selesai' => 'Masa magangmu sudah selesai. Terima kasih sudah magang di BPS Kota Kediri.',
     };
-
-    $pintasan = [['mahasiswa.pengajuan.index', 'file-earmark-text', 'Pengajuan']];
-
-    if ($tahap === 'aktif') {
-        $pintasan[] = ['mahasiswa.absensi', 'geo-alt', 'Presensi'];
-    }
-
-    if ($dimulai && in_array($tahap, ['aktif', 'selesai'])) {
-        $pintasan[] = ['mahasiswa.logbook', 'journal-text', 'Logbook'];
-    }
-
-    if (count($pintasan) < 3) {
-        $pintasan[] = ['mahasiswa.profil', 'person', 'Profil'];
-    }
 @endphp
 
 <section class="mb-3 rounded-2xl bg-biru-tua p-4 text-white md:p-6">
@@ -56,15 +42,6 @@
 
     <p class="mt-3 text-sm text-sky-100">{{ $kalimat }}</p>
 </section>
-
-<div class="mb-3 grid grid-cols-3 gap-2.5">
-    @foreach ($pintasan as [$rute, $ikon, $nama])
-        <a href="{{ route($rute) }}" class="angkat flex flex-col items-center gap-1.5 rounded-2xl border border-garis bg-white px-2 py-3 text-sm font-semibold">
-            <span class="grid size-10 place-items-center rounded-full bg-biru-muda text-lg text-biru"><i class="bi bi-{{ $ikon }}"></i></span>
-            {{ $nama }}
-        </a>
-    @endforeach
-</div>
 
 @if ($pengumuman)
     <div class="mb-3 flex gap-3 rounded-2xl border border-biru bg-biru-muda p-3.5 text-sm text-biru-tua">

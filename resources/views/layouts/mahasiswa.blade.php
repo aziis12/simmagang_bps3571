@@ -31,7 +31,7 @@
             @include('partials.akun')
         </header>
 
-        <div class="mx-auto max-w-5xl px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-10">
+        <div class="px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-10">
             @include('partials.pesan')
             @yield('konten')
         </div>
