@@ -1,5 +1,25 @@
 @use('App\Models\Situs')
 
+<style>
+    .foto-hero { aspect-ratio: 4 / 5; height: auto; object-fit: cover; object-position: top; }
+    .kartu { position: absolute; z-index: 10; }
+    .kartu-ayo { top: 30%; left: 0; }
+    .kartu-grafik { top: 1rem; right: 0; width: 3rem; height: 3rem; font-size: 1.5rem; }
+    .kartu-pengalaman { bottom: 2.5rem; left: 0; }
+    .kartu-data { top: 54%; right: 0; }
+    .kartu-ayo, .kartu-pengalaman, .kartu-data { padding: .5rem; }
+    @media (min-width: 800px) {
+        .kartu-pengalaman { bottom: 3.5rem; }
+    }
+    @media (min-width: 1024px) {
+        .kartu-ayo { top: 11rem; }
+        .kartu-grafik { top: 5rem; width: 4rem; height: 4rem; font-size: 1.875rem; }
+        .kartu-pengalaman { bottom: 4rem; }
+        .kartu-data { top: 14rem; }
+        .kartu-ayo, .kartu-pengalaman, .kartu-data { padding: .75rem; }
+    }
+</style>
+
 {{-- Hero --}}
 <section class="bg-biru-muda">
     <div class="mx-auto grid max-w-6xl items-center gap-8 px-6 md:gap-12 pt-24 lg:grid-cols-[1.3fr_1fr] lg:pt-32">
@@ -33,7 +53,8 @@
             <div class="absolute inset-x-8 top-8 bottom-0 rounded-t-full bg-[#bfe6f7]"></div>
 
             @if ($hero)
-                <img src="{{ $hero }}" alt="" data-tanpa-skeleton class="relative mx-auto h-80 w-4/5 lg:h-112 rounded-t-full object-cover">
+                {{-- Rasio 4:5 di semua ukuran layar, dipotong dari bawah supaya kepala tetap utuh --}}
+                <img src="{{ $hero }}" alt="" class="foto-hero relative mx-auto block w-4/5 rounded-t-full">
             @else
                 <div class="relative mx-auto flex h-80 w-3/5 lg:h-112 min-w-60 flex-col rounded-t-3xl bg-white p-4 shadow-xl">
                     <p class="caption-3 text-abu">Tampilan presensi</p>
@@ -48,18 +69,19 @@
                 </div>
             @endif
 
-            <div class="melayang absolute top-44 left-0 flex items-center gap-3 rounded-lg bg-white/90 p-3 shadow-lg backdrop-blur">
+            {{-- Kartu melayang: di HP dan tablet tiap kartu punya ketinggian sendiri --}}
+            <div class="melayang kartu kartu-ayo flex items-center gap-2 rounded-lg bg-white/90 shadow-lg backdrop-blur">
                 <span class="grid size-8 place-items-center rounded-lg bg-biru text-white"><i class="ph ph-hand-waving"></i></span>
                 <span class="caption-3">Ayo<br>magang!</span>
             </div>
-            <div class="melayang-lambat absolute top-20 right-0 grid size-16 place-items-center rounded-2xl bg-[#29b9e7] text-3xl text-white shadow-lg">
+            <div class="melayang-lambat kartu kartu-grafik grid place-items-center rounded-2xl bg-[#29b9e7] text-white shadow-lg">
                 <i class="ph ph-chart-bar"></i>
             </div>
-            <div class="melayang-lambat absolute bottom-16 left-0 rounded-lg bg-white/90 p-3 shadow-lg backdrop-blur">
+            <div class="melayang-lambat kartu kartu-pengalaman rounded-lg bg-white/90 shadow-lg backdrop-blur">
                 <p class="caption-3">Tambah pengalaman</p>
                 <p class="body-6 text-abu">Bersama BPS</p>
             </div>
-            <div class="melayang absolute top-56 right-0 flex items-center gap-2 rounded-lg bg-white/90 p-3 shadow-lg backdrop-blur">
+            <div class="melayang kartu kartu-data flex items-center gap-2 rounded-lg bg-white/90 shadow-lg backdrop-blur">
                 <i class="ph ph-lightbulb text-2xl text-biru"></i>
                 <span class="caption-3">Belajar olah data</span>
             </div>
