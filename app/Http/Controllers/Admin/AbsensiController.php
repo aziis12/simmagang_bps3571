@@ -74,8 +74,21 @@ class AbsensiController extends Controller
 
         abort_unless($pengajuan->status === 'diterima', 404);
 
-        $bulanAwal = today()->min($pengajuan->tanggal_selesai)->max($pengajuan->tanggal_mulai)->format('Y-m');
-        $bulan = Carbon::createFromFormat('!Y-m', $request->query('bulan') ?: $bulanAwal);
+        $bulanAwal = $pengajuan->tanggal_mulai->copy()->startOfMonth();
+        $bulanAkhir = $pengajuan->tanggal_selesai->copy()->startOfMonth()->min(today()->copy()->startOfMonth());
+
+        $pilihanBulan = $request->query('bulan');
+        $bulan = $pilihanBulan
+            ? Carbon::createFromFormat('!Y-m', $pilihanBulan)->startOfMonth()
+            : $bulanAkhir->copy();
+
+        if ($bulan->lt($bulanAwal)) {
+            $bulan = $bulanAwal->copy();
+        }
+
+        if ($bulan->gt($bulanAkhir)) {
+            $bulan = $bulanAkhir->copy();
+        }
 
         $pengajuan->load(['user.profil', 'absensi']);
 
@@ -93,7 +106,15 @@ class AbsensiController extends Controller
 
         $bisaUnduh = $pengajuan->tanggal_mulai->lte(today());
 
-        return view('admin.absensi-peserta', compact('pengajuan', 'bulan', 'rekap', 'ringkasan', 'bisaUnduh'));
+        return view('admin.absensi-peserta', compact(
+            'pengajuan',
+            'bulan',
+            'bulanAwal',
+            'bulanAkhir',
+            'rekap',
+            'ringkasan',
+            'bisaUnduh'
+        ));
     }
 
     public function tinjau(Request $request)

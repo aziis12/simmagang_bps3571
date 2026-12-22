@@ -18,28 +18,22 @@
         <x-tombol gaya="garis" kecil :href="route('admin.logbook')"><i class="bi bi-arrow-left"></i> Kembali</x-tombol>
     </div>
 
-    <div class="mt-3 flex flex-wrap gap-2">
-        <x-status jenis="menunggu">Menunggu: {{ $jumlah['menunggu'] }}</x-status>
-        <x-status jenis="disetujui">Disetujui: {{ $jumlah['disetujui'] }}</x-status>
-    </div>
+    <p class="mt-3 text-sm text-abu">{{ $jumlah }} logbook tersimpan pada bulan ini.</p>
 </x-kartu>
-
-<div class="mb-3 flex flex-wrap gap-2">
-    @foreach (['semua' => 'Semua', 'menunggu' => 'Menunggu', 'disetujui' => 'Disetujui'] as $pilihan => $label)
-        <x-saring :href="route('admin.logbook.peserta', array_filter(['pengajuan' => $pengajuan->id, 'status' => $pilihan, 'bulan' => $bulan]))" :aktif="$status === $pilihan">
-            {{ $label }} ({{ $jumlah[$pilihan] }})
-        </x-saring>
-    @endforeach
-</div>
 
 <x-kartu>
     <form method="GET" class="flex items-center gap-2.5">
-        <input type="hidden" name="status" value="{{ $status }}">
-        <input type="month" name="bulan" value="{{ $bulan }}" aria-label="Bulan"
+        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" aria-label="Bulan"
+            min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" required
             class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda">
         <x-tombol gaya="garis">Tampilkan</x-tombol>
     </form>
-    <p class="mt-2 text-xs text-abu">Kosongkan bulan untuk melihat semua bulan.</p>
+    <p class="mt-2 text-xs text-abu">Rekap ditampilkan per bulan sesuai periode magang.</p>
+
+    <x-tombol class="mt-3 w-full md:w-auto"
+        :href="route('admin.laporan.logbook', ['pengajuan' => $pengajuan->id, 'bulan' => $bulan->format('Y-m')])">
+        <i class="bi bi-file-earmark-pdf"></i> Unduh PDF Logbook
+    </x-tombol>
 </x-kartu>
 
 @forelse ($kelompok as $minggu)
@@ -51,25 +45,12 @@
             </div>
         </div>
 
-        @if ($minggu->menunggu)
-            <form method="POST" action="{{ route('admin.logbook.minggu') }}" class="mt-2.5">
-                @csrf
-                @method('PUT')
-                <input type="hidden" name="pengajuan_id" value="{{ $pengajuan->id }}">
-                <input type="hidden" name="minggu" value="{{ $minggu->awal->format('Y-m-d') }}">
-                <x-tombol class="w-full md:w-auto" onclick="return confirm('Setujui {{ $minggu->menunggu }} logbook minggu ini?')">
-                    <i class="bi bi-check2-all"></i> Setujui minggu ini ({{ $minggu->menunggu }})
-                </x-tombol>
-            </form>
-        @endif
-
         @foreach ($minggu->isi as $item)
             @php($absen = $pengajuan->absensi->first(fn ($data) => $data->tanggal->isSameDay($item->tanggal)))
 
             <div class="mt-3 border-t border-garis pt-3">
                 <div class="flex items-center justify-between gap-2">
                     <strong class="text-sm">{{ $item->tanggal->translatedFormat('D, d M Y') }}</strong>
-                    <x-status :jenis="$item->status" />
                 </div>
 
                 <p class="my-1.5 text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
@@ -89,14 +70,6 @@
                         {{ $absen->status }}
                     @endif
                 </p>
-
-                @if ($item->status !== 'disetujui')
-                    <form method="POST" action="{{ route('admin.logbook.setujui', $item) }}" class="mt-2">
-                        @csrf
-                        @method('PUT')
-                        <x-tombol gaya="garis" kecil><i class="bi bi-check-lg"></i> Setujui</x-tombol>
-                    </form>
-                @endif
             </div>
         @endforeach
     </x-kartu>

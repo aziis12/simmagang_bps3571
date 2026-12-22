@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
-use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 
@@ -30,18 +29,13 @@ class LogbookController extends Controller
         $data = $request->validate(['kegiatan' => 'required|string|min:10|max:2000']);
         $logbook = $pengajuan->logbook()->whereDate('tanggal', today())->first();
 
-        abort_if($logbook?->status === 'disetujui', 403, 'Logbook yang sudah disetujui tidak bisa diubah.');
-
         if ($logbook) {
-            $logbook->update($data);
+            $logbook->update($data + ['status' => 'disetujui']);
         } else {
-            $pengajuan->logbook()->create($data + ['tanggal' => today()]);
-
-            Notifikasi::kirimKeAdmin(
-                'Logbook baru',
-                $request->user()->name.' mengirim logbook.',
-                route('admin.logbook.peserta', $pengajuan, false)
-            );
+            $pengajuan->logbook()->create($data + [
+                'tanggal' => today(),
+                'status' => 'disetujui',
+            ]);
         }
 
         return back()->with('sukses', 'Logbook berhasil disimpan.');

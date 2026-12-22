@@ -99,12 +99,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/presensi/{absensi}/batal', [AdminAbsensi::class, 'batal'])->name('absensi.batal');
         Route::get('/presensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
-        Route::get('/laporan/{bulan}/{pengajuan}', [LaporanController::class, 'satu'])->name('laporan.satu')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
+        Route::get('/laporan/absensi/{bulan}/{pengajuan}', [LaporanController::class, 'absensi'])->name('laporan.absensi')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
+        Route::get('/laporan/logbook/{pengajuan}', [LaporanController::class, 'logbook'])->name('laporan.logbook');
 
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
         Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
-        Route::put('/logbook/minggu', [AdminLogbook::class, 'setujuiMinggu'])->name('logbook.minggu');
-        Route::put('/logbook/{logbook}/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
 
         Route::get('/tampilan', [SitusController::class, 'edit'])->name('tampilan');
         Route::put('/tampilan/teks', [SitusController::class, 'teks'])->name('tampilan.teks');
@@ -113,5 +112,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan');
         Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
+        Route::post('/pengaturan/libur', [PengaturanController::class, 'tambahLibur'])->name('pengaturan.libur.tambah');
+        Route::delete('/pengaturan/libur/{hariLibur}', [PengaturanController::class, 'hapusLibur'])->name('pengaturan.libur.hapus');
     });
 });

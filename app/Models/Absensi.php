@@ -17,7 +17,11 @@ class Absensi extends Model
 
     public static function hariKerja($tanggal)
     {
-        return $tanggal->isWeekday() && ! in_array($tanggal->toDateString(), config('magang.libur'));
+        $tanggalString = $tanggal->toDateString();
+
+        return $tanggal->isWeekday()
+            && ! in_array($tanggalString, config('magang.libur'))
+            && ! HariLibur::whereDate('tanggal', $tanggalString)->exists();
     }
 
     public function scopeDitandai($query)

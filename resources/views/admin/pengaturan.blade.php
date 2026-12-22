@@ -27,4 +27,37 @@
         <x-tombol class="w-full md:w-auto">Simpan</x-tombol>
     </form>
 </x-kartu>
+
+<x-kartu judul="Hari libur kantor">
+    <form method="POST" action="{{ route('admin.pengaturan.libur.tambah') }}" class="grid gap-3 md:grid-cols-[180px_1fr_auto] md:items-end">
+        @csrf
+        <x-input label="Tanggal" type="date" name="tanggal" value="{{ old('tanggal') }}" required />
+        <x-input label="Keterangan" type="text" name="keterangan" value="{{ old('keterangan') }}" maxlength="255"
+            placeholder="Contoh: Cuti bersama" />
+        <x-tombol kecil>Tambah libur</x-tombol>
+    </form>
+
+    @if ($daftarLibur->isNotEmpty())
+        <div class="mt-4">
+            @foreach ($daftarLibur as $libur)
+                <div class="flex items-center gap-3 border-t border-garis py-3 first:border-0 first:pt-0">
+                    <div class="min-w-0 flex-1">
+                        <strong class="block">{{ $libur->tanggal->translatedFormat('l, d F Y') }}</strong>
+                        @if ($libur->keterangan)
+                            <small class="text-abu">{{ $libur->keterangan }}</small>
+                        @endif
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.pengaturan.libur.hapus', $libur) }}">
+                        @csrf
+                        @method('DELETE')
+                        <x-tombol type="submit" gaya="merah" kecil onclick="return confirm('Hapus tanggal libur ini?')">Hapus</x-tombol>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+    @else
+        <p class="mt-4 text-sm text-abu">Belum ada tanggal libur khusus admin.</p>
+    @endif
+</x-kartu>
 @endsection

@@ -81,7 +81,7 @@
         <div class="relative rounded-2xl border border-garis bg-white p-4 shadow-xl">
             <p class="caption-3 text-abu">Contoh logbook</p>
             <p class="body-3 mt-2 rounded-lg bg-biru-muda p-3">Membantu memeriksa kelengkapan isian survei dan merapikan data ke dalam tabel.</p>
-            <p class="body-5 mt-3 flex items-center gap-2"><i class="ph ph-seal-check text-xl text-green-600"></i> Disetujui admin</p>
+            <p class="body-5 mt-3 flex items-center gap-2"><i class="ph ph-seal-check text-xl text-green-600"></i> Tersimpan otomatis</p>
         </div>
     </div>
     <div data-muncul>

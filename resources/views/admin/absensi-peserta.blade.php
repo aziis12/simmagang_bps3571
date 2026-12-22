@@ -20,13 +20,14 @@
 
     <form method="GET" class="mt-3 flex items-center gap-2.5">
         <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" aria-label="Bulan"
+            min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}"
             class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda">
         <x-tombol gaya="garis">Tampilkan</x-tombol>
     </form>
 
     @if ($bisaUnduh)
-        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.satu', [$bulan->format('Y-m'), $pengajuan])">
-            <i class="bi bi-file-earmark-pdf"></i> Unduh PDF
+        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.absensi', [$bulan->format('Y-m'), $pengajuan])">
+            <i class="bi bi-file-earmark-pdf"></i> Unduh PDF Absensi
         </x-tombol>
     @endif
 </x-kartu>
