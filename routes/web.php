@@ -17,6 +17,7 @@ use App\Http\Controllers\Mahasiswa\PengajuanController;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\LupaPasswordController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/daftar', [AuthController::class, 'formDaftar'])->name('daftar');
     Route::post('/daftar', [AuthController::class, 'daftar']);
+
+    Route::get('/lupa-password', [LupaPasswordController::class, 'formEmail'])->name('lupa');
+    Route::post('/lupa-password', [LupaPasswordController::class, 'kirim'])->name('lupa.kirim')->middleware('throttle:3,1,kirim-otp');
+    Route::get('/lupa-password/otp', [LupaPasswordController::class, 'formOtp'])->name('lupa.otp');
+    Route::post('/lupa-password/otp', [LupaPasswordController::class, 'reset'])->name('lupa.reset')->middleware('throttle:10,1,cek-otp');
 });
 
 Route::middleware('auth')->group(function () {

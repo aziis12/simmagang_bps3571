@@ -18,8 +18,11 @@ class NotifikasiEmail extends Mailable
         $subjek = $this->notifikasi->judul.' - SIMMAGANG';
 
         if (! $this->pengirim) {
-            return new Envelope(subject: $subjek);
-        }
+    return new Envelope(
+        replyTo: [new Address(\App\Models\Situs::ambil('email'), 'BPS Kota Kediri')],
+        subject: $subjek,
+    );
+}
 
         return new Envelope(
             from: new Address(config('mail.from.address'), $this->pengirim->name.' via SIMMAGANG'),
@@ -30,6 +33,6 @@ class NotifikasiEmail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.notifikasi');
+        return new Content(view: 'emails.notifikasi', text: 'emails.notifikasi-teks');
     }
 }

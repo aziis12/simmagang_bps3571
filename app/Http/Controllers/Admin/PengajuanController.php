@@ -74,8 +74,8 @@ class PengajuanController extends Controller
 
         Notifikasi::kirim(
             $pengajuan->user,
-            $diterima ? 'Selamat, kamu diterima magang' : 'Pengajuan ditolak',
-            $diterima ? 'Surat LOA bisa diunduh di halaman Pengajuan.' : $data['catatan_admin'],
+            $diterima ? 'Hasil pengajuan magang: diterima' : 'Hasil pengajuan magang',
+            $diterima ? 'Pengajuan magang kamu sudah diterima. Surat LOA bisa diunduh di halaman Pengajuan.' : $data['catatan_admin'],
             route('mahasiswa.pengajuan.index', [], false),
             true
         );

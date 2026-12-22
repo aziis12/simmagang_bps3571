@@ -13,6 +13,7 @@
     @csrf
     <x-input label="Email" type="email" name="email" placeholder="Masukkan email" value="{{ old('email', request()->cookie('email_ingat')) }}" autocomplete="username" required />
     <x-input label="Password" type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required />
+        <p class="-mt-2 mb-3 text-right text-sm"><a href="{{ route('lupa') }}" class="font-semibold text-biru">Lupa password?</a></p>
     <label class="mb-5 flex min-h-8 items-center gap-2 text-sm">
         <input type="checkbox" name="ingat" value="1" class="size-5 accent-biru" @checked(old('ingat', request()->cookie('email_ingat')))> Ingat saya
     </label>
