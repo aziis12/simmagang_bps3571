@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use App\Models\PeriodeMagang;
-use App\Models\UnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -41,10 +40,9 @@ class PengajuanController extends Controller
         }
 
         $profil = $user->profil;
-        $bidang = UnitKerja::where('aktif', true)->get();
         $sementara = collect($this->berkasSementara())->map(fn ($item) => $item['nama'])->all();
 
-        return view('mahasiswa.pengajuan.form', compact('user', 'profil', 'bidang', 'sementara'));
+        return view('mahasiswa.pengajuan.form', compact('user', 'profil', 'sementara'));
     }
 
     /** Unggah satu berkas langsung saat dipilih (dipanggil lewat JS). */
@@ -119,7 +117,6 @@ class PengajuanController extends Controller
             'alamat' => 'nullable|string|max:255',
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
-            'unit_kerja_id' => 'nullable|exists:unit_kerja,id',
             'file_surat' => 'required',
             'file_cv' => 'required',
             'deskripsi_projek' => 'nullable|string|max:2000',
@@ -145,7 +142,6 @@ class PengajuanController extends Controller
 
             return $user->pengajuan()->create([
                 'periode_magang_id' => $periode->id,
-                'unit_kerja_id' => $data['unit_kerja_id'] ?? null,
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
                 'file_surat' => $path['file_surat'],

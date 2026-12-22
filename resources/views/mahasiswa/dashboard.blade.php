@@ -109,7 +109,6 @@
         </div>
 
         <div class="mt-1 text-sm text-abu">
-            <p>Bidang: {{ $pengajuan->unit?->nama ?? 'Tidak memilih' }}</p>
             @if ($pengajuan->nama_pembimbing)
                 <p>Pembimbing: {{ $pengajuan->nama_pembimbing }}</p>
             @endif

@@ -29,12 +29,6 @@
             <x-input label="Tanggal selesai" type="date" name="tanggal_selesai" min="{{ date('Y-m-d') }}" value="{{ old('tanggal_selesai') }}" required />
         </div>
 
-        <x-select label="Bidang yang diminati (boleh kosong)" name="unit_kerja_id">
-            <option value="">Tidak memilih</option>
-            @foreach ($bidang as $item)
-                <option value="{{ $item->id }}" @selected(old('unit_kerja_id') == $item->id)>{{ $item->nama }}</option>
-            @endforeach
-        </x-select>
     </x-kartu>
 
     <x-kartu judul="3. Unggah berkas">

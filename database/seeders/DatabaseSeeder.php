@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\PeriodeMagang;
-use App\Models\UnitKerja;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -19,10 +18,5 @@ class DatabaseSeeder extends Seeder
 
         PeriodeMagang::firstOrCreate(['nama' => 'Aturan Magang']);
 
-        $bidang = ['Subbagian Umum', 'Statistik Sosial', 'Statistik Produksi', 'Statistik Distribusi', 'Neraca Wilayah', 'Pengolahan Data dan TI'];
-
-        foreach ($bidang as $nama) {
-            UnitKerja::firstOrCreate(['nama' => $nama]);
-        }
     }
 }

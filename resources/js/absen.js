@@ -4,6 +4,7 @@ if (form) {
     const tombol = document.getElementById("tombol-absen");
     const info = document.getElementById("info-lokasi");
     const alasan = document.getElementById("pilih-alasan");
+    const pesanAlasan = document.getElementById("pesan-alasan");
 
     function hitungJarak(latitude, longitude) {
         const rad = (derajat) => (derajat * Math.PI) / 180;
@@ -23,6 +24,20 @@ if (form) {
         tombol.disabled = false;
     }
 
+    function terlambatMasuk() {
+        if (form.dataset.waktu !== "masuk") {
+            return false;
+        }
+
+        const sekarang = new Date();
+        const jamSekarang =
+            String(sekarang.getHours()).padStart(2, "0") +
+            ":" +
+            String(sekarang.getMinutes()).padStart(2, "0");
+
+        return jamSekarang > form.dataset.batasMasuk;
+    }
+
     function berhasil(posisi) {
         const { latitude, longitude, accuracy } = posisi.coords;
         form.latitude.value = latitude;
@@ -32,15 +47,28 @@ if (form) {
         const jarak = hitungJarak(latitude, longitude);
 
         if (jarak > Number(form.dataset.batas)) {
+            pesanAlasan.textContent =
+                "Kamu di luar jangkauan. Wajib tulis alasannya.";
             mintaAlasan(
                 "Kamu di luar jangkauan, sekitar " +
                     jarak +
                     " meter dari kantor.",
             );
-        } else {
-            info.textContent = "Mengirim presensi...";
-            form.submit();
+            return;
         }
+
+        if (terlambatMasuk()) {
+            pesanAlasan.textContent =
+                "Kamu terlambat meskipun berada di dalam jangkauan. Wajib tulis alasan keterlambatan.";
+            mintaAlasan(
+                "Kamu terlambat, tetapi lokasi sudah berada di dalam jangkauan.",
+            );
+            return;
+        }
+
+        info.textContent = "Mengirim presensi...";
+        alasan.hidden = true;
+        form.submit();
     }
 
     function gagal() {

@@ -22,7 +22,6 @@
         </div>
 
         <div class="mt-1 text-sm text-abu">
-            <p>Bidang: {{ $item->unit?->nama ?? 'Tidak memilih' }}</p>
             <p>Dikirim: {{ $item->created_at->translatedFormat('d F Y') }}</p>
 
             @if ($item->nama_pembimbing)

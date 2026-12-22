@@ -14,7 +14,6 @@
         'Nomor HP' => $profil?->no_hp,
         'Email' => $pengajuan->user->email,
         'Periode' => $pengajuan->tanggal_mulai->translatedFormat('d F Y').' sampai '.$pengajuan->tanggal_selesai->translatedFormat('d F Y'),
-        'Bidang' => $pengajuan->unit?->nama ?? 'Tidak memilih',
     ];
 @endphp
 

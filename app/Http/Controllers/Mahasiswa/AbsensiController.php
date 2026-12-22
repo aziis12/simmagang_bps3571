@@ -29,8 +29,8 @@ class AbsensiController extends Controller
         $this->cekBelumAbsen($pengajuan);
 
         $aturan = $pengajuan->periode;
-        $lokasi = $this->bacaLokasi($request, $aturan);
         $terlambat = now()->format('H:i') > substr($aturan->batas_masuk, 0, 5);
+        $lokasi = $this->bacaLokasi($request, $aturan, $terlambat);
         $janggal = $this->cekJanggal($lokasi, $aturan);
 
         $pengajuan->absensi()->create([
@@ -64,7 +64,7 @@ class AbsensiController extends Controller
         abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Presensi pulang tidak bisa dilakukan.');
         abort_if(now()->format('H:i') < substr($aturan->buka_pulang, 0, 5), 403, 'Presensi pulang belum dibuka.');
 
-        $lokasi = $this->bacaLokasi($request, $aturan);
+        $lokasi = $this->bacaLokasi($request, $aturan, false);
         $janggal = $this->cekJanggal($lokasi, $aturan);
         $catatan = [$absen->catatan_sistem, $janggal];
 
@@ -163,7 +163,7 @@ class AbsensiController extends Controller
         abort_if($pengajuan->absensi()->whereDate('tanggal', today())->exists(), 403, 'Kamu sudah mengisi presensi hari ini.');
     }
 
-    private function bacaLokasi(Request $request, PeriodeMagang $aturan)
+    private function bacaLokasi(Request $request, PeriodeMagang $aturan, bool $terlambat = false)
     {
         $data = $request->validate([
             'latitude' => 'nullable|numeric|between:-90,90',
@@ -189,10 +189,14 @@ class AbsensiController extends Controller
             }
         }
 
-        $perluAlasan = in_array($status, ['luar', 'tidak_tersedia']);
+        $perluAlasan = in_array($status, ['luar', 'tidak_tersedia']) || $terlambat;
 
         if ($perluAlasan && empty($data['alasan'])) {
-            throw ValidationException::withMessages(['alasan' => 'Tulis alasan terlebih dahulu.']);
+            throw ValidationException::withMessages([
+                'alasan' => $terlambat
+                    ? 'Tulis alasan keterlambatan terlebih dahulu.'
+                    : 'Tulis alasan terlebih dahulu.',
+            ]);
         }
 
         return [

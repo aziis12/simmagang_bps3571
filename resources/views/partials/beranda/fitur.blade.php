@@ -1,15 +1,3 @@
-{{-- Daftar bidang --}}
-@if ($bidang->isNotEmpty())
-    <section class="px-6 pt-6 md:pt-8">
-        <h2 class="body-5 text-center text-abu">{{ $bidang->count() }} bidang di BPS Kota Kediri</h2>
-        <ul class="mx-auto mt-4 flex max-w-4xl flex-wrap justify-center gap-x-8 gap-y-3">
-            @foreach ($bidang as $item)
-                <li class="title-2 text-biru-tua/60">{{ $item->nama }}</li>
-            @endforeach
-        </ul>
-    </section>
-@endif
-
 {{-- Layanan --}}
 <section id="layanan" class="scroll-mt-24 px-6 pt-12 md:pt-24">
     <div class="mx-auto max-w-xl text-center" data-muncul>

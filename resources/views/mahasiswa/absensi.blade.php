@@ -42,7 +42,9 @@
                 action="{{ $hariIni ? route('mahasiswa.absensi.pulang') : route('mahasiswa.absensi.masuk') }}"
                 data-latitude="{{ config('magang.latitude') }}"
                 data-longitude="{{ config('magang.longitude') }}"
-                data-batas="{{ $aturan->radius_meter + $aturan->toleransi_meter }}">
+                data-batas="{{ $aturan->radius_meter + $aturan->toleransi_meter }}"
+                data-batas-masuk="{{ substr($aturan->batas_masuk, 0, 5) }}"
+                data-waktu="{{ $hariIni ? 'pulang' : 'masuk' }}">
                 @csrf
                 <input type="hidden" name="latitude">
                 <input type="hidden" name="longitude">
@@ -54,7 +56,7 @@
                 <p id="info-lokasi" class="mt-2 text-sm text-abu"></p>
 
                 <div id="pilih-alasan" class="mt-2" hidden>
-                    <p class="mb-2 text-sm text-abu">Presensi di luar kantor dicatat WFA. Wajib tulis alasannya.</p>
+                    <p id="pesan-alasan" class="mb-2 text-sm text-abu">Presensi di luar kantor dicatat WFA. Wajib tulis alasannya.</p>
                     <x-textarea label="Alasan" name="alasan" rows="2" maxlength="100" required
                         placeholder="Contoh: WFA sesuai arahan kantor"></x-textarea>
                     <x-tombol class="w-full">Kirim presensi</x-tombol>

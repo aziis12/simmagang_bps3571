@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\AbsensiController as AdminAbsensi;
-use App\Http\Controllers\Admin\BidangController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
@@ -101,11 +100,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
         Route::put('/logbook/minggu', [AdminLogbook::class, 'setujuiMinggu'])->name('logbook.minggu');
         Route::put('/logbook/{logbook}/setujui', [AdminLogbook::class, 'setujui'])->name('logbook.setujui');
-
-        Route::get('/bidang', [BidangController::class, 'index'])->name('bidang.index');
-        Route::post('/bidang', [BidangController::class, 'store'])->name('bidang.store');
-        Route::put('/bidang/{bidang}', [BidangController::class, 'update'])->name('bidang.update');
-        Route::delete('/bidang/{bidang}', [BidangController::class, 'destroy'])->name('bidang.destroy');
 
         Route::get('/tampilan', [SitusController::class, 'edit'])->name('tampilan');
         Route::put('/tampilan/teks', [SitusController::class, 'teks'])->name('tampilan.teks');

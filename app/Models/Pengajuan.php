@@ -101,11 +101,6 @@ class Pengajuan extends Model
         return $this->belongsTo(PeriodeMagang::class, 'periode_magang_id');
     }
 
-    public function unit()
-    {
-        return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
-    }
-
     public function absensi()
     {
         return $this->hasMany(Absensi::class);
