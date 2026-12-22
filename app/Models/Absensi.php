@@ -28,8 +28,8 @@ class Absensi extends Model
                     ->orWhereDate('tanggal', '<', today());
             })
             ->where(function ($query) {
-                $query->whereIn('lokasi_masuk', ['luar', 'tidak_tersedia'])
-                    ->orWhereIn('lokasi_pulang', ['luar', 'tidak_tersedia'])
+                $query->where('lokasi_masuk', 'tidak_tersedia')
+                    ->orWhere('lokasi_pulang', 'tidak_tersedia')
                     ->orWhereNotNull('catatan_sistem');
             });
     }
@@ -51,6 +51,16 @@ class Absensi extends Model
         return $this->tanggal->lt(today()) ? 'tidak_absen' : null;
     }
 
+    public function labelKerja($waktu)
+    {
+        return match ($this->{"lokasi_$waktu"}) {
+            'valid', 'toleransi' => 'wfo',
+            'luar' => 'wfa',
+            'tidak_tersedia' => 'tanpa_lokasi',
+            default => null,
+        };
+    }
+
     public function daftarTanda()
     {
         if (! $this->jam_masuk) {
@@ -60,10 +70,6 @@ class Absensi extends Model
         $tanda = [];
 
         foreach (['masuk', 'pulang'] as $waktu) {
-            if ($this->{"lokasi_$waktu"} === 'luar') {
-                $tanda[] = ucfirst($waktu).' di luar jangkauan';
-            }
-
             if ($this->{"lokasi_$waktu"} === 'tidak_tersedia') {
                 $tanda[] = ucfirst($waktu).' tanpa lokasi';
             }

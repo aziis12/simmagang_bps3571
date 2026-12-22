@@ -48,7 +48,7 @@ class AbsensiController extends Controller
             'catatan_sistem' => $janggal,
         ]);
 
-        if (in_array($lokasi['status'], ['luar', 'tidak_tersedia']) || $janggal) {
+        if ($lokasi['status'] === 'tidak_tersedia' || $janggal) {
             $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi masuk ditandai.');
         }
 
@@ -68,7 +68,8 @@ class AbsensiController extends Controller
         $janggal = $this->cekJanggal($lokasi, $aturan);
         $catatan = [$absen->catatan_sistem, $janggal];
 
-        $sama = $lokasi['latitude'] !== null
+        $sama = $lokasi['status'] !== 'luar'
+            && $lokasi['latitude'] !== null
             && (float) $absen->latitude_masuk === round($lokasi['latitude'], 7)
             && (float) $absen->longitude_masuk === round($lokasi['longitude'], 7);
 
@@ -89,7 +90,7 @@ class AbsensiController extends Controller
             'catatan_sistem' => implode('. ', array_unique(array_filter($catatan))) ?: null,
         ]);
 
-        if (in_array($lokasi['status'], ['luar', 'tidak_tersedia']) || $janggal || $sama) {
+        if ($lokasi['status'] === 'tidak_tersedia' || $janggal || $sama) {
             $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi pulang ditandai.');
         }
 
@@ -191,7 +192,7 @@ class AbsensiController extends Controller
         $perluAlasan = in_array($status, ['luar', 'tidak_tersedia']);
 
         if ($perluAlasan && empty($data['alasan'])) {
-            throw ValidationException::withMessages(['alasan' => 'Pilih alasan terlebih dahulu.']);
+            throw ValidationException::withMessages(['alasan' => 'Tulis alasan terlebih dahulu.']);
         }
 
         return [
@@ -226,7 +227,7 @@ class AbsensiController extends Controller
             return 'Akurasi tidak wajar';
         }
 
-        if ($lokasi['akurasi'] > $aturan->radius_meter + $aturan->toleransi_meter) {
+        if ($lokasi['status'] !== 'luar' && $lokasi['akurasi'] > $aturan->radius_meter + $aturan->toleransi_meter) {
             return 'Akurasi lokasi rendah';
         }
 

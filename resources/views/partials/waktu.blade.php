@@ -1,13 +1,7 @@
 @php
     $jam = $absen?->{"jam_$waktu"};
-    $lokasi = $absen?->{"lokasi_$waktu"};
+    $label = $absen?->labelKerja($waktu);
     $statusWaktu = $waktu === 'masuk' ? $absen?->status_masuk : $absen?->statusPulang();
-    $warna = match ($lokasi) {
-        'valid' => 'text-green-800',
-        'toleransi' => 'text-amber-800',
-        'luar', 'tidak_tersedia' => 'text-red-800',
-        default => 'text-abu',
-    };
 @endphp
 
 <div>
@@ -17,17 +11,17 @@
             <x-status :jenis="$statusWaktu" />
         @endif
         <br>
-        @if ($lokasi)
-            <span class="text-xs font-bold {{ $warna }}">
-                {{ ucfirst(str_replace('_', ' ', $lokasi)) }}
-            </span>
+        @if ($label)
+            <x-status :jenis="$label" />
         @endif
         @if ($absen->{"latitude_$waktu"})
             <a href="https://www.google.com/maps?q={{ $absen->{"latitude_$waktu"} }},{{ $absen->{"longitude_$waktu"} }}" target="_blank" class="text-xs font-semibold text-biru">
                 {{ $absen->{"jarak_$waktu"} }} m
             </a>
         @endif
-        <br><small class="text-abu">{{ $absen->{"alasan_$waktu"} }}</small>
+        @if ($absen->{"alasan_$waktu"})
+            <br><small class="text-abu">Alasan: {{ $absen->{"alasan_$waktu"} }}</small>
+        @endif
     @elseif ($waktu === 'pulang' && $absen?->statusPulang() === 'tidak_absen')
         <x-status jenis="tidak_absen" />
     @else

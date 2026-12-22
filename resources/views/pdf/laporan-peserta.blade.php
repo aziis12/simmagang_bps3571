@@ -22,6 +22,8 @@
 @php($profil = $pengajuan->user->profil)
 @php($labelMasuk = ['tepat' => 'Tepat waktu', 'terlambat' => 'Terlambat'])
 @php($labelPulang = ['normal' => 'Normal', 'cepat' => 'Pulang cepat', 'tidak_absen' => 'Tidak presensi pulang'])
+@php($labelKerja = ['wfo' => 'WFO', 'wfa' => 'WFA', 'tanpa_lokasi' => 'Tanpa lokasi'])
+@php($hariMasuk = $rekap->where('status', 'hadir')->pluck('absen')->filter())
 
 <h1>LAPORAN KEHADIRAN DAN KEGIATAN MAGANG</h1>
 <p class="sub">BPS Kota Kediri - {{ $bulan->copy()->locale('id')->translatedFormat('F Y') }}</p>
@@ -59,6 +61,10 @@
     </tr>
 </table>
 <p class="kecil">Hadir sudah termasuk yang terlambat masuk atau pulang cepat.</p>
+<p>
+    Presensi masuk WFO: <strong>{{ $hariMasuk->filter(fn ($item) => $item->labelKerja('masuk') === 'wfo')->count() }} hari</strong>,
+    WFA: <strong>{{ $hariMasuk->filter(fn ($item) => $item->labelKerja('masuk') === 'wfa')->count() }} hari</strong>
+</p>
 
 <h2>Presensi Harian</h2>
 <table>
@@ -81,11 +87,23 @@
                     @if ($baris['masuk'])
                         <div class="kecil">{{ $labelMasuk[$baris['masuk']] ?? '' }}</div>
                     @endif
+                    @if ($absen?->labelKerja('masuk'))
+                        <div><strong>{{ $labelKerja[$absen->labelKerja('masuk')] }}</strong></div>
+                        @if ($absen->alasan_masuk)
+                            <div class="kecil">Alasan: {{ $absen->alasan_masuk }}</div>
+                        @endif
+                    @endif
                 </td>
                 <td>
                     {{ substr($absen?->jam_pulang ?? '-', 0, 5) }}
                     @if ($baris['pulang'])
                         <div class="kecil">{{ $labelPulang[$baris['pulang']] ?? '' }}</div>
+                    @endif
+                    @if ($absen?->labelKerja('pulang'))
+                        <div><strong>{{ $labelKerja[$absen->labelKerja('pulang')] }}</strong></div>
+                        @if ($absen->alasan_pulang)
+                            <div class="kecil">Alasan: {{ $absen->alasan_pulang }}</div>
+                        @endif
                     @endif
                 </td>
                 <td>{{ ucfirst($baris['status']) }}</td>

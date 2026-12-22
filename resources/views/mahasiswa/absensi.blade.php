@@ -25,6 +25,10 @@
                     @if ($statusWaktu)
                         <div class="mt-0.5"><x-status :jenis="$statusWaktu" /></div>
                     @endif
+                    @if ($hariIni?->labelKerja(strtolower($nama)))
+                        <div class="mt-0.5"><x-status :jenis="$hariIni->labelKerja(strtolower($nama))" /></div>
+                        <small class="block text-xs break-words text-abu">{{ $hariIni->{'alasan_'.strtolower($nama)} }}</small>
+                    @endif
                 </div>
             @endforeach
         </div>
@@ -49,13 +53,11 @@
                 </x-tombol>
                 <p id="info-lokasi" class="mt-2 text-sm text-abu"></p>
 
-                <div id="pilih-alasan" hidden>
-                    <p class="text-sm text-abu">Pilih alasan untuk tetap presensi:</p>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach (['Tugas di luar kantor', 'GPS tidak akurat', 'Alasan lain'] as $alasan)
-                            <x-tombol gaya="garis" kecil name="alasan" value="{{ $alasan }}">{{ $alasan }}</x-tombol>
-                        @endforeach
-                    </div>
+                <div id="pilih-alasan" class="mt-2" hidden>
+                    <p class="mb-2 text-sm text-abu">Presensi di luar kantor dicatat WFA. Wajib tulis alasannya.</p>
+                    <x-textarea label="Alasan" name="alasan" rows="2" maxlength="100" required
+                        placeholder="Contoh: WFA sesuai arahan kantor"></x-textarea>
+                    <x-tombol class="w-full">Kirim presensi</x-tombol>
                 </div>
             </form>
         @elseif (! $hariIni->jam_pulang)

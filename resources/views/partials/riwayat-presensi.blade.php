@@ -21,6 +21,17 @@
                 <span class="text-abu">Tanpa jam presensi</span>
             @endif
 
+            @if ($absen?->jam_masuk)
+                @foreach (['masuk' => 'Masuk', 'pulang' => 'Pulang'] as $waktu => $nama)
+                    @if ($absen->labelKerja($waktu))
+                        <div class="mt-1 text-xs text-abu">
+                            {{ $nama }} <x-status :jenis="$absen->labelKerja($waktu)" />
+                            {{ $absen->{"alasan_$waktu"} }}
+                        </div>
+                    @endif
+                @endforeach
+            @endif
+
             @if ($absen?->tinjauan === 'ditolak')
                 <small class="block text-xs text-abu">Ditolak admin</small>
             @endif
