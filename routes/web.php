@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AbsensiController as AdminAbsensi;
+use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
@@ -80,6 +81,10 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
+
+        Route::get('/arsip', [ArsipController::class, 'index'])->name('arsip.index');
+        Route::get('/arsip/{pengajuan}/unduh', [ArsipController::class, 'satu'])->name('arsip.satu');
+        Route::post('/arsip/unduh', [ArsipController::class, 'banyak'])->name('arsip.banyak');
 
         Route::get('/pengajuan', [AdminPengajuan::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'show'])->name('pengajuan.show');
