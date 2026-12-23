@@ -9,7 +9,6 @@
         'sudah' => ['Sudah presensi', 'check-circle', 'hijau'],
         'belum' => ['Belum presensi', 'hourglass-split', 'kuning'],
         'izin' => ['Sakit atau izin', 'heart-pulse', 'biru'],
-        'ditinjau' => ['Perlu ditinjau', 'flag', 'merah'],
     ];
 
     $judulDaftar = [
@@ -29,68 +28,20 @@
     </form>
 </x-kartu>
 
-<div class="mb-3 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+<div class="mb-3 grid grid-cols-2 gap-2.5 md:grid-cols-3">
     @foreach ($kartuHarian as $kunci => [$nama, $bi, $warna])
         <x-statistik gaya="tautan" :ikon="$bi" :warna="$warna" :label="$nama" :angka="$jumlah[$kunci]"
-            :catatan="$kunci === 'ditinjau' ? 'semua tanggal' : null" :aktif="$lihat === $kunci"
+            :aktif="$lihat === $kunci"
             :href="route('admin.absensi', ['tanggal' => $tanggal->format('Y-m-d'), 'lihat' => $kunci])" />
     @endforeach
 </div>
 
-@if ($lihat === 'ditinjau')
-    <x-kartu judul="Presensi perlu ditinjau">
-        @if ($ditinjau->isEmpty())
-            <p class="text-sm text-abu">Tidak ada data. Presensi hari ini muncul setelah peserta presensi pulang atau setelah harinya lewat.</p>
-        @else
-            <form method="POST" action="{{ route('admin.absensi.tinjau') }}">
-                @csrf
-                @method('PUT')
+<x-kartu :judul="$judulDaftar">
+    @if ($lihat !== 'semua')
+        <a href="{{ route('admin.absensi', ['tanggal' => $tanggal->format('Y-m-d')]) }}" class="text-sm font-semibold text-biru">Tampilkan semua peserta</a>
+    @endif
 
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-                    <label class="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-semibold">
-                        <input type="checkbox" class="size-5 accent-biru"
-                            onclick="document.querySelectorAll('.pilih').forEach(kotak => kotak.checked = this.checked)">
-                        Pilih semua
-                    </label>
-
-                    <div class="flex gap-2">
-                        <x-tombol kecil name="aksi" value="terima">Terima</x-tombol>
-                        <x-tombol gaya="merah" kecil name="aksi" value="tolak"
-                            onclick="return confirm('Ubah yang dicentang menjadi alpa?')">Tolak</x-tombol>
-                    </div>
-                </div>
-
-                @foreach ($ditinjau as $absen)
-                    <div class="mb-2.5 rounded-xl border border-garis p-3">
-                        <div class="flex items-start gap-3">
-                            <input type="checkbox" class="pilih mt-0.5 size-5 flex-none accent-biru" name="pilih[]" value="{{ $absen->id }}" aria-label="Pilih {{ $absen->pengajuan->user->name }}">
-                            <div class="min-w-0 flex-1">
-                                <strong class="block">{{ $absen->pengajuan->user->name }}</strong>
-                                <small class="text-abu">{{ $absen->tanggal->format('d/m/Y') }}</small>
-                                @foreach ($absen->daftarTanda() as $tanda)
-                                    <div class="text-xs text-red-800">{{ $tanda }}</div>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <div class="mt-2 grid grid-cols-2 gap-3 border-t border-garis pt-2 text-sm">
-                            <div><small class="block text-xs text-abu">Masuk</small>@include('partials.waktu', ['waktu' => 'masuk', 'absen' => $absen])</div>
-                            <div><small class="block text-xs text-abu">Pulang</small>@include('partials.waktu', ['waktu' => 'pulang', 'absen' => $absen])</div>
-                        </div>
-
-                        <x-tombol gaya="garis" kecil class="mt-2" :href="route('admin.absensi.peserta', [$absen->pengajuan, 'bulan' => $absen->tanggal->format('Y-m')])">Lihat detail</x-tombol>
-                    </div>
-                @endforeach
-            </form>
-        @endif
-    </x-kartu>
-@else
-    <x-kartu :judul="$judulDaftar">
-        @if ($lihat !== 'semua')
-            <a href="{{ route('admin.absensi', ['tanggal' => $tanggal->format('Y-m-d')]) }}" class="text-sm font-semibold text-biru">Tampilkan semua peserta</a>
-        @endif
-
-        <x-tabel>
+    <x-tabel>
             <thead>
                 <tr>
                     <th>Nama</th>
@@ -124,7 +75,6 @@
                                     <br><a href="{{ route('admin.absensi.bukti', $absen) }}" target="_blank" class="font-semibold text-biru">Lihat bukti</a>
                                 @endif
 
-                                @include('partials.aksi-absen', ['absen' => $absen])
                             </div>
                         </td>
                         <td>
@@ -139,7 +89,6 @@
                     </tr>
                 @endforelse
             </tbody>
-        </x-tabel>
-    </x-kartu>
-@endif
+    </x-tabel>
+</x-kartu>
 @endsection

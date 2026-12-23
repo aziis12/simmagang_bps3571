@@ -72,7 +72,6 @@
                     <br><a href="{{ route('admin.absensi.bukti', $absen) }}" target="_blank" class="font-semibold text-biru">Lihat bukti</a>
                 @endif
 
-                @include('partials.aksi-absen', ['absen' => $absen])
             </div>
         </div>
     @empty

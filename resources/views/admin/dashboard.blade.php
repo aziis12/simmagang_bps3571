@@ -23,7 +23,6 @@
     $tindakan = [
         [route('admin.pengajuan.index'), 'inbox', 'Pengajuan menunggu', $menunggu],
         [route('admin.logbook'), 'journal-text', 'Logbook tersimpan', $logbookJumlah],
-        [route('admin.absensi', ['lihat' => 'ditinjau']), 'flag', 'Presensi perlu ditinjau', $absenDitandai],
     ];
 @endphp
 

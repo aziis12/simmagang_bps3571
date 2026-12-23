@@ -34,8 +34,6 @@ class DashboardController extends Controller
             ->count();
 
         $logbookJumlah = Logbook::count();
-        $absenDitandai = Absensi::ditandai()->whereNull('tinjauan')->count();
-
         $mahasiswaBaru = User::with('profil')
             ->where('role', 'mahasiswa')
             ->latest()
@@ -44,7 +42,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'jumlahMahasiswa', 'menunggu', 'aktif', 'hariKerja', 'hariIni', 'terlambat',
-            'logbookJumlah', 'absenDitandai', 'mahasiswaBaru', 'liburHariIni'
+            'logbookJumlah', 'mahasiswaBaru', 'liburHariIni'
         ));
     }
 }

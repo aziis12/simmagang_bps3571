@@ -94,9 +94,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/presensi', [AdminAbsensi::class, 'index'])->name('absensi');
         Route::get('/presensi/peserta/{pengajuan}', [AdminAbsensi::class, 'show'])->name('absensi.peserta');
-        Route::put('/presensi/tinjau', [AdminAbsensi::class, 'tinjau'])->name('absensi.tinjau');
-        Route::put('/presensi/{absensi}/tolak', [AdminAbsensi::class, 'tolak'])->name('absensi.tolak');
-        Route::put('/presensi/{absensi}/batal', [AdminAbsensi::class, 'batal'])->name('absensi.batal');
         Route::get('/presensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
         Route::get('/laporan/absensi/{bulan}/{pengajuan}', [LaporanController::class, 'absensi'])->name('laporan.absensi')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');

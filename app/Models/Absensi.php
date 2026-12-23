@@ -24,20 +24,6 @@ class Absensi extends Model
             && ! HariLibur::whereDate('tanggal', $tanggalString)->exists();
     }
 
-    public function scopeDitandai($query)
-    {
-        return $query->whereNotNull('jam_masuk')
-            ->where(function ($query) {
-                $query->whereNotNull('jam_pulang')
-                    ->orWhereDate('tanggal', '<', today());
-            })
-            ->where(function ($query) {
-                $query->where('lokasi_masuk', 'tidak_tersedia')
-                    ->orWhere('lokasi_pulang', 'tidak_tersedia')
-                    ->orWhereNotNull('catatan_sistem');
-            });
-    }
-
     /**
      * normal / cepat bila sudah pulang, tidak_absen bila hari sudah lewat tanpa absen pulang,
      * null bila belum waktunya atau tidak masuk.
@@ -63,62 +49,6 @@ class Absensi extends Model
             'tidak_tersedia' => 'tanpa_lokasi',
             default => null,
         };
-    }
-
-    public function daftarTanda()
-    {
-        if (! $this->jam_masuk) {
-            return [];
-        }
-
-        $tanda = [];
-
-        foreach (['masuk', 'pulang'] as $waktu) {
-            if ($this->{"lokasi_$waktu"} === 'tidak_tersedia') {
-                $tanda[] = ucfirst($waktu).' tanpa lokasi';
-            }
-        }
-
-        if ($this->catatan_sistem) {
-            $tanda = array_merge($tanda, explode('. ', $this->catatan_sistem));
-        }
-
-        return $tanda;
-    }
-
-    public function perluTinjauan()
-    {
-        return $this->tinjauan === null
-            && $this->daftarTanda() !== []
-            && ($this->jam_pulang || $this->tanggal->lt(today()));
-    }
-
-    public function terima()
-    {
-        $this->batalkan();
-        $this->update(['tinjauan' => 'diterima']);
-    }
-
-    public function tolak()
-    {
-        if ($this->tinjauan === 'ditolak') {
-            return;
-        }
-
-        $this->update([
-            'tinjauan' => 'ditolak',
-            'status_awal' => $this->status,
-            'status' => 'alpa',
-        ]);
-    }
-
-    public function batalkan()
-    {
-        $this->update([
-            'tinjauan' => null,
-            'status' => $this->status_awal ?? $this->status,
-            'status_awal' => null,
-        ]);
     }
 
     public function pengajuan()

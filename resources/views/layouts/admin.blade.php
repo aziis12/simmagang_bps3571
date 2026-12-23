@@ -12,7 +12,7 @@
             <x-menu ke="admin.dashboard" ikon="grid">Dashboard</x-menu>
             <x-menu ke="admin.pengajuan.index" aktif="admin.pengajuan.*" ikon="inbox" kunci="pengajuan">Pengajuan</x-menu>
             <x-menu ke="admin.arsip.index" aktif="admin.arsip.*" ikon="archive">Arsip</x-menu>
-            <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt" kunci="tinjauan">Presensi</x-menu>
+            <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt">Presensi</x-menu>
             <x-menu ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu>
             <x-menu ke="admin.tampilan" aktif="admin.tampilan*" ikon="palette">Tampilan Situs</x-menu>
             <x-menu ke="admin.pengaturan" ikon="gear">Pengaturan</x-menu>
@@ -61,7 +61,7 @@
         <div class="fixed inset-x-0 bottom-0 z-50 flex border-t border-garis bg-white px-1 pb-[env(safe-area-inset-bottom)]">
             <x-menu-bawah ke="admin.dashboard" ikon="grid">Dashboard</x-menu-bawah>
             <x-menu-bawah ke="admin.pengajuan.index" aktif="admin.pengajuan.*" ikon="inbox" kunci="pengajuan">Pengajuan</x-menu-bawah>
-            <x-menu-bawah ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt" kunci="tinjauan">Presensi</x-menu-bawah>
+            <x-menu-bawah ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt">Presensi</x-menu-bawah>
             <x-menu-bawah ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu-bawah>
             <label for="buka-lainnya" @class([
                 'flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 pt-1.5 pb-1 text-[11px] font-semibold',

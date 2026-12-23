@@ -18,7 +18,7 @@
             'Presensi dilakukan sendiri dari perangkat yang kamu pegang.',
             'Dilarang memalsukan lokasi GPS.',
             'Logbook diisi sesuai kegiatan yang benar benar dikerjakan.',
-            'Presensi yang dinilai tidak wajar dapat ditinjau dan diubah oleh admin.',
+            'Presensi dengan lokasi atau catatan yang tidak lengkap akan ditandai di sistem.',
         ],
         'Perubahan' => [
             'Syarat ini bisa diperbarui mengikuti aturan magang di BPS Kota Kediri.',

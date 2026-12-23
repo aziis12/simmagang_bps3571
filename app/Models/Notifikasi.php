@@ -67,7 +67,6 @@ class Notifikasi extends Model
 
         if ($user->role === 'admin') {
             $badge['pengajuan'] = Pengajuan::whereIn('status', ['diajukan', 'diproses'])->count();
-            $badge['tinjauan'] = Absensi::ditandai()->whereNull('tinjauan')->count();
         }
 
         $terbaru = $user->notifikasi()->whereNull('dibaca_pada')->latest('id')->first();
