@@ -19,6 +19,9 @@
     $kalimat = match ($tahap) {
         'belum' => 'Kamu belum mengajukan magang. Mulai dengan mengisi pengajuan.',
         'diproses' => 'Pengajuanmu sedang diperiksa admin. Kamu akan dapat notifikasi begitu ada keputusan.',
+        'booking' => 'Kamu lolos seleksi. Segera unggah surat pengantar di halaman Pengajuan.',
+        'cek_berkas' => 'Berkasmu sedang diperiksa admin.',
+        'hangus' => 'Batas unggah berkas sudah lewat. Hubungi admin lewat chat atau ajukan lagi.',
         'ditolak' => 'Pengajuan sebelumnya belum bisa diterima. Kamu bisa mengajukan lagi.',
         'menunggu' => $hariKeMulai > 1 ? 'Pengajuanmu diterima. Magang dimulai '.$hariKeMulai.' hari lagi.' : 'Pengajuanmu diterima. Magang dimulai besok.',
         'aktif' => 'Semangat magang hari ini.',
@@ -42,6 +45,10 @@
 
     <p class="mt-3 text-sm text-sky-100">{{ $kalimat }}</p>
 </section>
+
+@if ($pengajuan?->status === 'booking')
+    <x-banner-lolos :pengajuan="$pengajuan" :tombol="true" />
+@endif
 
 @if ($pengumuman)
     <div class="mb-3 flex gap-3 rounded-2xl border border-biru bg-biru-muda p-3.5 text-sm text-biru-tua">
@@ -114,7 +121,7 @@
             @endif
         </div>
 
-        @if ($pengajuan->catatan_admin && in_array($pengajuan->status, ['diterima', 'ditolak']))
+        @if ($pengajuan->catatan_admin && in_array($pengajuan->status, ['booking', 'diterima', 'ditolak']))
             <x-catatan :merah="$pengajuan->status === 'ditolak'">
                 <strong>Catatan admin:</strong> {{ $pengajuan->catatan_admin }}
             </x-catatan>
@@ -132,7 +139,7 @@
             @endif
         </div>
     @else
-        <p class="text-sm text-abu">Siapkan surat pengajuan dan CV dalam bentuk PDF, lalu isi formulir pengajuan.</p>
+        <p class="text-sm text-abu">Siapkan CV dalam bentuk PDF, lalu isi formulir pengajuan.</p>
         <x-tombol class="mt-3 w-full" :href="route('mahasiswa.pengajuan.create')">
             <i class="bi bi-plus-lg"></i> Ajukan magang
         </x-tombol>

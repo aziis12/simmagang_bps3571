@@ -18,7 +18,7 @@ class PeriodeMagang extends Model
     public function jumlahTerisi(): int
     {
         return $this->pengajuan()
-            ->where('status', 'diterima')
+            ->whereIn('status', ['booking', 'cek_berkas', 'diterima'])
             ->whereDate('tanggal_selesai', '>=', today())
             ->count();
     }

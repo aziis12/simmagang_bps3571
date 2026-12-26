@@ -4,7 +4,11 @@
 @section('subjudul', 'Pengajuan magang kamu')
 
 @section('konten')
-@if ($alasan)
+@php($booking = $daftar->firstWhere('status', 'booking'))
+
+@if ($booking)
+    <x-banner-lolos :pengajuan="$booking" />
+@elseif ($alasan)
     <x-catatan>{{ $alasan }}</x-catatan>
 @else
     <x-tombol class="mb-3 w-full md:w-auto" :href="route('mahasiswa.pengajuan.create')">
@@ -43,12 +47,37 @@
             </p>
         @endif
 
-        @if ($item->catatan_admin && in_array($item->status, ['diterima', 'ditolak']))
+        @if ($item->catatan_admin && in_array($item->status, ['booking', 'diterima', 'ditolak']))
             <x-catatan :merah="$item->status === 'ditolak'"><strong>Catatan admin:</strong> {{ $item->catatan_admin }}</x-catatan>
         @endif
 
+        @if ($item->status === 'booking')
+            <form method="POST" action="{{ route('mahasiswa.pengajuan.lengkapi', $item) }}" enctype="multipart/form-data"
+                class="mt-3 rounded-xl bg-biru-muda p-3.5">
+                @csrf
+                @method('PUT')
+
+                <p class="mb-3 text-sm">
+                    Unggah berkas paling lambat <strong>{{ $item->batas_berkas?->translatedFormat('d F Y') }}</strong>.
+                    Butuh waktu tambahan? Tanyakan lewat tombol chat di pojok bawah.
+                </p>
+
+                <x-berkas label="{{ $item->file_surat ? 'Surat pengantar baru (kalau diminta ganti)' : 'Surat pengantar (wajib)' }}"
+                    bantuan="PDF, paling besar 2 MB." name="file_surat" accept=".pdf,application/pdf" />
+                <x-berkas label="Proposal (boleh kosong)" bantuan="PDF, paling besar 2 MB."
+                    name="file_proposal" accept=".pdf,application/pdf" />
+                <x-textarea label="Rencana mini projek (boleh kosong)" bantuan="Apa yang ingin kamu kerjakan selama magang? Cukup beberapa kalimat."
+                    name="deskripsi_projek" rows="4" maxlength="2000">{{ old('deskripsi_projek', $item->deskripsi_projek) }}</x-textarea>
+
+                <x-tombol>Kirim berkas</x-tombol>
+            </form>
+        @endif
+
         <div class="mt-3 flex flex-wrap gap-2">
-            <x-tombol gaya="garis" kecil :href="route('mahasiswa.pengajuan.berkas', [$item, 'surat'])" target="_blank">Surat</x-tombol>
+            @if ($item->file_surat)
+                <x-tombol gaya="garis" kecil :href="route('mahasiswa.pengajuan.berkas', [$item, 'surat'])" target="_blank">Surat</x-tombol>
+            @endif
+
             <x-tombol gaya="garis" kecil :href="route('mahasiswa.pengajuan.berkas', [$item, 'cv'])" target="_blank">CV</x-tombol>
 
             @if ($item->file_proposal)
@@ -67,4 +96,8 @@
         <p class="text-sm text-abu">Belum ada pengajuan.</p>
     </x-kartu>
 @endforelse
+
+@if ($daftar->isNotEmpty())
+    @include('partials.chat', ['mahasiswa' => $user])
+@endif
 @endsection

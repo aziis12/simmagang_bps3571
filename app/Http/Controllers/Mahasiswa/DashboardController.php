@@ -18,7 +18,7 @@ class DashboardController extends Controller
         $tahap = match (true) {
             ! $pengajuan => 'belum',
             in_array($pengajuan->status, ['diajukan', 'diproses']) => 'diproses',
-            $pengajuan->status === 'ditolak' => 'ditolak',
+            in_array($pengajuan->status, ['booking', 'cek_berkas', 'ditolak', 'hangus']) => $pengajuan->status,
             $pengajuan->selesai() => 'selesai',
             $pengajuan->tanggal_mulai->gt(today()) => 'menunggu',
             default => 'aktif',
@@ -28,11 +28,14 @@ class DashboardController extends Controller
 
         $pengingat = [];
 
+        if ($tahap === 'booking' && $pengajuan->batas_berkas) {
+            $pengingat[] = 'Unggah berkas paling lambat '.$pengajuan->batas_berkas->translatedFormat('d F Y').'.';
+        }
+
         if ($tahap === 'aktif' && $magang && Absensi::hariKerja(today())) {
             $absen = $magang->absensi()->whereDate('tanggal', today())->first();
-            $tidakHadir = in_array($absen?->status, ['sakit', 'izin', 'alpa']);
 
-            if (! $tidakHadir) {
+            if (! in_array($absen?->status, ['sakit', 'izin', 'alpa'])) {
                 $sekarang = now()->format('H:i');
                 $bukaPulang = substr($magang->periode->buka_pulang, 0, 5);
                 $bukaLogbook = substr($magang->periode->buka_logbook, 0, 5);

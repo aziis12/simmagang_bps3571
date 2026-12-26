@@ -13,6 +13,8 @@ class CekRole
             abort(403, 'Kamu tidak punya akses ke halaman ini.');
         }
 
+        \App\Models\Pengajuan::hanguskanLewatBatas();
+
         return $next($request);
     }
 }

@@ -15,7 +15,37 @@ class Pengajuan extends Model
         return [
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
+            'batas_berkas' => 'date',
         ];
+    }
+
+    public const HARI_BERKAS = 14;
+
+    /** Booking yang lewat batas unggah berkas jadi hangus, kuotanya kembali. */
+    public static function hanguskanLewatBatas(): void
+    {
+        $lewat = static::with('user')
+            ->where('status', 'booking')
+            ->whereDate('batas_berkas', '<', today())
+            ->get();
+
+        foreach ($lewat as $item) {
+            $item->update(['status' => 'hangus']);
+
+            Notifikasi::kirim(
+                $item->user,
+                'Booking magang hangus',
+                'Batas unggah berkas sudah lewat. Hubungi admin lewat chat kalau butuh perpanjangan.',
+                route('mahasiswa.pengajuan.index', [], false),
+                true
+            );
+        }
+    }
+
+    /** Tanggal paling awal yang boleh dipilih admin saat memperpanjang batas. */
+    public function batasPalingAwal()
+    {
+        return $this->batas_berkas?->gte(today()) ? $this->batas_berkas->copy()->addDay() : today();
     }
 
     public static function pesertaBulan($bulan)

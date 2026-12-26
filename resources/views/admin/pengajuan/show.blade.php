@@ -14,6 +14,7 @@
         'Nomor HP' => $profil?->no_hp,
         'Email' => $pengajuan->user->email,
         'Periode' => $pengajuan->tanggal_mulai->translatedFormat('d F Y').' sampai '.$pengajuan->tanggal_selesai->translatedFormat('d F Y'),
+        'Batas berkas' => $pengajuan->batas_berkas?->translatedFormat('d F Y') ?? '-',
     ];
 @endphp
 
@@ -47,7 +48,10 @@
     @endif
 
     <div class="mt-4 flex flex-wrap gap-2">
-        <x-tombol gaya="garis" kecil :href="route('admin.pengajuan.berkas', [$pengajuan, 'surat'])" target="_blank">Surat</x-tombol>
+        @if ($pengajuan->file_surat)
+            <x-tombol gaya="garis" kecil :href="route('admin.pengajuan.berkas', [$pengajuan, 'surat'])" target="_blank">Surat</x-tombol>
+        @endif
+
         <x-tombol gaya="garis" kecil :href="route('admin.pengajuan.berkas', [$pengajuan, 'cv'])" target="_blank">CV</x-tombol>
 
         @if ($pengajuan->file_proposal)
@@ -61,28 +65,73 @@
 </x-kartu>
 
 <x-kartu judul="Keputusan">
-    @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
+    @error('aksi')
+        <x-catatan :merah="true">{{ $message }}</x-catatan>
+    @enderror
+
+    @if ($pengajuan->status === 'diterima')
+        <p class="text-sm text-abu">{{ $pengajuan->selesai() ? 'Magang sudah selesai.' : 'Pengajuan ini sudah diterima.' }}</p>
+        <p class="mt-2 text-sm text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
+    @elseif ($pengajuan->status === 'ditolak')
+        <p class="text-sm text-abu">Pengajuan ini sudah ditolak.</p>
+        <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
+    @else
+        @php($sisa = $pengajuan->periode->sisaKuota())
+
+        @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
+            <p class="mb-3 text-sm text-abu">Periksa CV. Sisa kuota: <strong class="text-teks">{{ $sisa ?? 'tidak dibatasi' }}</strong>.</p>
+        @elseif ($pengajuan->status === 'booking')
+            <p class="mb-3 text-sm text-abu">Menunggu mahasiswa mengunggah berkas.</p>
+        @elseif ($pengajuan->status === 'hangus')
+            <p class="mb-3 text-sm text-abu">Booking hangus karena lewat batas. Bisa dihidupkan lagi kalau kuota masih ada.</p>
+        @endif
+
         <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}" enctype="multipart/form-data"
             data-simpan="keputusan-{{ $pengajuan->id }}" @if ($errors->any()) data-eror @endif>
             @csrf
             @method('PUT')
 
-            <x-input label="Nama pembimbing (diisi jika diterima)" type="text" name="nama_pembimbing" value="{{ old('nama_pembimbing') }}" />
-            <x-berkas label="Surat LOA (diisi jika diterima)" bantuan="PDF, paling besar 2 MB."
-                name="file_loa" accept=".pdf,application/pdf" />
-            <x-textarea label="Alasan penolakan (diisi jika ditolak)" name="catatan_admin" rows="2">{{ old('catatan_admin') }}</x-textarea>
+            @if ($pengajuan->status === 'cek_berkas')
+                <x-input label="Nama pembimbing (diisi jika diterima)" type="text" name="nama_pembimbing" value="{{ old('nama_pembimbing') }}" />
+                <x-berkas label="Surat LOA (diisi jika diterima)" bantuan="PDF, paling besar 2 MB."
+                    name="file_loa" accept=".pdf,application/pdf" />
+            @endif
 
-            <div class="grid grid-cols-2 gap-2.5 md:flex">
-                <x-tombol name="status" value="diterima" onclick="return confirm('Terima pengajuan ini?')">Terima</x-tombol>
-                <x-tombol gaya="merah" name="status" value="ditolak" onclick="return confirm('Tolak pengajuan ini?')">Tolak</x-tombol>
+            @if (in_array($pengajuan->status, ['booking', 'hangus']))
+                <x-catatan>
+                    Batas saat ini: <strong>{{ $pengajuan->batas_berkas?->translatedFormat('d F Y') ?? '-' }}</strong>.
+                    Pilih tanggal terakhir yang baru. Mahasiswa bisa mengunggah sampai akhir tanggal itu,
+                    dan batasnya masih bisa diperpanjang lagi.
+                </x-catatan>
+                <x-input label="Perpanjang sampai tanggal" type="date" name="batas_baru"
+                    min="{{ $pengajuan->batasPalingAwal()->toDateString() }}" value="{{ old('batas_baru') }}" />
+            @endif
+
+            @if ($pengajuan->status !== 'hangus')
+                <x-textarea label="Catatan (wajib jika ditolak atau minta perbaikan)" name="catatan_admin" rows="2">{{ old('catatan_admin') }}</x-textarea>
+            @endif
+
+            <div class="flex flex-wrap gap-2.5">
+                @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
+                    <x-tombol name="aksi" value="booking" onclick="return confirm('Loloskan dan booking kuotanya?')">Loloskan</x-tombol>
+                @endif
+
+                @if (in_array($pengajuan->status, ['booking', 'hangus']))
+                    <x-tombol name="aksi" value="perpanjang">Perpanjang batas</x-tombol>
+                @endif
+
+                @if ($pengajuan->status === 'cek_berkas')
+                    <x-tombol name="aksi" value="terima" onclick="return confirm('Terima pengajuan ini?')">Terima</x-tombol>
+                    <x-tombol gaya="kuning" name="aksi" value="perbaiki">Minta perbaikan</x-tombol>
+                @endif
+
+                @if ($pengajuan->status !== 'hangus')
+                    <x-tombol gaya="merah" name="aksi" value="tolak" onclick="return confirm('Tolak pengajuan ini?')">Tolak</x-tombol>
+                @endif
             </div>
         </form>
-    @elseif ($pengajuan->status === 'diterima')
-        <p class="text-sm text-abu">{{ $pengajuan->selesai() ? 'Magang sudah selesai.' : 'Pengajuan ini sudah diterima.' }}</p>
-        <p class="mt-2 text-sm text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
-    @else
-        <p class="text-sm text-abu">Pengajuan ini sudah ditolak.</p>
-        <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
     @endif
 </x-kartu>
+
+@include('partials.chat', ['mahasiswa' => $pengajuan->user])
 @endsection

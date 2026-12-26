@@ -100,14 +100,33 @@ class PengajuanController extends Controller
         $periode = PeriodeMagang::where('aktif', true)->firstOrFail();
         $sementara = $this->berkasSementara();
 
-        // Berkas sudah diunggah lewat JS, jadi cek keberadaannya di sini supaya
-        // pesan eror berkas muncul bersamaan dengan eror isian lain.
+        // CV sudah diunggah lewat JS, jadi cek keberadaannya di sini.
         $request->merge([
-            'file_surat' => $sementara['surat']['nama'] ?? null,
             'file_cv' => $sementara['cv']['nama'] ?? null,
         ]);
 
         $data = $request->validate([
+            // Wajib kalau belum punya foto profil.
+            'foto' => [
+                'bail', $user->foto ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png', 'max:2048',
+                function ($atribut, $nilai, $gagal) {
+                    $ukuran = @getimagesize($nilai->getRealPath());
+
+                    if (! $ukuran || ! $ukuran[0] || ! $ukuran[1]) {
+                        return $gagal('Foto tidak bisa dibaca.');
+                    }
+
+                    $rasio = $ukuran[0] / $ukuran[1];
+
+                    if ($rasio < 0.6 || $rasio > 0.8) {
+                        return $gagal('Foto harus tegak dengan rasio 3x4 atau 4x6.');
+                    }
+
+                    if ($ukuran[0] < 200) {
+                        return $gagal('Foto terlalu kecil, minimal lebar 200 px.');
+                    }
+                },
+            ],
             'name' => 'required|string|max:100',
             'nim' => ['required', 'string', 'max:30', Rule::unique('profil_mahasiswa')->ignore($user->id, 'user_id')],
             'no_hp' => 'required|string|max:20',
@@ -117,24 +136,21 @@ class PengajuanController extends Controller
             'alamat' => 'nullable|string|max:255',
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
-            'file_surat' => 'required',
             'file_cv' => 'required',
-            'deskripsi_projek' => 'nullable|string|max:2000',
         ], [
-            'file_surat.required' => 'Surat pengajuan belum diunggah.',
+            'foto.required' => 'Foto belum dipilih.',
+            'foto.image' => 'Foto harus berupa gambar.',
+            'foto.mimes' => 'Foto harus berformat JPG atau PNG.',
+            'foto.max' => 'Foto maksimal 2 MB.',
             'file_cv.required' => 'CV belum diunggah.',
-        ], ['deskripsi_projek' => 'rencana mini projek']);
+        ]);
 
-        $path = [];
+        $cv = $this->salinKeFinal($sementara['cv']['path'], 'cv');
+        $fotoLama = $user->foto;
+        $foto = $request->file('foto')?->store('foto', 'public');
 
-        foreach (self::BERKAS as $jenis => $kolom) {
-            $path[$kolom] = isset($sementara[$jenis])
-                ? $this->salinKeFinal($sementara[$jenis]['path'], $jenis)
-                : null;
-        }
-
-        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $path) {
-            $user->update(['name' => $data['name']]);
+        $pengajuan = DB::transaction(function () use ($user, $data, $periode, $cv, $foto) {
+            $user->update(['name' => $data['name'], 'foto' => $foto ?? $user->foto]);
 
             $user->profil()->updateOrCreate([], Arr::only($data, [
                 'nim', 'no_hp', 'universitas', 'jurusan', 'semester', 'alamat',
@@ -144,12 +160,13 @@ class PengajuanController extends Controller
                 'periode_magang_id' => $periode->id,
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
-                'file_surat' => $path['file_surat'],
-                'file_cv' => $path['file_cv'],
-                'file_proposal' => $path['file_proposal'],
-                'deskripsi_projek' => $data['deskripsi_projek'] ?? null,
+                'file_cv' => $cv,
             ]);
         });
+
+        if ($foto && $fotoLama) {
+            Storage::disk('public')->delete($fotoLama);
+        }
 
         $this->bersihkanSementara();
 
@@ -161,6 +178,47 @@ class PengajuanController extends Controller
         );
 
         return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Pengajuan berhasil dikirim.');
+    }
+
+    /** Tahap 2: unggah surat pengantar (wajib), proposal dan mini projek (boleh kosong). */
+    public function lengkapi(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless($pengajuan->user_id === $request->user()->id, 403);
+
+        if ($pengajuan->status !== 'booking') {
+            return redirect()->route('mahasiswa.pengajuan.index');
+        }
+
+        $request->validate([
+            'file_surat' => [$pengajuan->file_surat ? 'nullable' : 'required', 'file', 'mimes:pdf', 'max:2048'],
+            'file_proposal' => 'nullable|file|mimes:pdf|max:2048',
+            'deskripsi_projek' => 'nullable|string|max:2000',
+        ], [
+            'file_surat.required' => 'Surat pengantar belum dipilih.',
+        ], ['file_surat' => 'surat pengantar', 'file_proposal' => 'proposal', 'deskripsi_projek' => 'rencana mini projek']);
+
+        $data = [
+            'status' => 'cek_berkas',
+            'catatan_admin' => null,
+            'deskripsi_projek' => $request->deskripsi_projek,
+        ];
+
+        foreach (['surat' => 'file_surat', 'proposal' => 'file_proposal'] as $folder => $kolom) {
+            if ($request->hasFile($kolom)) {
+                $data[$kolom] = $request->file($kolom)->store($folder, 'local');
+            }
+        }
+
+        $pengajuan->update($data);
+
+        Notifikasi::kirimKeAdmin(
+            'Berkas sudah diunggah',
+            $request->user()->name.' mengunggah berkas. Silakan diperiksa.',
+            route('admin.pengajuan.show', $pengajuan, false),
+            true
+        );
+
+        return redirect()->route('mahasiswa.pengajuan.index')->with('sukses', 'Berkas berhasil dikirim.');
     }
 
     public function berkas(Request $request, Pengajuan $pengajuan, string $jenis)

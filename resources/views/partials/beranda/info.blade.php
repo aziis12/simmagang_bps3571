@@ -4,8 +4,8 @@
 <section id="syarat" class="scroll-mt-24 bg-biru-muda px-6 py-12 md:py-24">
     <div class="mx-auto grid max-w-6xl items-center gap-8 md:gap-12 md:grid-cols-2">
         <div data-muncul>
-            <h2 class="heading-3">Siapkan berkas sebelum mendaftar</h2>
-            <p class="body-3 mt-4 text-abu">Semua berkas dalam bentuk PDF dengan ukuran maksimal 2 MB per berkas.</p>
+            <h2 class="heading-3">Siapkan berkas magangmu</h2>
+            <p class="body-3 mt-4 text-abu">Periode magang minimal <strong>2 bulan</strong>. Semua berkas berbentuk PDF, maksimal 2 MB per berkas.</p>
         </div>
         <ul class="space-y-3">
             @foreach ($berkas as [$ikon, $judul, $isi, $tanda])

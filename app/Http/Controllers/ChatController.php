@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Notifikasi;
+use App\Models\Pesan;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class ChatController extends Controller
+{
+    /** Jumlah pesan yang belum dibaca, untuk angka merah di tombol chat. */
+    public function belum(Request $request, User $mahasiswa)
+    {
+        $this->cekAkses($request, $mahasiswa);
+
+        return ['belum' => $this->belumDibaca($request, $mahasiswa)->count()];
+    }
+
+    public function pesan(Request $request, User $mahasiswa)
+    {
+        $this->cekAkses($request, $mahasiswa);
+
+        // Pesan dari lawan bicara dianggap sudah dibaca.
+        $this->belumDibaca($request, $mahasiswa)->update(['dibaca_pada' => now()]);
+
+        return Pesan::where('mahasiswa_id', $mahasiswa->id)
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($pesan) => [
+                'isi' => $pesan->isi,
+                'jam' => $pesan->created_at->format('d/m H:i'),
+                'saya' => (int) $pesan->pengirim_id === $request->user()->id,
+            ]);
+    }
+
+    public function kirim(Request $request, User $mahasiswa)
+    {
+        $this->cekAkses($request, $mahasiswa);
+
+        $data = $request->validate(['isi' => 'required|string|max:1000']);
+
+        // Lonceng notifikasi hanya untuk pesan pertama yang belum dibaca, supaya tidak menumpuk.
+        $sudahAda = Pesan::where('mahasiswa_id', $mahasiswa->id)
+            ->where('pengirim_id', $request->user()->id)
+            ->whereNull('dibaca_pada')
+            ->exists();
+
+        Pesan::create([
+            'mahasiswa_id' => $mahasiswa->id,
+            'pengirim_id' => $request->user()->id,
+            'isi' => $data['isi'],
+        ]);
+
+        if (! $sudahAda) {
+            $this->beriTahu($request->user(), $mahasiswa);
+        }
+
+        return ['ok' => true];
+    }
+
+    /** Pesan dari lawan bicara yang belum dibaca. */
+    private function belumDibaca(Request $request, User $mahasiswa)
+    {
+        $query = Pesan::where('mahasiswa_id', $mahasiswa->id)->whereNull('dibaca_pada');
+
+        return $request->user()->role === 'admin'
+            ? $query->where('pengirim_id', $mahasiswa->id)
+            : $query->where('pengirim_id', '!=', $mahasiswa->id);
+    }
+
+    private function beriTahu(User $pengirim, User $mahasiswa): void
+    {
+        if ($pengirim->role === 'admin') {
+            Notifikasi::kirim($mahasiswa, 'Pesan baru dari admin', 'Buka chat di halaman Pengajuan.',
+                route('mahasiswa.pengajuan.index', [], false));
+
+            return;
+        }
+
+        $pengajuan = $mahasiswa->pengajuan()->latest('id')->first();
+
+        if ($pengajuan) {
+            Notifikasi::kirimKeAdmin('Pesan chat baru', $mahasiswa->name.' mengirim pesan.',
+                route('admin.pengajuan.show', $pengajuan, false));
+        }
+    }
+
+    private function cekAkses(Request $request, User $mahasiswa): void
+    {
+        abort_unless($mahasiswa->role === 'mahasiswa', 404);
+
+        $user = $request->user();
+
+        abort_unless($user->role === 'admin' || $user->id === $mahasiswa->id, 403);
+    }
+}

@@ -60,11 +60,15 @@ class User extends Authenticatable
     public function alasanTidakBisaMengajukan()
     {
         $status = $this->pengajuan()
-            ->whereIn('status', ['diajukan', 'diproses', 'diterima'])
+            ->whereIn('status', ['diajukan', 'diproses', 'booking', 'cek_berkas', 'diterima'])
             ->pluck('status');
 
         if ($status->contains('diterima')) {
             return 'Kamu sudah diterima magang, jadi tidak bisa mengajukan lagi.';
+        }
+
+        if ($status->contains('booking')) {
+            return 'Kamu lolos seleksi. Lengkapi berkas di bawah sebelum batas waktunya.';
         }
 
         if ($status->isNotEmpty()) {

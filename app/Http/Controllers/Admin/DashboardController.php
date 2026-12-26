@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         $jumlahMahasiswa = User::where('role', 'mahasiswa')->count();
 
-        $menunggu = Pengajuan::whereIn('status', ['diajukan', 'diproses'])->count();
+        $menunggu = Pengajuan::whereIn('status', ['diajukan', 'diproses', 'cek_berkas'])->count();
 
         $peserta = Pengajuan::with(['absensi' => fn ($query) => $query->whereDate('tanggal', today())])
             ->where('status', 'diterima')

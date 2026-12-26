@@ -1,7 +1,7 @@
 @extends('layouts.mahasiswa')
 
 @section('judul', 'Ajukan magang')
-@section('subjudul', 'Isi 4 bagian, lalu kirim')
+@section('subjudul', 'Isi 3 bagian, lalu kirim')
 
 @section('konten')
 <form method="POST" action="{{ route('mahasiswa.pengajuan.store') }}" enctype="multipart/form-data"
@@ -9,45 +9,56 @@
     @csrf
 
     <x-kartu judul="1. Data diri">
-        <p class="mb-3 text-sm text-abu">Semua wajib diisi, kecuali yang tertulis "boleh kosong".</p>
+        <div class="mb-5 flex flex-col items-center text-center">
+            <label for="foto" class="relative grid aspect-[3/4] w-32 cursor-pointer place-items-center overflow-hidden rounded-lg border-2 border-dashed border-biru bg-biru-muda">
+                <span class="text-biru">
+                    <i class="bi bi-person-fill block text-5xl"></i>
+                    <small class="font-semibold">Pas foto 3x4</small>
+                </span>
+
+                <img id="pratinjau-foto" data-tanpa-skeleton alt="Pratinjau foto"
+                    @if ($user->foto) src="{{ $user->fotoUrl() }}" @else hidden @endif
+                    class="absolute inset-0 size-full object-cover object-top">
+
+                <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" class="sr-only" @required(! $user->foto)>
+            </label>
+
+            <label for="foto" class="mt-2 cursor-pointer text-sm font-semibold text-biru">
+                {{ $user->foto ? 'Ganti foto' : 'Pilih foto' }}
+            </label>
+            <small class="text-abu">JPG atau PNG, maksimal 2 MB.</small>
+        </div>
+
+        <x-input label="Nama lengkap" type="text" name="name" value="{{ old('name', $profil ? $user->name : '') }}" required />
 
         <div class="grid items-end gap-x-4 md:grid-cols-2">
-            <x-input label="Nama lengkap" type="text" name="name" value="{{ old('name', $profil ? $user->name : '') }}" required />
-            <x-input label="Email" type="email" value="{{ $user->email }}" class="text-abu" disabled />
             <x-input label="NIM/Nomor Induk" type="text" name="nim" value="{{ old('nim', $profil?->nim) }}" required />
-            <x-input label="Nomor HP atau WhatsApp" type="tel" name="no_hp" value="{{ old('no_hp', $profil?->no_hp) }}" placeholder="Contoh: 081234567890" required />
+            <x-input label="Email" type="email" value="{{ $user->email }}" class="text-abu" disabled />
             <x-input label="Nama universitas/Sekolah" type="text" name="universitas" value="{{ old('universitas', $profil?->universitas) }}" required />
             <x-input label="Jurusan" type="text" name="jurusan" value="{{ old('jurusan', $profil?->jurusan) }}" required />
             <x-input label="Semester (boleh kosong)" type="number" name="semester" value="{{ old('semester', $profil?->semester) }}" min="1" max="14" />
-            <x-input label="Alamat (boleh kosong)" type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}" />
+            <x-input label="Nomor HP atau WhatsApp" type="tel" name="no_hp" value="{{ old('no_hp', $profil?->no_hp) }}" placeholder="Contoh: 081234567890" required />
         </div>
+
+        <x-input label="Alamat (boleh kosong)" type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}" />
     </x-kartu>
 
     <x-kartu judul="2. Jadwal magang">
+        <x-catatan>Periode magang minimal <strong>2 bulan</strong>.</x-catatan>
+
         <div class="grid gap-x-4 md:grid-cols-2">
             <x-input label="Tanggal mulai" type="date" name="tanggal_mulai" min="{{ date('Y-m-d') }}" value="{{ old('tanggal_mulai') }}" required />
             <x-input label="Tanggal selesai" type="date" name="tanggal_selesai" min="{{ date('Y-m-d') }}" value="{{ old('tanggal_selesai') }}" required />
         </div>
-
     </x-kartu>
 
-    <x-kartu judul="3. Unggah berkas">
-        <p class="mb-3 text-sm text-abu">Format PDF, paling besar 2 MB per berkas. Berkas yang sudah dipilih tetap tersimpan walau ada isian yang salah atau halaman dimuat ulang.</p>
+    <x-kartu judul="3. Unggah CV">
+        <p class="mb-3 text-sm text-abu">Format PDF, paling besar 2 MB. Surat pengantar dan proposal baru diunggah setelah kamu lolos seleksi.</p>
 
         <div data-unggah="{{ route('mahasiswa.pengajuan.sementara') }}">
-            <x-berkas label="Surat pengajuan" bantuan="Surat pengantar magang dari kampus."
-                jenis="surat" :nama="$sementara['surat'] ?? null" name="file_surat" accept=".pdf,application/pdf" />
             <x-berkas label="CV" bantuan="Daftar riwayat hidup."
                 jenis="cv" :nama="$sementara['cv'] ?? null" name="file_cv" accept=".pdf,application/pdf" />
-            <x-berkas label="Proposal (boleh kosong)" bantuan="Kalau kampusmu meminta proposal magang."
-                jenis="proposal" :nama="$sementara['proposal'] ?? null" name="file_proposal" accept=".pdf,application/pdf" />
         </div>
-    </x-kartu>
-
-    <x-kartu judul="4. Rencana mini projek (boleh kosong)">
-        <x-textarea label="Ceritakan rencanamu" bantuan="Apa yang ingin kamu buat atau kerjakan selama magang? Cukup beberapa kalimat."
-            name="deskripsi_projek" rows="4" maxlength="2000"
-            placeholder="Contoh: Saya ingin membuat dashboard sederhana untuk menampilkan data statistik.">{{ old('deskripsi_projek') }}</x-textarea>
     </x-kartu>
 
     <div class="flex flex-col gap-2 md:flex-row">
@@ -55,4 +66,16 @@
         <x-tombol gaya="garis" :href="route('mahasiswa.pengajuan.index')">Batal</x-tombol>
     </div>
 </form>
+
+<script>
+    document.getElementById('foto').addEventListener('change', function () {
+        const gambar = document.getElementById('pratinjau-foto');
+        const file = this.files[0];
+
+        if (!file) return;
+
+        gambar.src = URL.createObjectURL(file);
+        gambar.hidden = false;
+    });
+</script>
 @endsection

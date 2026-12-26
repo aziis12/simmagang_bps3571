@@ -20,7 +20,7 @@ class PengajuanController extends Controller
     public function index(Request $request)
     {
         $request->validate([
-            'status' => 'nullable|in:diajukan,diproses,diterima,selesai,ditolak',
+            'status' => 'nullable|in:diajukan,diproses,booking,cek_berkas,diterima,selesai,ditolak,hangus',
         ]);
 
         $status = $request->query('status') ?: null;
@@ -49,39 +49,89 @@ class PengajuanController extends Controller
 
     public function update(Request $request, Pengajuan $pengajuan)
     {
-        abort_unless(in_array($pengajuan->status, ['diajukan', 'diproses']), 403, 'Pengajuan ini sudah diputuskan.');
+        $boleh = match ($pengajuan->status) {
+            'diajukan', 'diproses' => ['booking', 'tolak'],
+            'booking' => ['perpanjang', 'tolak'],
+            'cek_berkas' => ['terima', 'perbaiki', 'tolak'],
+            'hangus' => ['perpanjang'],
+            default => [],
+        };
 
-        $data = $request->validate([
-            'status' => 'required|in:diterima,ditolak',
-            'nama_pembimbing' => 'required_if:status,diterima|nullable|string|max:100',
-            'catatan_admin' => 'required_if:status,ditolak|nullable|string|max:500',
+        abort_unless(in_array($request->aksi, $boleh), 403, 'Aksi ini tidak bisa dilakukan.');
+
+        $request->validate([
+            'batas_baru' => [
+                'required_if:aksi,perpanjang', 'nullable', 'date',
+                'after_or_equal:'.$pengajuan->batasPalingAwal()->toDateString(),
+            ],
+            'catatan_admin' => 'required_if:aksi,tolak,perbaiki|nullable|string|max:500',
+            'nama_pembimbing' => 'required_if:aksi,terima|nullable|string|max:100',
             'file_loa' => [
-                Rule::requiredIf($request->status === 'diterima'),
+                Rule::requiredIf($request->aksi === 'terima'),
                 'nullable', 'file', 'mimes:pdf', 'max:2048',
             ],
-        ]);
+        ], [], ['batas_baru' => 'tanggal batas baru', 'catatan_admin' => 'catatan', 'file_loa' => 'surat LOA']);
 
-        if ($data['status'] === 'diterima') {
-            $data['file_loa'] = $request->file('file_loa')->store('loa', 'local');
-        } else {
-            $data['nama_pembimbing'] = null;
-            unset($data['file_loa']);
+        // Booking baru atau menghidupkan yang hangus butuh kuota.
+        $butuhKuota = $request->aksi === 'booking' || $pengajuan->status === 'hangus';
+
+        if ($butuhKuota && $pengajuan->periode->penuh()) {
+            return back()->withErrors(['aksi' => 'Kuota magang sudah penuh.']);
         }
 
-        $pengajuan->update($data);
+        if ($pengajuan->status === 'hangus' && ! $pengajuan->user->bisaMengajukan()) {
+            return back()->withErrors(['aksi' => 'Mahasiswa ini sudah punya pengajuan lain.']);
+        }
 
-        $diterima = $data['status'] === 'diterima';
+        switch ($request->aksi) {
+            case 'booking':
+                $batas = today()->addDays(Pengajuan::HARI_BERKAS);
+                $pengajuan->update(['status' => 'booking', 'batas_berkas' => $batas]);
+                $judul = 'Kamu lolos seleksi magang';
+                $isi = 'Unggah surat pengantar paling lambat '.$batas->translatedFormat('d F Y').'.';
+                break;
 
-        Notifikasi::kirim(
-            $pengajuan->user,
-            $diterima ? 'Hasil pengajuan magang: diterima' : 'Hasil pengajuan magang',
-            $diterima ? 'Pengajuan magang kamu sudah diterima. Surat LOA bisa diunduh di halaman Pengajuan.' : $data['catatan_admin'],
-            route('mahasiswa.pengajuan.index', [], false),
-            true
-        );
+            case 'perpanjang':
+                $batas = \Illuminate\Support\Carbon::parse($request->batas_baru);
+                $pengajuan->update(['status' => 'booking', 'batas_berkas' => $batas]);
+                $judul = 'Batas unggah berkas diperpanjang';
+                $isi = 'Kamu bisa mengunggah berkas sampai '.$batas->translatedFormat('d F Y').'.';
+                break;
 
-        return redirect()->route('admin.pengajuan.index')
-            ->with('sukses', 'Pengajuan '.$pengajuan->user->name.' berhasil '.$data['status'].'.');
+            case 'perbaiki':
+                // Beri minimal 3 hari supaya tidak langsung hangus.
+                $minimal = today()->addDays(3);
+                $batas = $pengajuan->batas_berkas?->copy()->max($minimal) ?? $minimal;
+                $pengajuan->update([
+                    'status' => 'booking',
+                    'batas_berkas' => $batas,
+                    'catatan_admin' => $request->catatan_admin,
+                ]);
+                $judul = 'Berkas perlu diperbaiki';
+                $isi = $request->catatan_admin;
+                break;
+
+            case 'terima':
+                $pengajuan->update([
+                    'status' => 'diterima',
+                    'nama_pembimbing' => $request->nama_pembimbing,
+                    'catatan_admin' => null,
+                    'file_loa' => $request->file('file_loa')->store('loa', 'local'),
+                ]);
+                $judul = 'Hasil pengajuan magang: diterima';
+                $isi = 'Pengajuan magang kamu sudah diterima. Surat LOA bisa diunduh di halaman Pengajuan.';
+                break;
+
+            default:
+                $pengajuan->update(['status' => 'ditolak', 'catatan_admin' => $request->catatan_admin]);
+                $judul = 'Hasil pengajuan magang';
+                $isi = $request->catatan_admin;
+        }
+
+        Notifikasi::kirim($pengajuan->user, $judul, $isi, route('mahasiswa.pengajuan.index', [], false), true);
+
+        return redirect()->route('admin.pengajuan.show', $pengajuan)
+            ->with('sukses', 'Keputusan untuk '.$pengajuan->user->name.' tersimpan.');
     }
 
     public function berkas(Pengajuan $pengajuan, string $jenis)

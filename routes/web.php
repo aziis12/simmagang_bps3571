@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\SitusController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
 use App\Http\Controllers\Mahasiswa\LogbookController;
@@ -52,7 +53,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifikasi/{notifikasi}/buka', [NotifikasiController::class, 'buka'])->name('notifikasi.buka');
     Route::put('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
 
-   
+    Route::get('/chat/{mahasiswa}/belum', [ChatController::class, 'belum'])->name('chat.belum');
+    Route::get('/chat/{mahasiswa}', [ChatController::class, 'pesan'])->name('chat.pesan');
+    Route::post('/chat/{mahasiswa}', [ChatController::class, 'kirim'])->name('chat.kirim')->middleware('throttle:30,1,chat');
+
     Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/', [MahasiswaDashboard::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
@@ -65,6 +69,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
+        Route::put('/pengajuan/{pengajuan}/lengkapi', [PengajuanController::class, 'lengkapi'])->name('pengajuan.lengkapi');
 
         Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggahSementara'])->name('pengajuan.sementara');
         Route::delete('/pengajuan/berkas-sementara/{jenis}', [PengajuanController::class, 'hapusSementara'])->name('pengajuan.sementara.hapus')->whereIn('jenis', ['surat', 'cv', 'proposal']);

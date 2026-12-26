@@ -9,6 +9,8 @@ class BerandaController extends Controller
 {
     public function index()
     {
+        Pengajuan::hanguskanLewatBatas();
+
         $periode = PeriodeMagang::where('aktif', true)->first();
 
         $pesertaAktif = Pengajuan::where('status', 'diterima')
