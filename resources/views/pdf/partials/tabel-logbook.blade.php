@@ -1,11 +1,10 @@
 <table>
     <thead>
         <tr>
-            <th style="width: 12%">Tanggal</th>
-            <th style="width: 11%">Jam</th>
-            <th style="width: 17%">Pemberi Tugas</th>
-            <th style="width: 32%">Kegiatan</th>
-            <th style="width: 28%">Hasil</th>
+            <th style="width: 14%">Tanggal</th>
+            <th style="width: 13%">Jam</th>
+            <th style="width: 20%">Pemberi Tugas</th>
+            <th style="width: 53%">Kegiatan</th>
         </tr>
     </thead>
     <tbody>
@@ -15,10 +14,9 @@
                 <td>{{ $item->rentangJam() }}</td>
                 <td>{{ $item->pegawai?->nama ?? '-' }}</td>
                 <td class="teks">{{ $item->kegiatan }}</td>
-                <td class="teks">{{ $item->hasil ?? '-' }}</td>
             </tr>
         @empty
-            <tr><td colspan="5" class="tengah">Belum ada logbook pada bulan ini.</td></tr>
+            <tr><td colspan="4" class="tengah">Belum ada logbook pada bulan ini.</td></tr>
         @endforelse
     </tbody>
 </table>

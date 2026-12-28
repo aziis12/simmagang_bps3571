@@ -34,7 +34,6 @@
             </x-select>
 
             <x-textarea label="Kegiatan" name="kegiatan" rows="3" minlength="5" maxlength="2000" required>{{ old('kegiatan', $diubah?->kegiatan) }}</x-textarea>
-            <x-textarea label="Hasil" name="hasil" rows="3" minlength="3" maxlength="2000" required>{{ old('hasil', $diubah?->hasil) }}</x-textarea>
 
             <x-tombol class="w-full">{{ $diubah ? 'Simpan perubahan' : 'Tambah kegiatan' }}</x-tombol>
             @if ($diubah)
@@ -51,7 +50,6 @@
             <strong class="text-sm">{{ $item->rentangJam() }}</strong>
             <p class="text-xs text-abu">Pemberi tugas: {{ $item->pegawai?->nama ?? '-' }}</p>
             <p class="mt-1 text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-            <p class="mt-1 text-sm whitespace-pre-line wrap-anywhere text-abu">Hasil: {{ $item->hasil ?? '-' }}</p>
 
             @unless ($halangan)
                 <div class="mt-2 flex gap-2">
@@ -78,9 +76,6 @@
                 <div class="mt-2 border-l-4 border-biru-muda pl-3">
                     <p class="text-xs text-abu">{{ $item->rentangJam() }} · {{ $item->pegawai?->nama ?? '-' }}</p>
                     <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-                    @if ($item->hasil)
-                        <p class="text-sm whitespace-pre-line wrap-anywhere text-abu">Hasil: {{ $item->hasil }}</p>
-                    @endif
                 </div>
             @endforeach
         </div>

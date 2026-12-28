@@ -85,7 +85,6 @@ class LogbookController extends Controller
                 $query->where('aktif', true)->orWhere('id', $logbook?->pegawai_id);
             })],
             'kegiatan' => 'required|string|min:5|max:2000',
-            'hasil' => 'required|string|min:3|max:2000',
         ], [
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ], [

@@ -34,9 +34,12 @@
         <x-tombol gaya="garis">Tampilkan</x-tombol>
     </form>
     <p class="mt-2 text-xs text-abu">Rekap ditampilkan per bulan sesuai periode magang.</p>
-</x-kartu>
 
-<x-tombol gaya="garis" class="mb-3 w-full md:w-auto" :href="route('admin.penilaian', ['bulan' => $bulan->format('Y-m')])"><i class="bi bi-star"></i> Lihat penilaian</x-tombol>
+    <x-tombol class="mt-3 w-full md:w-auto"
+        :href="route('admin.laporan.logbook', ['pengajuan' => $pengajuan->id, 'bulan' => $bulan->format('Y-m')])">
+        <i class="bi bi-file-earmark-pdf"></i> Unduh PDF Logbook
+    </x-tombol>
+</x-kartu>
 
 @forelse ($kelompok as $minggu)
     <x-kartu>
@@ -74,7 +77,6 @@
                     <div class="mt-2 border-l-4 border-biru-muda pl-3">
                         <p class="text-xs font-semibold text-abu">{{ $item->rentangJam() }} · Pemberi tugas: {{ $item->pegawai?->nama ?? '-' }}</p>
                         <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-                        <p class="text-sm whitespace-pre-line wrap-anywhere text-abu">Hasil: {{ $item->hasil ?? '-' }}</p>
                     </div>
                 @endforeach
             </div>
