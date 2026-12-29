@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class ChatController extends Controller
 {
-    /** Jumlah pesan yang belum dibaca, untuk angka merah di tombol chat. */
+    /** Jumlah pesan yang belum dibaca. */
     public function belum(Request $request, User $mahasiswa)
     {
         $this->cekAkses($request, $mahasiswa);
@@ -21,8 +21,12 @@ class ChatController extends Controller
     {
         $this->cekAkses($request, $mahasiswa);
 
-        // Pesan dari lawan bicara dianggap sudah dibaca.
-        $this->belumDibaca($request, $mahasiswa)->update(['dibaca_pada' => now()]);
+        // Baru dianggap sudah dibaca kalau kolom chat diklik (?baca=1).
+        if ($request->boolean('baca')) {
+            $this->belumDibaca($request, $mahasiswa)->update(['dibaca_pada' => now()]);
+        }
+
+        $idBelum = $this->belumDibaca($request, $mahasiswa)->pluck('id');
 
         return Pesan::where('mahasiswa_id', $mahasiswa->id)
             ->orderBy('id')
@@ -31,6 +35,7 @@ class ChatController extends Controller
                 'isi' => $pesan->isi,
                 'jam' => $pesan->created_at->format('d/m H:i'),
                 'saya' => (int) $pesan->pengirim_id === $request->user()->id,
+                'baru' => $idBelum->contains($pesan->id),
             ]);
     }
 

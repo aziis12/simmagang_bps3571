@@ -4,10 +4,16 @@
 @section('subjudul', 'Pengajuan magang kamu')
 
 @section('konten')
+{{-- Kalau sudah pernah mengajukan: kiri pengajuan, kanan chat. --}}
+<div @class(['lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(22rem,3fr)] lg:items-start lg:gap-4' => $daftar->isNotEmpty()])>
+<div class="min-w-0">
 @php($booking = $daftar->firstWhere('status', 'booking'))
+@php($diterima = $daftar->firstWhere('status', 'diterima'))
 
 @if ($booking)
     <x-banner-lolos :pengajuan="$booking" />
+@elseif ($diterima)
+    <x-banner-lolos :pengajuan="$diterima" />
 @elseif ($alasan)
     <x-catatan>{{ $alasan }}</x-catatan>
 @else
@@ -26,6 +32,7 @@
         </div>
 
         <div class="mt-1 text-sm text-abu">
+            <p>Jenis: {{ $item->labelJenis() }}</p>
             <p>Dikirim: {{ $item->created_at->translatedFormat('d F Y') }}</p>
 
             @if ($item->nama_pembimbing)
@@ -63,7 +70,7 @@
 
                 <p class="mb-3 text-sm">
                     Unggah berkas paling lambat <strong>{{ $item->batas_berkas?->translatedFormat('d F Y') }}</strong>.
-                    Butuh waktu tambahan? Tanyakan lewat tombol chat di pojok bawah.
+                    Butuh waktu tambahan? Tanyakan lewat kolom chat.
                 </p>
 
                 <x-berkas label="{{ $item->file_surat ? 'Surat pengantar baru (kalau diminta ganti)' : 'Surat pengantar (wajib)' }}"
@@ -114,7 +121,10 @@
     </x-kartu>
 @endforelse
 
+</div>
+
 @if ($daftar->isNotEmpty())
     @include('partials.chat', ['mahasiswa' => $user])
 @endif
+</div>
 @endsection

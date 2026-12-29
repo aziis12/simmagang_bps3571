@@ -80,7 +80,9 @@ class PengajuanController extends Controller
         ], [], ['batas_baru' => 'tanggal batas baru', 'catatan_admin' => 'catatan', 'file_loa' => 'surat LOA', 'pembimbing_id' => 'pembimbing']);
 
         // Booking baru atau menghidupkan yang hangus butuh kuota.
-        $butuhKuota = $request->aksi === 'booking' || $pengajuan->status === 'hangus';
+        // Magang periode lampau tidak memakai kuota.
+        $butuhKuota = ($request->aksi === 'booking' || $pengajuan->status === 'hangus')
+            && $pengajuan->tanggal_selesai->gte(today());
 
         if ($butuhKuota && $pengajuan->periode->penuh()) {
             return back()->withErrors(['aksi' => 'Kuota magang sudah penuh.']);

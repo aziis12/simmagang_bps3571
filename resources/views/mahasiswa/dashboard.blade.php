@@ -46,7 +46,7 @@
     <p class="mt-3 text-sm text-sky-100">{{ $kalimat }}</p>
 </section>
 
-@if ($pengajuan?->status === 'booking')
+@if (in_array($pengajuan?->status, ['booking', 'diterima']))
     <x-banner-lolos :pengajuan="$pengajuan" :tombol="true" />
 @endif
 

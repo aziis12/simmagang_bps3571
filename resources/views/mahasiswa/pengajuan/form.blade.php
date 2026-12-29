@@ -44,12 +44,17 @@
     </x-kartu>
 
     <x-kartu judul="2. Jadwal magang">
-        <x-catatan>Periode magang minimal <strong>2 bulan</strong>.</x-catatan>
-
         <div class="grid gap-x-4 md:grid-cols-2">
-            <x-input label="Tanggal mulai" type="date" name="tanggal_mulai" min="{{ date('Y-m-d') }}" value="{{ old('tanggal_mulai') }}" required />
-            <x-input label="Tanggal selesai" type="date" name="tanggal_selesai" min="{{ date('Y-m-d') }}" value="{{ old('tanggal_selesai') }}" required />
+            <x-input label="Tanggal mulai" type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required />
+            <x-input label="Tanggal selesai" type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required />
         </div>
+
+        <x-select label="Jenis magang" name="jenis_magang" required>
+            <option value="">Pilih jenis magang</option>
+            @foreach (\App\Models\Pengajuan::JENIS as $nilai => $label)
+                <option value="{{ $nilai }}" @selected(old('jenis_magang') === $nilai)>{{ $label }}</option>
+            @endforeach
+        </x-select>
     </x-kartu>
 
     <x-kartu judul="3. Unggah CV">

@@ -134,8 +134,10 @@ class PengajuanController extends Controller
             'jurusan' => 'required|string|max:100',
             'semester' => 'nullable|integer|between:1,14',
             'alamat' => 'nullable|string|max:255',
-            'tanggal_mulai' => 'required|date|after_or_equal:today',
+            // Tanggal boleh yang sudah lewat, untuk yang sudah terlanjur magang.
+            'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
+            'jenis_magang' => ['required', Rule::in(array_keys(Pengajuan::JENIS))],
             'file_cv' => 'required',
         ], [
             'foto.required' => 'Foto belum dipilih.',
@@ -143,6 +145,7 @@ class PengajuanController extends Controller
             'foto.mimes' => 'Foto harus berformat JPG atau PNG.',
             'foto.max' => 'Foto maksimal 2 MB.',
             'file_cv.required' => 'CV belum diunggah.',
+            'jenis_magang.required' => 'Jenis magang belum dipilih.',
         ]);
 
         $cv = $this->salinKeFinal($sementara['cv']['path'], 'cv');
@@ -160,6 +163,7 @@ class PengajuanController extends Controller
                 'periode_magang_id' => $periode->id,
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
+                'jenis_magang' => $data['jenis_magang'],
                 'file_cv' => $cv,
             ]);
         });

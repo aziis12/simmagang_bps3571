@@ -1,28 +1,23 @@
 @php($adalahAdmin = auth()->user()->role === 'admin')
 
-<div data-chat="{{ route('chat.pesan', $mahasiswa) }}">
-    <button type="button" data-chat-tombol aria-label="Buka chat"
-        class="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 grid size-14 cursor-pointer place-items-center rounded-full bg-biru text-2xl text-white shadow-lg hover:bg-biru-tua md:right-6 md:bottom-6">
-        <i class="bi bi-chat-dots-fill"></i>
-        <span data-chat-angka hidden
-            class="absolute -top-1 -right-1 min-w-6 rounded-full border-2 border-white bg-red-600 px-1 text-center text-xs leading-5 font-bold"></span>
-    </button>
-
-    <section data-chat-kotak hidden aria-label="Chat"
-        class="fixed inset-0 z-[60] bg-white md:inset-auto md:right-6 md:bottom-6 md:h-[32rem] md:max-h-[calc(100dvh-3rem)] md:w-96 md:overflow-hidden md:rounded-2xl md:border md:border-garis md:shadow-2xl">
-        <div class="flex h-full flex-col">
-            <header class="flex items-center gap-2 bg-biru-tua px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 text-white">
-                <strong class="min-w-0 flex-1 truncate">{{ $adalahAdmin ? $mahasiswa->name : 'Chat Admin BPS' }}</strong>
-                <button type="button" data-chat-tutup aria-label="Tutup chat" class="cursor-pointer text-xl"><i class="bi bi-x-lg"></i></button>
-            </header>
-
-            <div data-chat-isi class="min-h-0 flex-1 space-y-2 overflow-y-auto bg-latar p-3"></div>
-
-            <form data-chat-form class="flex gap-2 border-t border-garis p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-                <input type="text" maxlength="1000" autocomplete="off" placeholder="Tulis pesan..."
-                    class="min-w-0 flex-1 rounded-xl border border-garis px-3 py-2">
-                <button aria-label="Kirim" class="cursor-pointer rounded-xl bg-biru px-4 text-white"><i class="bi bi-send-fill"></i></button>
-            </form>
+<section id="chat" tabindex="-1" data-chat="{{ route('chat.pesan', $mahasiswa, false) }}" aria-label="Chat"
+    class="mb-3 flex h-[32rem] scroll-mt-32 flex-col overflow-hidden rounded-2xl border-2 border-biru bg-white shadow-xl focus-within:ring-4 focus-within:ring-biru/25 lg:sticky lg:top-32 lg:mb-0 lg:h-[calc(100dvh-9.5rem)]">
+    <header class="flex items-center gap-3 bg-biru px-4 py-3.5 text-white">
+        <span class="grid size-11 flex-none place-items-center rounded-full bg-white text-xl text-biru">
+            <i class="bi bi-chat-dots-fill"></i>
+        </span>
+        <div class="min-w-0 flex-1">
+            <strong class="block truncate text-lg leading-tight">{{ $adalahAdmin ? $mahasiswa->name : 'Chat Admin BPS' }}</strong>
+            <small class="block truncate text-sky-100">{{ $adalahAdmin ? 'Balas pesan peserta di sini' : 'Tanya admin di sini' }}</small>
         </div>
-    </section>
-</div>
+        <span data-chat-angka hidden class="rounded-full bg-red-600 px-2.5 py-0.5 text-sm font-bold whitespace-nowrap ring-2 ring-white"></span>
+    </header>
+
+    <div data-chat-isi class="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-biru-muda p-3"></div>
+
+    <form data-chat-form class="flex gap-2 border-t-2 border-biru bg-white p-3">
+        <input type="text" maxlength="1000" autocomplete="off" placeholder="Tulis pesan di sini..."
+            class="min-h-12 min-w-0 flex-1 rounded-xl border-2 border-biru px-3 py-2 placeholder:text-abu focus:outline-3 focus:outline-biru/30">
+        <button aria-label="Kirim" class="min-w-12 cursor-pointer rounded-xl bg-biru px-4 text-lg text-white hover:bg-biru-tua"><i class="bi bi-send-fill"></i></button>
+    </form>
+</section>

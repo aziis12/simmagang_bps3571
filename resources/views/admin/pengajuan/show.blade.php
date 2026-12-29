@@ -13,11 +13,15 @@
         'Semester' => $profil?->semester ?? '-',
         'Nomor HP' => $profil?->no_hp,
         'Email' => $pengajuan->user->email,
+        'Jenis magang' => $pengajuan->labelJenis(),
         'Periode' => $pengajuan->tanggal_mulai->translatedFormat('d F Y').' sampai '.$pengajuan->tanggal_selesai->translatedFormat('d F Y'),
         'Batas berkas' => $pengajuan->batas_berkas?->translatedFormat('d F Y') ?? '-',
     ];
 @endphp
 
+{{-- Kiri pengajuan, kanan chat. --}}
+<div class="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(22rem,3fr)] lg:items-start lg:gap-4">
+<div class="min-w-0">
 <x-kartu>
     <div class="flex items-start gap-4">
         <div class="grid aspect-[3/4] w-20 flex-none place-items-center overflow-hidden rounded-xl border border-garis bg-biru-muda">
@@ -145,5 +149,8 @@
     @endif
 </x-kartu>
 
+</div>
+
 @include('partials.chat', ['mahasiswa' => $pengajuan->user])
+</div>
 @endsection

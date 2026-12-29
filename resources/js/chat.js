@@ -4,21 +4,14 @@ const chat = document.querySelector("[data-chat]");
 
 if (chat) {
     const cari = (nama) => chat.querySelector(`[data-chat-${nama}]`);
-    const tombol = cari("tombol");
     const angka = cari("angka");
-    const kotak = cari("kotak");
     const isi = cari("isi");
     const form = cari("form");
     const input = form.querySelector("input");
 
     const alamat = chat.dataset.chat; // chat milik satu mahasiswa
     let belum = null;
-    let terakhir = "";
-
-    const ambil = (url) =>
-        fetch(url, { headers: { Accept: "application/json" } }).then((r) =>
-            r.ok ? r.json() : null,
-        );
+    let terakhir = null;
 
     const buat = (tag, kelas, teks = "") => {
         const el = document.createElement(tag);
@@ -28,9 +21,8 @@ if (chat) {
     };
 
     function tampilPesan(daftar) {
-        const tanda = String(daftar.length);
-        if (tanda === terakhir) return;
-        terakhir = tanda;
+        if (daftar.length === terakhir) return;
+        terakhir = daftar.length;
 
         isi.replaceChildren();
 
@@ -47,14 +39,14 @@ if (chat) {
             );
             const balon = buat(
                 "div",
-                "max-w-[80%] rounded-2xl px-3 py-2 text-sm wrap-anywhere " +
+                "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[15px] shadow-sm wrap-anywhere " +
                     (p.saya
-                        ? "bg-biru text-white"
-                        : "border border-garis bg-white"),
+                        ? "bg-biru-tua text-white"
+                        : "border-2 border-biru/40 bg-white"),
             );
             balon.append(
                 buat("div", "", p.isi),
-                buat("div", "text-right text-[11px] opacity-70", p.jam),
+                buat("div", "text-right text-xs opacity-75", p.jam),
             );
             baris.append(balon);
             isi.append(baris);
@@ -64,36 +56,50 @@ if (chat) {
     }
 
     async function segarkan() {
-        // Chat terbuka: ambil pesan (sekaligus ditandai sudah dibaca).
-        if (!kotak.hidden) {
-            const daftar = await ambil(alamat);
-            if (daftar) tampilPesan(daftar);
-            belum = 0;
-            angka.hidden = true;
-            return;
+        // Pesan dianggap sudah dibaca hanya kalau kolom chat sedang dipakai.
+        const baca = !document.hidden && chat.contains(document.activeElement);
+
+        const respon = await fetch(baca ? `${alamat}?baca=1` : alamat, {
+            headers: { Accept: "application/json" },
+        }).catch(() => null);
+
+        if (!respon?.ok) return;
+
+        const daftar = await respon.json();
+        const jumlah = daftar.filter((p) => p.baru).length;
+
+        tampilPesan(daftar);
+
+        angka.textContent = `${jumlah} baru`;
+        angka.hidden = jumlah === 0;
+
+        // Ada pesan masuk atau baru dibaca: perbarui tulisan di atas halaman.
+        if (belum !== null && jumlah !== belum) {
+            if (jumlah > belum) ting();
+            document.dispatchEvent(new Event("chat-berubah"));
         }
 
-        // Chat tertutup: cukup hitung pesan yang belum dibaca.
-        const data = await ambil(`${alamat}/belum`);
-        if (!data) return;
+        if (belum === null && baca) {
+            document.dispatchEvent(new Event("chat-berubah"));
+        }
 
-        if (belum !== null && data.belum > belum) ting();
-        belum = data.belum;
-
-        angka.textContent = data.belum > 99 ? "99+" : data.belum;
-        angka.hidden = data.belum === 0;
+        belum = jumlah;
     }
 
-    tombol.addEventListener("click", () => {
-        kotak.hidden = false;
-        tombol.hidden = true;
-        segarkan();
-    });
+    chat.addEventListener("focusin", segarkan);
 
-    cari("tutup").addEventListener("click", () => {
-        kotak.hidden = true;
-        tombol.hidden = false;
-    });
+    // Tulisan "pesan baru" di atas diklik saat sudah di halaman ini: langsung ke chat.
+    document
+        .querySelector("[data-pesan-masuk]")
+        ?.addEventListener("click", (event) => {
+            const tujuan = new URL(event.currentTarget.href);
+
+            if (tujuan.pathname !== window.location.pathname) return;
+
+            event.preventDefault();
+            chat.scrollIntoView({ behavior: "smooth", block: "start" });
+            chat.focus({ preventScroll: true });
+        });
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -118,8 +124,12 @@ if (chat) {
         }
 
         input.value = "";
+        input.focus();
         segarkan();
     });
+
+    // Datang dari tulisan "pesan baru" di halaman lain.
+    if (window.location.hash === "#chat") chat.focus();
 
     segarkan();
     setInterval(segarkan, 5000);

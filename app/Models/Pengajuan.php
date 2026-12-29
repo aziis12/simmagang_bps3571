@@ -22,6 +22,16 @@ class Pengajuan extends Model
 
     public const HARI_BERKAS = 14;
 
+    public const JENIS = [
+        'mandiri' => 'Magang mandiri',
+        'kampus' => 'Magang kampus/sekolah',
+    ];
+
+    public function labelJenis(): string
+    {
+        return self::JENIS[$this->jenis_magang] ?? '-';
+    }
+
     /** Booking yang lewat batas unggah berkas jadi hangus, kuotanya kembali. */
     public static function hanguskanLewatBatas(): void
     {
@@ -144,6 +154,11 @@ class Pengajuan extends Model
             }
 
             $absen = $catatan->get($tanggal->toDateString());
+
+            // Yang daftar menyusul (sudah terlanjur magang) tidak dihitung alpa sebelum punya akun pengajuan.
+            if (! $absen && $this->created_at && $tanggal->lt($this->created_at->copy()->startOfDay())) {
+                continue;
+            }
             $hadir = $absen?->status === 'hadir';
 
             $rekap[] = [

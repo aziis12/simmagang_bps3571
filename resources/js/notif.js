@@ -22,6 +22,19 @@ if (panel) {
                     el.hidden = jumlah === 0;
                 });
 
+                const kotakPesan = document.querySelector("[data-pesan-masuk]");
+
+                if (kotakPesan) {
+                    kotakPesan.hidden = !data.pesan;
+
+                    if (data.pesan) {
+                        kotakPesan.href = data.pesan.link;
+                        kotakPesan.querySelector(
+                            "[data-pesan-teks]",
+                        ).textContent = data.pesan.teks;
+                    }
+                }
+
                 const baru = data.terbaru;
 
                 if (baru && baru.id > terakhir) {
@@ -39,7 +52,9 @@ if (panel) {
     }
 
     segarkan();
-    setInterval(segarkan, 20000);
+    setInterval(segarkan, 10000);
+
+    document.addEventListener("chat-berubah", segarkan);
 
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) segarkan();

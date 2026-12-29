@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notifikasi;
+use App\Models\Pesan;
 use Illuminate\Http\Request;
 
 class NotifikasiController extends Controller
@@ -34,6 +35,9 @@ class NotifikasiController extends Controller
 
     public function hitung(Request $request)
     {
-        return response()->json(Notifikasi::hitungBadge($request->user()));
+        $data = Notifikasi::hitungBadge($request->user());
+        $data['pesan'] = Pesan::ringkasanBaru($request->user());
+
+        return response()->json($data);
     }
 }
