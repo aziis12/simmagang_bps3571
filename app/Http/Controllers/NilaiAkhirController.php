@@ -69,6 +69,26 @@ class NilaiAkhirController extends Controller
         return Storage::disk('local')->download($path, $judul.' - '.$nama.'.'.pathinfo($path, PATHINFO_EXTENSION));
     }
 
+    public function pratinjau(Request $request, Pengajuan $pengajuan, string $jenis)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+
+        $path = $jenis === 'rubrik' ? $pengajuan->file_rubrik : $pengajuan->file_nilai_akhir;
+
+        abort_unless(
+            $path && strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf'
+                && Storage::disk('local')->exists($path),
+            404
+        );
+
+        $judul = $jenis === 'rubrik' ? 'Rubrik' : 'Nilai Akhir';
+        $nama = trim(preg_replace('/[^\pL\pN ]+/u', ' ', $pengajuan->user->name));
+
+        return Storage::disk('local')->response($path, $judul.' - '.$nama.'.pdf', [
+            'Content-Disposition' => 'inline; filename="'.$judul.' - '.$nama.'.pdf"',
+        ]);
+    }
+
     /** Admin mengunggah template penilaian kantor. */
     public function unggahTemplate(Request $request)
     {

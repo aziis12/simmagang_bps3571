@@ -11,8 +11,10 @@
         {{ $ringkasan['jam'] }} jam dari {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi.
     </p>
 
-    <form method="GET" class="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+    <form method="GET" class="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
         <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
+        <input type="date" name="dari" value="{{ request()->query('dari') }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $bulanAkhir->copy()->endOfMonth()->min(today())->format('Y-m-d') }}" aria-label="Tanggal mulai" class="{{ $kotak }}">
+        <input type="date" name="sampai" value="{{ request()->query('sampai') }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $bulanAkhir->copy()->endOfMonth()->min(today())->format('Y-m-d') }}" aria-label="Tanggal akhir" class="{{ $kotak }}">
         <select name="pegawai" aria-label="Pemberi tugas" class="{{ $kotak }}">
             <option value="">Semua pemberi tugas</option>
             @foreach ($daftarPegawai as $orang)
@@ -23,7 +25,7 @@
     </form>
 
     <div class="mt-3 flex flex-wrap gap-2">
-        <x-tombol gaya="garis" kecil :href="route('admin.logbook', ['bulan' => $bulan->format('Y-m')])">Kembali</x-tombol>
+        <x-tombol gaya="garis" kecil :href="route('admin.logbook', ['bulan' => $bulan->format('Y-m'), 'dari' => request()->query('dari'), 'sampai' => request()->query('sampai')])">Kembali</x-tombol>
         <x-tombol kecil :href="route('admin.laporan.logbook', ['pengajuan' => $pengajuan->id, 'bulan' => $bulan->format('Y-m'), 'pratinjau' => 1])">Pratinjau PDF</x-tombol>
     </div>
 </x-kartu>

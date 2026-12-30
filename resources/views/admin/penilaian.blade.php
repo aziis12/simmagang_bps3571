@@ -18,6 +18,8 @@
     <x-statistik gaya="ubin" warna="biru" label="Rata-rata" :angka="$rata" />
 </div>
 
+<p class="mb-2 text-xs text-abu">Berkas PDF dapat dipratinjau di browser. Berkas Word tersedia melalui tombol unduh.</p>
+
 <x-kartu judul="Semua peserta">
     @forelse ($daftar as $item)
         @php($p = $item->pengajuan)
@@ -28,10 +30,14 @@
                 <div class="min-w-0 flex-1">
                     <strong class="block truncate">{{ $p->user->name }}</strong>
                     <small class="block truncate text-abu">Pembimbing: {{ $p->pembimbing?->nama ?? '-' }}</small>
-                    <small class="block text-abu">Logbook {{ $r['terisi'] }}/{{ $r['wajib'] }} hari ({{ $r['label'] }})</small>
+                    <small class="block text-abu">
+                        Rekap logbook: {{ $r['jam'] }} jam, {{ $r['kegiatan'] }} kegiatan,
+                        {{ $r['terisi'] }}/{{ $r['wajib'] }} hari,
+                        {{ $r['persen'] !== null ? $r['persen'].'% ' : '' }}{{ $r['label'] }}
+                    </small>
                 </div>
                 @if ($item->penilaian)
-                    <x-status jenis="disetujui">Nilai {{ $item->penilaian->nilai }}</x-status>
+                    <x-status jenis="disetujui">Nilai logbook {{ $item->penilaian->nilai }}/100</x-status>
                 @else
                     <x-status jenis="menunggu">Belum dinilai</x-status>
                 @endif
@@ -44,10 +50,16 @@
             <div class="mt-2 flex flex-wrap gap-2">
                 <x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', [$p, 'bulan' => $bulan->format('Y-m')])">Lihat logbook</x-tombol>
                 @if ($p->file_rubrik)
-                    <x-tombol gaya="garis" kecil :href="route('nilai-akhir.unduh', [$p, 'rubrik'])">Rubrik kampus</x-tombol>
+                    @if (strtolower(pathinfo($p->file_rubrik, PATHINFO_EXTENSION)) === 'pdf')
+                        <x-tombol gaya="garis" kecil :href="route('nilai-akhir.pratinjau', [$p, 'rubrik'])" target="_blank">Pratinjau rubrik</x-tombol>
+                    @endif
+                    <x-tombol gaya="garis" kecil :href="route('nilai-akhir.unduh', [$p, 'rubrik'])">Unduh rubrik kampus</x-tombol>
                 @endif
                 @if ($p->file_nilai_akhir)
-                    <x-tombol kecil :href="route('nilai-akhir.unduh', [$p, 'hasil'])">Nilai akhir</x-tombol>
+                    @if (strtolower(pathinfo($p->file_nilai_akhir, PATHINFO_EXTENSION)) === 'pdf')
+                        <x-tombol gaya="garis" kecil :href="route('nilai-akhir.pratinjau', [$p, 'hasil'])" target="_blank">Pratinjau nilai akhir</x-tombol>
+                    @endif
+                    <x-tombol kecil :href="route('nilai-akhir.unduh', [$p, 'hasil'])">Unduh nilai akhir</x-tombol>
                 @endif
             </div>
         </div>

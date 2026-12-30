@@ -5,12 +5,9 @@
 
 @section('konten')
 @php
-    $bulan = request()->query('bulan');
-    $bulan = is_string($bulan) && preg_match('/^\d{4}-\d{2}$/', $bulan) ? $bulan : '';
     $pemberi = (int) request()->query('pemberi');
     $daftarPemberi = $daftar->pluck('pegawai')->filter()->unique('id')->sortBy('nama');
     $tersaring = $daftar
-        ->filter(fn ($item) => ! $bulan || $item->tanggal->format('Y-m') === $bulan)
         ->filter(fn ($item) => ! $pemberi || (int) $item->pegawai_id === $pemberi);
 @endphp
 
@@ -66,9 +63,13 @@
 @endif
 
 <x-kartu :judul="'Daftar logbook ('.$tersaring->count().')'">
-    <form method="GET" class="mb-3 flex flex-wrap gap-2">
-        <input type="month" name="bulan" value="{{ $bulan }}" aria-label="Bulan"
-            class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+    <form method="GET" class="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan"
+            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
+        <input type="date" name="dari" value="{{ $dari }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal mulai"
+            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
+        <input type="date" name="sampai" value="{{ $sampai }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal akhir"
+            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
         <select name="pemberi" aria-label="Pemberi tugas" class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
             <option value="">Semua pemberi tugas</option>
             @foreach ($daftarPemberi as $orang)
@@ -76,10 +77,18 @@
             @endforeach
         </select>
         <x-tombol>Terapkan</x-tombol>
-        @if ($bulan || $pemberi)
+        @if ($dari || $sampai || $pemberi || request()->query('bulan'))
             <x-tombol gaya="garis" :href="route('mahasiswa.logbook')">Reset</x-tombol>
         @endif
     </form>
+
+    <p class="mb-2 text-xs text-abu">Rekap bulanan {{ $bulan->locale('id')->translatedFormat('F Y') }}.</p>
+    <div class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <x-statistik gaya="ubin" warna="biru" label="Total jam" :angka="$ringkasan['jam']" />
+        <x-statistik gaya="ubin" warna="hijau" label="Kegiatan" :angka="$ringkasan['kegiatan']" />
+        <x-statistik gaya="ubin" warna="kuning" label="Hari terisi" :angka="$ringkasan['terisi'].'/'.$ringkasan['wajib']" />
+        <x-statistik gaya="ubin" warna="biru" label="Keaktifan" :angka="$ringkasan['persen'] !== null ? $ringkasan['persen'].'% '.$ringkasan['label'] : $ringkasan['label']" />
+    </div>
 
     <x-tabel>
         <thead>
@@ -97,7 +106,7 @@
                             -
                         @else
                             <div class="flex gap-2">
-                                <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook', ['ubah' => $item->id])">Ubah</x-tombol>
+                                <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook', ['ubah' => $item->id, 'bulan' => $item->tanggal->format('Y-m')])">Ubah</x-tombol>
                                 <form method="POST" action="{{ route('mahasiswa.logbook.hapus', $item) }}" onsubmit="return confirm('Hapus kegiatan ini?')">
                                     @csrf
                                     @method('DELETE')

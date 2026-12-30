@@ -5,9 +5,10 @@
 
 @push('gaya')
 <style>
-    .kartu-angka { --w: #0a6c9f; --m: #e6f4fb; transition: background-color .2s, border-color .2s; }
+    .kartu-angka { --w: #0a6c9f; --m: #e6f4fb; min-height: 104px; transition: background-color .2s, border-color .2s, transform .2s; }
+    .kartu-angka:hover { transform: translateY(-2px); }
     .kartu-angka[aria-pressed="true"] { border-color: var(--w); background: var(--m); box-shadow: 0 0 0 1px var(--w); }
-    .ikon-angka { color: var(--w); }
+    .ikon-angka { color: var(--w); background: var(--m); }
     .batang { transition: background-color .2s; }
     .batang:hover, .batang[aria-pressed="true"] { background: #e6f4fb; }
     .tumpuk { display: flex; flex-direction: column; justify-content: flex-end; height: 100px; max-width: 28px; margin: 4px auto; border-radius: 8px; background: #f1f6f9; overflow: hidden; }
@@ -54,16 +55,18 @@
     <x-tombol gaya="garis" kecil :href="route('admin.dashboard', ['tahun' => $tahun + 1])" aria-label="Tahun berikutnya"><i class="bi bi-chevron-right"></i></x-tombol>
 </div>
 
-<div class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+<div class="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
     @foreach ($kartu as $kunci => [$label, $ikon, $warna, $muda])
         <button type="button" data-pilih="{{ $kunci }}" data-judul="{{ $label }}"
-            class="kartu-angka min-w-0 cursor-pointer rounded-xl border border-garis bg-white px-3 py-2 text-left"
+            class="kartu-angka flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-garis bg-white px-4 py-3 text-left shadow-sm"
             style="--w: {{ $warna }}; --m: {{ $muda }}">
-            <span class="flex items-center justify-between gap-2">
-                <strong class="text-2xl leading-tight">{{ $jumlah[$kunci] }}</strong>
-                <i class="ikon-angka bi bi-{{ $ikon }}"></i>
+            <span class="min-w-0">
+                <strong class="block text-3xl leading-tight">{{ $jumlah[$kunci] }}</strong>
+                <span class="mt-1 block text-sm font-bold">{{ $label }}</span>
             </span>
-            <span class="block truncate text-xs font-bold">{{ $label }}</span>
+            <span class="ikon-angka grid size-12 flex-none place-items-center rounded-2xl text-xl">
+                <i class="bi bi-{{ $ikon }}"></i>
+            </span>
         </button>
     @endforeach
 </div>
@@ -97,27 +100,34 @@
             class="w-full rounded-full border border-garis bg-latar px-4 py-2 md:w-64">
     </div>
 
-    @foreach ($daftar as $item)
-        @php($p = $item->p)
-        <a href="{{ route('admin.pengajuan.show', $p) }}" data-grup="{{ implode(' ', $item->grup) }}"
-            data-cari="{{ mb_strtolower($p->user->name.' '.$p->user->profil?->universitas) }}"
-            class="baris flex items-center gap-3 rounded-xl border-t border-garis px-2 py-2 text-sm">
-            <x-avatar :user="$p->user" ukuran="size-9" />
-            <span class="min-w-0 flex-1">
-                <strong class="block truncate">{{ $p->user->name }}</strong>
-                <small class="block truncate text-abu">{{ $p->user->profil?->universitas }}</small>
-                <small class="block">{{ $tgl($p->tanggal_mulai) }} sampai {{ $tgl($p->tanggal_selesai) }}</small>
-                @if ($p->status === 'booking' && $p->batas_berkas)
-                    <small class="block text-amber-700">Belum unggah berkas, batas {{ $tgl($p->batas_berkas) }}</small>
-                @elseif ($p->status === 'dibatalkan')
-                    <small class="block text-red-700">{{ $p->alasan_batal }}</small>
-                @elseif ($p->status === 'ditolak')
-                    <small class="block text-red-700">{{ $p->catatan_admin }}</small>
-                @endif
-            </span>
-            <x-status :jenis="$p->labelStatus()" />
-        </a>
-    @endforeach
+    <x-tabel>
+        <thead>
+            <tr><th>Mahasiswa / Sekolah atau Universitas</th><th>Periode</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach ($daftar as $item)
+                @php($p = $item->p)
+                <tr class="baris" data-grup="{{ implode(' ', $item->grup) }}"
+                    data-cari="{{ mb_strtolower($p->user->name.' '.$p->user->profil?->universitas) }}">
+                    <td>
+                        <a href="{{ route('admin.pengajuan.show', $p) }}" class="font-bold text-biru hover:underline">{{ $p->user->name }}</a>
+                        <small class="block text-abu">{{ $p->user->profil?->universitas ?: 'Sekolah/universitas belum diisi' }}</small>
+                    </td>
+                    <td class="whitespace-nowrap">{{ $tgl($p->tanggal_mulai) }} – {{ $tgl($p->tanggal_selesai) }}</td>
+                    <td>
+                        <x-status :jenis="$p->labelStatus()" />
+                        @if ($p->status === 'booking' && $p->batas_berkas)
+                            <small class="mt-1 block text-amber-700">Belum unggah berkas, batas {{ $tgl($p->batas_berkas) }}</small>
+                        @elseif ($p->status === 'dibatalkan')
+                            <small class="mt-1 block text-red-700">{{ $p->alasan_batal }}</small>
+                        @elseif ($p->status === 'ditolak')
+                            <small class="mt-1 block text-red-700">{{ $p->catatan_admin }}</small>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </x-tabel>
 
     <p id="kosong" class="py-6 text-center text-sm text-abu" hidden>Tidak ada data.</p>
 </x-kartu>

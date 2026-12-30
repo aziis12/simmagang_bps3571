@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/{mahasiswa}', [ChatController::class, 'pesan'])->name('chat.pesan');
     Route::post('/chat/{mahasiswa}', [ChatController::class, 'kirim'])->name('chat.kirim')->middleware('throttle:30,1,chat');
     Route::get('/nilai-akhir/template', [NilaiAkhirController::class, 'template'])->name('nilai-akhir.template');
+    Route::get('/nilai-akhir/{pengajuan}/{jenis}/pratinjau', [NilaiAkhirController::class, 'pratinjau'])->name('nilai-akhir.pratinjau')->whereIn('jenis', ['rubrik', 'hasil']);
     Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'unduh'])->name('nilai-akhir.unduh')->whereIn('jenis', ['rubrik', 'hasil']);
 
     Route::middleware('role:pembimbing')->prefix('pembimbing')->name('pembimbing.')->group(function () {
@@ -154,7 +155,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/sertifikat', [AdminSertifikat::class, 'index'])->name('sertifikat');
         Route::post('/sertifikat/{pengajuan}', [AdminSertifikat::class, 'simpan'])->name('sertifikat.simpan');
-        Route::get('/sertifikat/{pengajuan}/lihat', [AdminSertifikat::class, 'unduh'])->name('sertifikat.unduh');
+        Route::get('/sertifikat/{pengajuan}/lihat', [AdminSertifikat::class, 'pratinjau'])->name('sertifikat.pratinjau');
+        Route::get('/sertifikat/{pengajuan}/unduh', [AdminSertifikat::class, 'unduh'])->name('sertifikat.unduh');
         Route::delete('/sertifikat/{pengajuan}', [AdminSertifikat::class, 'hapus'])->name('sertifikat.hapus');
 
         Route::get('/kuesioner', [KuesionerController::class, 'index'])->name('kuesioner');

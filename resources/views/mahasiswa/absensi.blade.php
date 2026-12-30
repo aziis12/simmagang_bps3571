@@ -20,12 +20,7 @@
         'hadir' => 'Hadir', 'terlambat' => 'Terlambat', 'cepat' => 'Pulang cepat',
         'sakit' => 'Sakit', 'izin' => 'Izin', 'alpa' => 'Alpa',
     ];
-    $bulan = request()->query('bulan');
-    $bulan = is_string($bulan) && preg_match('/^\d{4}-\d{2}$/', $bulan) ? $bulan : '';
-    $status = request()->query('status');
-    $status = is_string($status) && isset($pilihanStatus[$status]) ? $status : '';
-
-    $perBulan = collect($rekap)->filter(fn ($b) => ! $bulan || $b['tanggal']->format('Y-m') === $bulan);
+    $perBulan = collect($rekap);
     $tersaring = $perBulan->filter(fn ($b) => match ($status) {
         '' => true,
         'terlambat' => $b['masuk'] === 'terlambat',
@@ -128,9 +123,11 @@
 </x-kartu>
 
 <x-kartu judul="Riwayat">
-    <form method="GET" class="mb-3 flex flex-wrap gap-2">
-        <input type="month" name="bulan" value="{{ $bulan }}" aria-label="Bulan"
-            class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+    <form method="GET" class="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <input type="date" name="dari" value="{{ $dari }}" aria-label="Tanggal mulai"
+            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
+        <input type="date" name="sampai" value="{{ $sampai }}" aria-label="Tanggal akhir"
+            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
         <select name="status" aria-label="Status" class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
             <option value="">Semua status</option>
             @foreach ($pilihanStatus as $nilai => $nama)
@@ -138,7 +135,7 @@
             @endforeach
         </select>
         <x-tombol>Terapkan</x-tombol>
-        @if ($bulan || $status)
+        @if ($dari || $sampai || $status)
             <x-tombol gaya="garis" :href="route('mahasiswa.absensi')">Reset</x-tombol>
         @endif
     </form>

@@ -7,8 +7,10 @@
 @php($kotak = 'min-h-11 rounded-xl border border-garis bg-white px-3 py-2 text-base')
 
 <x-kartu>
-    <form method="GET" class="grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]">
+    <form method="GET" class="grid gap-2 md:grid-cols-3 xl:grid-cols-6">
         <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" max="{{ today()->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
+        <input type="date" name="dari" value="{{ $dari }}" aria-label="Tanggal mulai" class="{{ $kotak }}">
+        <input type="date" name="sampai" value="{{ $sampai }}" aria-label="Tanggal akhir" class="{{ $kotak }}">
         <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau kampus" class="{{ $kotak }}">
         <select name="tingkat" aria-label="Keaktifan" class="{{ $kotak }}">
             <option value="">Semua keaktifan</option>
@@ -44,7 +46,7 @@
                             {{ $r['persen'] !== null ? $r['persen'].'% ' : '' }}{{ $r['label'] }}
                         </span>
                     </td>
-                    <td><x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', [$item->pengajuan, 'bulan' => $bulan->format('Y-m')])">Detail</x-tombol></td>
+                    <td><x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', [$item->pengajuan, 'bulan' => $bulan->format('Y-m'), 'dari' => $dari, 'sampai' => $sampai])">Detail</x-tombol></td>
                 </tr>
             @empty
                 <tr><td colspan="6">Tidak ada peserta pada filter ini.</td></tr>

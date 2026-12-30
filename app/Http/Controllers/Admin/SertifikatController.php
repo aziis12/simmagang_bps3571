@@ -61,13 +61,27 @@ class SertifikatController extends Controller
         return back()->with('sukses', 'Sertifikat tersimpan.');
     }
 
-    public function unduh(Pengajuan $pengajuan)
+    public function pratinjau(Pengajuan $pengajuan)
     {
         $file = Sertifikat::where('pengajuan_id', $pengajuan->id)->value('file');
 
         abort_unless($file && Storage::disk('local')->exists($file), 404);
 
         return Storage::disk('local')->response($file);
+    }
+
+    public function unduh(Pengajuan $pengajuan)
+    {
+        $file = Sertifikat::where('pengajuan_id', $pengajuan->id)->value('file');
+
+        abort_unless($file && Storage::disk('local')->exists($file), 404);
+
+        $nama = trim(preg_replace('/[^\pL\pN ]+/u', ' ', $pengajuan->user->name));
+
+        return Storage::disk('local')->download(
+            $file,
+            'Sertifikat - '.$nama.'.'.strtolower(pathinfo($file, PATHINFO_EXTENSION))
+        );
     }
 
     public function hapus(Pengajuan $pengajuan)

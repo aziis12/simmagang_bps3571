@@ -14,15 +14,34 @@ class AbsensiController extends Controller
 {
     public function index(Request $request)
     {
+        $data = $request->validate([
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date|after_or_equal:dari',
+            'status' => 'nullable|in:hadir,terlambat,cepat,sakit,izin,alpa',
+        ]);
+
         $pengajuan = $this->magang($request);
         $aturan = $pengajuan->periode;
         $hariIni = $pengajuan->absensi()->whereDate('tanggal', today())->first();
         $hariKerja = Absensi::hariKerja(today());
         $bolehPulang = now()->format('H:i') >= substr($aturan->buka_pulang, 0, 5);
-        $rekap = $pengajuan->rekapAbsensi();
+        $rekap = collect($pengajuan->rekapAbsensi())
+            ->when($data['dari'] ?? null, fn ($daftar, $tanggal) => $daftar->filter(
+                fn ($baris) => $baris['tanggal']->toDateString() >= $tanggal
+            ))
+            ->when($data['sampai'] ?? null, fn ($daftar, $tanggal) => $daftar->filter(
+                fn ($baris) => $baris['tanggal']->toDateString() <= $tanggal
+            ))
+            ->values()
+            ->all();
+        $dari = $data['dari'] ?? '';
+        $sampai = $data['sampai'] ?? '';
+        $status = $data['status'] ?? '';
         $wfa = JadwalWfa::aktif();
 
-        return view('mahasiswa.absensi', compact('aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap', 'wfa'));
+        return view('mahasiswa.absensi', compact(
+            'aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap', 'dari', 'sampai', 'status', 'wfa'
+        ));
     }
 
     public function masuk(Request $request)

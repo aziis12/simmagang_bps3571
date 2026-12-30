@@ -16,15 +16,36 @@ class LogbookController extends Controller
 {
     public function index(Request $request)
     {
+        $data = $request->validate([
+            'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date|after_or_equal:dari',
+        ]);
+
         $pengajuan = $this->magang($request);
         $halangan = $this->halangan($pengajuan);
+        $pengajuan->load(['absensi', 'logbook.pegawai']);
 
-        $daftar = $pengajuan->logbook()
-            ->with('pegawai')
-            ->orderByDesc('tanggal')
-            ->orderBy('jam_mulai')
-            ->orderBy('id')
-            ->get();
+        $bulanAwal = $pengajuan->tanggal_mulai->copy()->startOfMonth();
+        $bulanAkhir = $pengajuan->tanggal_selesai->copy()->min(today())->startOfMonth();
+        $bulan = isset($data['bulan'])
+            ? Carbon::createFromFormat('!Y-m', $data['bulan'])
+            : today()->startOfMonth();
+        $bulan = $bulan->max($bulanAwal)->min($bulanAkhir);
+        $ringkasan = $pengajuan->ringkasanLogbook($bulan);
+        $semuaLogbook = $pengajuan->logbook;
+        $dari = $data['dari'] ?? '';
+        $sampai = $data['sampai'] ?? '';
+        $daftar = $semuaLogbook
+            ->filter(fn ($item) => $item->tanggal->isSameMonth($bulan))
+            ->when($dari, fn ($isi, $tanggal) => $isi->filter(
+                fn ($item) => $item->tanggal->toDateString() >= $tanggal
+            ))
+            ->when($sampai, fn ($isi, $tanggal) => $isi->filter(
+                fn ($item) => $item->tanggal->toDateString() <= $tanggal
+            ))
+            ->sortBy([['tanggal', 'desc'], ['jam_mulai', 'asc'], ['id', 'asc']])
+            ->values();
 
         // ?ubah=ID mengisi form dengan kegiatan yang mau diperbaiki.
         $diubah = $halangan === null ? $daftar->firstWhere('id', (int) $request->query('ubah')) : null;
@@ -35,14 +56,15 @@ class LogbookController extends Controller
             ->get();
 
         // Jam mulai kegiatan baru melanjutkan jam selesai kegiatan terakhir hari ini.
-        $hariIni = $daftar->filter(fn ($item) => $item->tanggal->isToday());
+        $hariIni = $semuaLogbook->filter(fn ($item) => $item->tanggal->isToday());
         $jamLanjut = substr((string) $hariIni->max('jam_selesai'), 0, 5);
 
         $tanggalAwal = $pengajuan->tanggal_mulai->toDateString();
         $tanggalAkhir = $pengajuan->tanggal_selesai->copy()->min(today())->toDateString();
 
         return view('mahasiswa.logbook', compact(
-            'daftar', 'halangan', 'diubah', 'pegawai', 'jamLanjut', 'tanggalAwal', 'tanggalAkhir'
+            'daftar', 'halangan', 'diubah', 'pegawai', 'jamLanjut', 'tanggalAwal', 'tanggalAkhir',
+            'bulan', 'bulanAwal', 'bulanAkhir', 'ringkasan', 'dari', 'sampai'
         ));
     }
 

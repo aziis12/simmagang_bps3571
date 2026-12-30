@@ -15,6 +15,8 @@ class LogbookController extends Controller
             'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
             'cari' => 'nullable|string|max:100',
             'tingkat' => 'nullable|in:Rajin,Cukup,Kurang,Belum dinilai',
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date|after_or_equal:dari',
         ]);
 
         $bulan = $request->query('bulan')
@@ -22,18 +24,23 @@ class LogbookController extends Controller
             : today()->startOfMonth();
         $cari = trim((string) $request->query('cari'));
         $tingkat = (string) $request->query('tingkat');
+        $dari = $request->query('dari');
+        $sampai = $request->query('sampai');
 
         $daftar = Pengajuan::pesertaBulan($bulan)
             ->map(fn ($item) => (object) [
                 'pengajuan' => $item,
                 'ringkasan' => $item->ringkasanLogbook($bulan),
             ])
-            ->filter(fn ($d) => ($cari === '' || str_contains(
+            ->filter(fn ($d) => (! $dari && ! $sampai || $d->pengajuan->logbookBulan($bulan)->contains(
+                fn ($item) => (! $dari || $item->tanggal->toDateString() >= $dari)
+                    && (! $sampai || $item->tanggal->toDateString() <= $sampai)
+            )) && ($cari === '' || str_contains(
                 mb_strtolower($d->pengajuan->user->name.' '.$d->pengajuan->user->profil?->universitas),
                 mb_strtolower($cari)
             )) && ($tingkat === '' || $d->ringkasan['label'] === $tingkat));
 
-        return view('admin.logbook', compact('daftar', 'bulan', 'cari', 'tingkat'));
+        return view('admin.logbook', compact('daftar', 'bulan', 'cari', 'tingkat', 'dari', 'sampai'));
     }
 
     public function show(Request $request, Pengajuan $pengajuan)
@@ -41,6 +48,8 @@ class LogbookController extends Controller
         $request->validate([
             'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
             'pegawai' => 'nullable|integer',
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date|after_or_equal:dari',
         ]);
 
         abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
@@ -67,6 +76,12 @@ class LogbookController extends Controller
         $pegawai = (int) $request->query('pegawai');
 
         $harian = $logbook
+            ->when($request->query('dari'), fn ($isi, $tanggal) => $isi->filter(
+                fn ($item) => $item->tanggal->toDateString() >= $tanggal
+            ))
+            ->when($request->query('sampai'), fn ($isi, $tanggal) => $isi->filter(
+                fn ($item) => $item->tanggal->toDateString() <= $tanggal
+            ))
             ->when($pegawai, fn ($isi) => $isi->where('pegawai_id', $pegawai))
             ->groupBy(fn ($item) => $item->tanggal->toDateString())
             ->sortKeysDesc();
