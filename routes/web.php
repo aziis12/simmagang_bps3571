@@ -4,11 +4,14 @@ use App\Http\Controllers\Admin\AbsensiController as AdminAbsensi;
 use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\KalenderController;
+use App\Http\Controllers\Admin\KuesionerController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
 use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\Admin\PenilaianController as AdminPenilaian;
+use App\Http\Controllers\Admin\SertifikatController as AdminSertifikat;
 use App\Http\Controllers\Admin\SitusController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
@@ -19,13 +22,13 @@ use App\Http\Controllers\Mahasiswa\BatalController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
 use App\Http\Controllers\Mahasiswa\LogbookController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
+use App\Http\Controllers\Mahasiswa\PenilaianController as MahasiswaPenilaian;
 use App\Http\Controllers\Mahasiswa\ProfilController;
+use App\Http\Controllers\Mahasiswa\SertifikatController as MahasiswaSertifikat;
+use App\Http\Controllers\NilaiAkhirController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PembimbingController;
-use App\Http\Controllers\Admin\PenilaianController as AdminPenilaian;
-use App\Http\Controllers\Mahasiswa\PenilaianController as MahasiswaPenilaian;
-use App\Http\Controllers\NilaiAkhirController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -106,6 +109,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/penilaian', [MahasiswaPenilaian::class, 'index'])->name('penilaian');
 
+        Route::get('/sertifikat', [MahasiswaSertifikat::class, 'index'])->name('sertifikat');
+        Route::post('/sertifikat/kuesioner', [MahasiswaSertifikat::class, 'kuesioner'])->name('sertifikat.kuesioner');
+        Route::get('/sertifikat/unduh', [MahasiswaSertifikat::class, 'unduh'])->name('sertifikat.unduh');
+
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');
         Route::put('/logbook/{logbook}', [LogbookController::class, 'ubah'])->name('logbook.ubah');
@@ -125,6 +132,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'update'])->name('pengajuan.update');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [AdminPengajuan::class, 'loa'])->name('pengajuan.loa');
+        Route::put('/pengajuan/{pengajuan}/pembimbing', [AdminPengajuan::class, 'pembimbing'])->name('pengajuan.pembimbing');
 
         Route::post('/template-nilai', [NilaiAkhirController::class, 'unggahTemplate'])->name('template-nilai');
 
@@ -144,6 +152,16 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/penilaian', [AdminPenilaian::class, 'index'])->name('penilaian');
 
+        Route::get('/sertifikat', [AdminSertifikat::class, 'index'])->name('sertifikat');
+        Route::post('/sertifikat/{pengajuan}', [AdminSertifikat::class, 'simpan'])->name('sertifikat.simpan');
+        Route::get('/sertifikat/{pengajuan}/lihat', [AdminSertifikat::class, 'unduh'])->name('sertifikat.unduh');
+        Route::delete('/sertifikat/{pengajuan}', [AdminSertifikat::class, 'hapus'])->name('sertifikat.hapus');
+
+        Route::get('/kuesioner', [KuesionerController::class, 'index'])->name('kuesioner');
+        Route::post('/kuesioner', [KuesionerController::class, 'simpan'])->name('kuesioner.simpan');
+        Route::put('/kuesioner/{pertanyaan}', [KuesionerController::class, 'ubah'])->name('kuesioner.ubah');
+        Route::delete('/kuesioner/{pertanyaan}', [KuesionerController::class, 'hapus'])->name('kuesioner.hapus');
+
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
         Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
 
@@ -161,7 +179,5 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender');
         Route::post('/kalender', [KalenderController::class, 'simpan'])->name('kalender.simpan');
-
-        Route::put('/pengajuan/{pengajuan}/pembimbing', [AdminPengajuan::class, 'pembimbing'])->name('pengajuan.pembimbing');
     });
 });

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Notifikasi;
+use App\Models\Sertifikat;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +18,10 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer(['layouts.admin', 'layouts.mahasiswa'], function ($view) {
             $user = auth()->user();
+
+            if ($user->role === 'admin') {
+                Sertifikat::ingatkanAdmin();
+            }
 
             $user->notifikasi()
                 ->whereNull('dibaca_pada')

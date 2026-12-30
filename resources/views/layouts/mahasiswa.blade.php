@@ -20,6 +20,7 @@
             @endif
             @if ($diterima)
                 <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu>
+                <x-menu ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu>
             @endif
             <x-menu ke="mahasiswa.profil" ikon="person">Profil</x-menu>
         </nav>
@@ -53,8 +54,10 @@
         @endif
         @if ($diterima)
             <x-menu-bawah ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu-bawah>
+            <x-menu-bawah ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu-bawah>
+        @else
+            <x-menu-bawah ke="mahasiswa.profil" ikon="person">Profil</x-menu-bawah>
         @endif
-        <x-menu-bawah ke="mahasiswa.profil" ikon="person">Profil</x-menu-bawah>
     </nav>
 </div>
 @endsection

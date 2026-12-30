@@ -12,7 +12,7 @@
                 <span class="text-abu">sampai</span>
                 @if ($absen->jam_pulang)
                     <span @class(['font-semibold', 'text-amber-700' => $baris['pulang'] === 'cepat'])>{{ substr($absen->jam_pulang, 0, 5) }}</span>
-                @elseif ($baris['pulang'] === 'tidak_absen')
+                @elseif ($baris['pulang'] === 'cepat')
                     <span class="font-semibold text-red-700">tanpa pulang</span>
                 @else
                     <span class="text-abu">belum pulang</span>

@@ -36,13 +36,12 @@
     <div class="flex flex-wrap gap-2">
         <x-status jenis="hadir">Hadir: {{ $ringkasan['hadir'] }}</x-status>
         <x-status jenis="terlambat">Terlambat masuk: {{ $ringkasan['terlambat'] }}</x-status>
-        <x-status jenis="cepat">Pulang cepat: {{ $ringkasan['pulang_cepat'] }}</x-status>
-        <x-status jenis="tidak_absen">Tanpa presensi pulang: {{ $ringkasan['tanpa_pulang'] }}</x-status>
+        <x-status jenis="cepat">Pulang sebelum waktunya: {{ $ringkasan['pulang_cepat'] }}</x-status>
         <x-status jenis="sakit">Sakit: {{ $ringkasan['sakit'] }}</x-status>
         <x-status jenis="izin">Izin: {{ $ringkasan['izin'] }}</x-status>
         <x-status jenis="alpa">Alpa: {{ $ringkasan['alpa'] }}</x-status>
     </div>
-    <p class="mt-2 text-xs text-abu">Hadir sudah termasuk yang terlambat masuk atau pulang cepat.</p>
+    <p class="mt-2 text-xs text-abu">Hadir sudah termasuk yang terlambat masuk atau pulang sebelum waktunya. Tidak presensi pulang dihitung pulang sebelum waktunya.</p>
 </x-kartu>
 
 <x-kartu judul="Presensi harian">

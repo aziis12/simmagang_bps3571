@@ -30,8 +30,9 @@
         @if ($absen->{"alasan_$waktu"})
             <br><small class="text-abu">Alasan: {{ $absen->{"alasan_$waktu"} }}</small>
         @endif
-    @elseif ($waktu === 'pulang' && $absen?->statusPulang() === 'tidak_absen')
-        <x-status jenis="tidak_absen" />
+    @elseif ($waktu === 'pulang' && $absen?->statusPulang() === 'cepat')
+        <x-status jenis="cepat" />
+        <br><small class="text-abu">Tidak presensi pulang</small>
     @else
         -
     @endif

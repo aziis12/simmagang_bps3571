@@ -25,10 +25,10 @@
             <th rowspan="2" style="width: 4%">No</th>
             <th rowspan="2" style="width: 28%">Nama</th>
             <th rowspan="2" style="width: 20%">NIM</th>
-            <th colspan="8">Rekap</th>
+            <th colspan="7">Rekap</th>
         </tr>
         <tr>
-            @foreach (['HK', 'HD', 'TL', 'PSW', 'TAP', 'SKT', 'IZN', 'A'] as $kode)
+            @foreach (['HK', 'HD', 'TL', 'PSW', 'SKT', 'IZN', 'A'] as $kode)
                 <th style="width: 6%">{{ $kode }}</th>
             @endforeach
         </tr>
@@ -39,20 +39,20 @@
                 <td>{{ $loop->iteration }}</td>
                 <td class="nama">{{ $p['nama'] }}</td>
                 <td>{{ $p['nim'] }}</td>
-                @foreach ($p['total'] as $jumlah)
+                @foreach (collect($p['total'])->except('TAP') as $jumlah)
                     <td>{{ $jumlah }}</td>
                 @endforeach
             </tr>
         @endforeach
 
         @if ($peserta->isEmpty())
-            <tr><td colspan="11">Tidak ada peserta magang pada bulan ini.</td></tr>
+            <tr><td colspan="10">Tidak ada peserta magang pada bulan ini.</td></tr>
         @endif
     </tbody>
 </table>
 
 <p class="ket">
-    HK: hari kerja, HD: hadir, TL: terlambat, PSW: pulang sebelum waktunya, TAP: tidak presensi pulang,<br>
+    HK: hari kerja, HD: hadir, TL: terlambat, PSW: pulang sebelum waktunya (termasuk tidak presensi pulang),<br>
     SKT: sakit, IZN: izin, A: alpa.
 </p>
 </body>

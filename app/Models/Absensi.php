@@ -25,8 +25,8 @@ class Absensi extends Model
     }
 
     /**
-     * normal / cepat bila sudah pulang, tidak_absen bila hari sudah lewat tanpa absen pulang,
-     * null bila belum waktunya atau tidak masuk.
+     * normal / cepat. Hari yang sudah lewat tanpa presensi pulang dianggap pulang sebelum waktunya.
+     * Null bila belum waktunya atau tidak masuk.
      */
     public function statusPulang()
     {
@@ -38,7 +38,7 @@ class Absensi extends Model
             return $this->status_pulang ?? 'normal';
         }
 
-        return $this->tanggal->lt(today()) ? 'tidak_absen' : null;
+        return $this->tanggal->lt(today()) ? 'cepat' : null;
     }
 
     public function labelKerja($waktu)

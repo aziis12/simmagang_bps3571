@@ -1,7 +1,7 @@
 @extends('layouts.dasar')
 
 @section('isi')
-@php($lainnya = request()->routeIs('admin.tampilan*', 'admin.penilaian', 'admin.pegawai', 'admin.pengaturan', 'password'))
+@php($lainnya = request()->routeIs('admin.tampilan*', 'admin.penilaian', 'admin.sertifikat', 'admin.kuesioner', 'admin.pegawai', 'admin.pengaturan', 'password'))
 @php($item = 'flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-semibold text-teks hover:bg-biru-muda hover:text-biru')
 <div data-notif="{{ route('notifikasi.hitung') }}"
     data-pengguna="{{ auth()->id() }}">
@@ -15,6 +15,8 @@
             <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt">Presensi</x-menu>
             <x-menu ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu>
             <x-menu ke="admin.penilaian" ikon="star">Penilaian</x-menu>
+            <x-menu ke="admin.sertifikat" ikon="award" kunci="sertifikat">Sertifikat</x-menu>
+            <x-menu ke="admin.kuesioner" ikon="ui-checks">Kuesioner</x-menu>
             <x-menu ke="admin.pegawai" ikon="people">Pegawai</x-menu>
             <x-menu ke="admin.tampilan" aktif="admin.tampilan*" ikon="palette">Tampilan Situs</x-menu>
             <x-menu ke="admin.kalender" ikon="calendar3">Kalender</x-menu>
@@ -42,6 +44,13 @@
                 </div>
             @endif
 
+            @if (request()->routeIs('admin.dashboard') && $badge['sertifikat'])
+                <a href="{{ route('admin.sertifikat') }}" class="mb-3 flex items-center gap-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
+                    <i class="bi bi-award-fill text-lg"></i>
+                    <span><strong>{{ $badge['sertifikat'] }} peserta</strong> perlu dibuatkan sertifikat. Lihat daftarnya</span>
+                </a>
+            @endif
+
             @yield('konten')
         </div>
     </main>
@@ -50,10 +59,12 @@
         <input type="checkbox" id="buka-lainnya" class="peer" hidden>
         <label for="buka-lainnya" class="invisible fixed inset-0 z-30 bg-slate-900/45 opacity-0 transition-opacity duration-300 peer-checked:visible peer-checked:opacity-100"></label>
 
-        <div class="invisible fixed inset-x-0 bottom-0 z-40 translate-y-full rounded-t-3xl bg-white px-3 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:visible peer-checked:translate-y-0">
+        <div class="invisible fixed inset-x-0 bottom-0 z-40 max-h-[80dvh] translate-y-full overflow-y-auto rounded-t-3xl bg-white px-3 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:visible peer-checked:translate-y-0">
             <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-garis"></div>
             <a href="{{ route('admin.arsip.index') }}" class="{{ $item }}"><i class="bi bi-archive text-lg"></i> Arsip</a>
             <a href="{{ route('admin.penilaian') }}" class="{{ $item }}"><i class="bi bi-star text-lg"></i> Penilaian</a>
+            <a href="{{ route('admin.sertifikat') }}" class="{{ $item }}"><i class="bi bi-award text-lg"></i> Sertifikat</a>
+            <a href="{{ route('admin.kuesioner') }}" class="{{ $item }}"><i class="bi bi-ui-checks text-lg"></i> Kuesioner</a>
             <a href="{{ route('admin.pegawai') }}" class="{{ $item }}"><i class="bi bi-people text-lg"></i> Pegawai</a>
             <a href="{{ route('admin.tampilan') }}" class="{{ $item }}"><i class="bi bi-palette text-lg"></i> Tampilan Situs</a>
             <a href="{{ route('admin.kalender') }}" class="{{ $item }}"><i class="bi bi-calendar3 text-lg"></i> Kalender</a>
