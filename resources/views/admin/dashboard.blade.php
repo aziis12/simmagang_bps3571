@@ -32,6 +32,8 @@
     @endforeach
 </div>
 
+@include('partials.monitoring')
+
 <x-kartu judul="Presensi hari ini">
     @if ($hariKerja)
         <div class="flex flex-wrap gap-2">

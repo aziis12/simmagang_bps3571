@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboard::class, 'index'])->name('dashboard');
+        Route::put('/kebutuhan', [AdminDashboard::class, 'kebutuhan'])->name('kebutuhan');
 
         Route::get('/arsip', [ArsipController::class, 'index'])->name('arsip.index');
         Route::get('/arsip/{pengajuan}/unduh', [ArsipController::class, 'satu'])->name('arsip.satu');

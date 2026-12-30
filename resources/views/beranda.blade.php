@@ -8,8 +8,8 @@
     $hero = Situs::gambar('hero_gambar');
     $tentang = Situs::gambar('tentang_gambar');
     $logo = Situs::gambar('logo');
-    $penuh = $periode?->penuh() ?? false;
-    $sisa = $periode?->sisaKuota();
+    $penuh = ! \App\Models\KebutuhanMagang::masihButuh(today());
+    $sisa = null;
 
     $jam = fn ($nilai) => str_replace(':', '.', substr($nilai, 0, 5));
     $batasMasuk = $jam($periode?->batas_masuk ?? '08:35');

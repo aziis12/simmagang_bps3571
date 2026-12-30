@@ -65,6 +65,11 @@
 </x-kartu>
 
 <x-kartu judul="Keputusan">
+    @php($cukup = \App\Models\KebutuhanMagang::bulanCukup($pengajuan->tanggal_mulai, $pengajuan->tanggal_selesai))
+    @if ($cukup && ! in_array($pengajuan->status, ['diterima', 'ditolak']))
+        <x-catatan>Sudah ditandai cukup: {{ implode(', ', $cukup) }}. Pengajuan tetap bisa diloloskan.</x-catatan>
+    @endif
+
     @error('aksi')
         <x-catatan :merah="true">{{ $message }}</x-catatan>
     @enderror
@@ -76,14 +81,12 @@
         <p class="text-sm text-abu">Pengajuan ini sudah ditolak.</p>
         <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
     @else
-        @php($sisa = $pengajuan->periode->sisaKuota())
-
         @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
-            <p class="mb-3 text-sm text-abu">Periksa CV. Sisa kuota: <strong class="text-teks">{{ $sisa ?? 'tidak dibatasi' }}</strong>.</p>
+            <p class="mb-3 text-sm text-abu">Periksa CV.</p>
         @elseif ($pengajuan->status === 'booking')
             <p class="mb-3 text-sm text-abu">Menunggu mahasiswa mengunggah berkas.</p>
         @elseif ($pengajuan->status === 'hangus')
-            <p class="mb-3 text-sm text-abu">Booking hangus karena lewat batas. Bisa dihidupkan lagi kalau kuota masih ada.</p>
+            <p class="mb-3 text-sm text-abu">Booking hangus karena lewat batas. Bisa dihidupkan lagi.</p>
         @endif
 
         <form method="POST" action="{{ route('admin.pengajuan.update', $pengajuan) }}" enctype="multipart/form-data"
@@ -113,7 +116,7 @@
 
             <div class="flex flex-wrap gap-2.5">
                 @if (in_array($pengajuan->status, ['diajukan', 'diproses']))
-                    <x-tombol name="aksi" value="booking" onclick="return confirm('Loloskan dan booking kuotanya?')">Loloskan</x-tombol>
+                    <x-tombol name="aksi" value="booking" onclick="return confirm('Loloskan pengajuan ini?')">Loloskan</x-tombol>
                 @endif
 
                 @if (in_array($pengajuan->status, ['booking', 'hangus']))

@@ -26,7 +26,7 @@
         <div class="text-center lg:text-left">
             <p class="body-5 mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-2">
                 <span class="size-2 rounded-full {{ $penuh ? 'bg-red-500' : 'bg-green-500' }}"></span>
-                {{ $penuh ? 'Kuota magang sedang penuh' : 'Penerimaan magang dibuka' }}
+                {{ $penuh ? 'Peserta magang bulan ini sudah cukup' : 'Penerimaan magang dibuka' }}
             </p>
             <h1 class="heading-1 judul-hero mx-auto max-w-[680px] lg:mx-0">{{ Situs::ambil('hero_judul') }}</h1>
             <p class="title-2 mx-auto mt-6 max-w-[680px] text-abu lg:mx-0">{{ Situs::ambil('hero_deskripsi') }}</p>
