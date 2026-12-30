@@ -12,9 +12,8 @@ class PengaturanController extends Controller
     public function edit()
     {
         $aturan = PeriodeMagang::where('aktif', true)->firstOrFail();
-        $daftarLibur = HariLibur::orderBy('tanggal', 'desc')->get();
 
-        return view('admin.pengaturan', compact('aturan', 'daftarLibur'));
+        return view('admin.pengaturan', compact('aturan'));
     }
 
     public function update(Request $request)

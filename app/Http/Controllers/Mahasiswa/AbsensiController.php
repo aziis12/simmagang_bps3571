@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\JadwalWfa;
 use App\Models\Notifikasi;
 use App\Models\PeriodeMagang;
 use Illuminate\Http\Request;
@@ -19,8 +20,9 @@ class AbsensiController extends Controller
         $hariKerja = Absensi::hariKerja(today());
         $bolehPulang = now()->format('H:i') >= substr($aturan->buka_pulang, 0, 5);
         $rekap = $pengajuan->rekapAbsensi();
+        $wfa = JadwalWfa::aktif();
 
-        return view('mahasiswa.absensi', compact('aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap'));
+        return view('mahasiswa.absensi', compact('aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap', 'wfa'));
     }
 
     public function masuk(Request $request)
@@ -29,9 +31,9 @@ class AbsensiController extends Controller
         $this->cekBelumAbsen($pengajuan);
 
         $aturan = $pengajuan->periode;
-        $terlambat = now()->format('H:i') > substr($aturan->batas_masuk, 0, 5);
-        $lokasi = $this->bacaLokasi($request, $aturan, $terlambat);
+        $lokasi = $this->bacaLokasi($request, $aturan);
         $janggal = $this->cekJanggal($lokasi, $aturan);
+        $terlambat = now()->format('H:i') > substr($aturan->batas_masuk, 0, 5);
 
         $pengajuan->absensi()->create([
             'tanggal' => today(),
@@ -44,11 +46,10 @@ class AbsensiController extends Controller
             'akurasi_masuk' => $lokasi['akurasi'],
             'ip_masuk' => $request->ip(),
             'lokasi_masuk' => $lokasi['status'],
-            'alasan_masuk' => $lokasi['alasan'],
             'catatan_sistem' => $janggal,
         ]);
 
-        if ($lokasi['status'] === 'tidak_tersedia' || $janggal) {
+        if ($janggal) {
             $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi masuk ditandai.');
         }
 
@@ -59,42 +60,30 @@ class AbsensiController extends Controller
     {
         $pengajuan = $this->magang($request);
         $aturan = $pengajuan->periode;
-        $absen = $pengajuan->absensi()->whereDate('tanggal', today())->first();
+        $absen = $this->absenBelumPulang($pengajuan);
 
-        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Presensi pulang tidak bisa dilakukan.');
         abort_if(now()->format('H:i') < substr($aturan->buka_pulang, 0, 5), 403, 'Presensi pulang belum dibuka.');
 
-        $lokasi = $this->bacaLokasi($request, $aturan, false);
-        $janggal = $this->cekJanggal($lokasi, $aturan);
-        $catatan = [$absen->catatan_sistem, $janggal];
-
-        $sama = $lokasi['status'] !== 'luar'
-            && $lokasi['latitude'] !== null
-            && (float) $absen->latitude_masuk === round($lokasi['latitude'], 7)
-            && (float) $absen->longitude_masuk === round($lokasi['longitude'], 7);
-
-        if ($sama) {
-            $catatan[] = 'Koordinat masuk dan pulang sama persis';
-        }
-
-        $absen->update([
-            'status_pulang' => 'normal',
-            'jam_pulang' => now()->format('H:i:s'),
-            'latitude_pulang' => $lokasi['latitude'],
-            'longitude_pulang' => $lokasi['longitude'],
-            'jarak_pulang' => $lokasi['jarak'],
-            'akurasi_pulang' => $lokasi['akurasi'],
-            'ip_pulang' => $request->ip(),
-            'lokasi_pulang' => $lokasi['status'],
-            'alasan_pulang' => $lokasi['alasan'],
-            'catatan_sistem' => implode('. ', array_unique(array_filter($catatan))) ?: null,
-        ]);
-
-        if ($lokasi['status'] === 'tidak_tersedia' || $janggal || $sama) {
-            $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi pulang ditandai.');
-        }
+        $this->catatPulang($request, $pengajuan, $absen, ['status_pulang' => 'normal']);
 
         return back()->with('sukses', 'Presensi pulang berhasil.');
+    }
+
+        public function pulangCepat(Request $request)
+    {
+        $pengajuan = $this->magang($request);
+        $absen = $this->absenBelumPulang($pengajuan);
+
+        $data = $request->validate(['keterangan' => 'required|string|max:200']);
+
+        $this->catatPulang($request, $pengajuan, $absen, [
+            'status_pulang' => 'cepat',
+            'pulang_cepat' => $data['keterangan'],
+        ]);
+
+        $this->kabariAdmin($pengajuan, 'Peserta pulang cepat', $request->user()->name.': '.$data['keterangan']);
+
+        return back()->with('sukses', 'Pulang lebih cepat tercatat.');
     }
 
     public function izin(Request $request)
@@ -105,14 +94,12 @@ class AbsensiController extends Controller
         $data = $request->validate([
             'jenis' => 'required|in:sakit,izin',
             'keterangan' => 'required|string|max:255',
-            'file_bukti' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
         $pengajuan->absensi()->create([
             'tanggal' => today(),
             'status' => $data['jenis'],
             'keterangan' => $data['keterangan'],
-            'file_bukti' => $request->file('file_bukti')?->store('bukti', 'local'),
         ]);
 
         $this->kabariAdmin($pengajuan, 'Peserta '.$data['jenis'], $request->user()->name.': '.$data['keterangan']);
@@ -120,27 +107,36 @@ class AbsensiController extends Controller
         return back()->with('sukses', 'Keterangan berhasil dikirim.');
     }
 
-    public function pulangCepat(Request $request)
+    private function catatPulang(Request $request, $pengajuan, $absen, array $tambahan)
     {
-        $pengajuan = $this->magang($request);
+        $aturan = $pengajuan->periode;
+        $lokasi = $this->bacaLokasi($request, $aturan);
+        $janggal = $this->cekJanggal($lokasi, $aturan);
+        $catatan = implode('. ', array_unique(array_filter([$absen->catatan_sistem, $janggal])));
+
+        $absen->update($tambahan + [
+            'jam_pulang' => now()->format('H:i:s'),
+            'latitude_pulang' => $lokasi['latitude'],
+            'longitude_pulang' => $lokasi['longitude'],
+            'jarak_pulang' => $lokasi['jarak'],
+            'akurasi_pulang' => $lokasi['akurasi'],
+            'ip_pulang' => $request->ip(),
+            'lokasi_pulang' => $lokasi['status'],
+            'catatan_sistem' => $catatan ?: null,
+        ]);
+
+        if ($janggal) {
+            $this->kabariAdmin($pengajuan, 'Presensi perlu dicek', $request->user()->name.': presensi pulang ditandai.');
+        }
+    }
+
+    private function absenBelumPulang($pengajuan)
+    {
         $absen = $pengajuan->absensi()->whereDate('tanggal', today())->first();
 
-        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Izin pulang cepat tidak bisa dilakukan.');
+        abort_unless($absen && $absen->jam_masuk && ! $absen->jam_pulang, 403, 'Presensi pulang tidak bisa dilakukan.');
 
-        $data = $request->validate([
-            'jenis' => 'required|in:sakit,izin',
-            'keterangan' => 'required|string|max:200',
-        ]);
-
-        $absen->update([
-            'status_pulang' => 'cepat',
-            'jam_pulang' => now()->format('H:i:s'),
-            'pulang_cepat' => ucfirst($data['jenis']).': '.$data['keterangan'],
-        ]);
-
-        $this->kabariAdmin($pengajuan, 'Peserta pulang cepat', $request->user()->name.': '.$data['keterangan']);
-
-        return back()->with('sukses', 'Izin pulang cepat tercatat.');
+        return $absen;
     }
 
     private function kabariAdmin($pengajuan, string $judul, string $isi)
@@ -163,49 +159,36 @@ class AbsensiController extends Controller
         abort_if($pengajuan->absensi()->whereDate('tanggal', today())->exists(), 403, 'Kamu sudah mengisi presensi hari ini.');
     }
 
-    private function bacaLokasi(Request $request, PeriodeMagang $aturan, bool $terlambat = false)
+    private function bacaLokasi(Request $request, PeriodeMagang $aturan)
     {
         $data = $request->validate([
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
             'akurasi' => 'nullable|numeric|min:0|max:1000000',
-            'alasan' => 'nullable|string|max:100',
+        ], [
+            'latitude.required' => 'Lokasi belum terbaca. Aktifkan GPS dan izin lokasi.',
         ]);
 
-        $latitude = $data['latitude'] ?? null;
-        $longitude = $data['longitude'] ?? null;
-        $jarak = null;
-        $status = 'tidak_tersedia';
+        $jarak = $this->hitungJarak($data['latitude'], $data['longitude']);
 
-        if ($latitude !== null) {
-            $jarak = $this->hitungJarak($latitude, $longitude);
+        $status = match (true) {
+            $jarak <= $aturan->radius_meter => 'valid',
+            $jarak <= $aturan->radius_meter + $aturan->toleransi_meter => 'toleransi',
+            default => 'luar',
+        };
 
-            if ($jarak <= $aturan->radius_meter) {
-                $status = 'valid';
-            } elseif ($jarak <= $aturan->radius_meter + $aturan->toleransi_meter) {
-                $status = 'toleransi';
-            } else {
-                $status = 'luar';
-            }
-        }
-
-        $perluAlasan = in_array($status, ['luar', 'tidak_tersedia']) || $terlambat;
-
-        if ($perluAlasan && empty($data['alasan'])) {
+        if ($status === 'luar' && ! JadwalWfa::aktif()) {
             throw ValidationException::withMessages([
-                'alasan' => $terlambat
-                    ? 'Tulis alasan keterlambatan terlebih dahulu.'
-                    : 'Tulis alasan terlebih dahulu.',
+                'latitude' => 'Kamu '.$jarak.' meter dari kantor. Presensi di luar kantor hanya bisa saat jadwal WFA.',
             ]);
         }
 
         return [
-            'latitude' => $latitude,
-            'longitude' => $longitude,
+            'latitude' => $data['latitude'],
+            'longitude' => $data['longitude'],
             'akurasi' => isset($data['akurasi']) ? (float) $data['akurasi'] : null,
             'jarak' => $jarak,
             'status' => $status,
-            'alasan' => $perluAlasan ? $data['alasan'] : null,
         ];
     }
 

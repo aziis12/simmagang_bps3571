@@ -4,7 +4,19 @@
 @section('subjudul', today()->translatedFormat('l, d F Y'))
 
 @section('konten')
-@php($lipat = 'flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl border-2 border-biru px-5 py-2 text-center font-semibold text-biru hover:bg-biru-muda [&::-webkit-details-marker]:hidden')
+@php
+    $dasar = 'flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40';
+    $hijau = $dasar.' border-green-200 bg-green-50 text-green-700';
+    $kuning = $dasar.' border-amber-200 bg-amber-50 text-amber-700';
+    $merah = $dasar.' border-red-200 bg-red-50 text-red-700';
+
+    $peta = [
+        'data-kantor-lat' => config('magang.latitude'),
+        'data-kantor-lng' => config('magang.longitude'),
+        'data-batas' => $aturan->radius_meter + $aturan->toleransi_meter,
+        'data-wfa' => $wfa ? '1' : '0',
+    ];
+@endphp
 
 <x-kartu judul="Hari ini">
     @if (! $hariKerja)
@@ -12,98 +24,82 @@
     @elseif (in_array($hariIni?->status, ['sakit', 'izin', 'alpa']))
         <x-status :jenis="$hariIni->status" />
         <p class="mt-2 text-abu">{{ $hariIni->keterangan }}</p>
-
-        @if ($hariIni->tinjauan === 'ditolak')
-            <p class="text-abu">Ditolak oleh admin.</p>
-        @endif
     @else
-        <div class="mb-3 grid grid-cols-2 gap-2.5 text-center">
-            @foreach ([['Masuk', $hariIni?->jam_masuk, $hariIni?->status_masuk], ['Pulang', $hariIni?->jam_pulang, $hariIni?->statusPulang()]] as [$nama, $jam, $statusWaktu])
-                <div class="rounded-xl bg-biru-muda px-3 py-2.5">
+        @if ($wfa)
+            <p class="mb-3 text-sm font-semibold text-green-700">Hari ini WFA.</p>
+        @endif
+
+        <div class="mb-3 grid grid-cols-2 gap-2 text-center">
+            @foreach (['masuk' => 'Masuk', 'pulang' => 'Pulang'] as $waktu => $nama)
+                <div class="rounded-lg bg-latar py-2">
                     <small class="block text-xs text-abu">{{ $nama }}</small>
-                    <strong class="text-2xl text-biru-tua">{{ $jam ? substr($jam, 0, 5) : '--:--' }}</strong>
-                    @if ($statusWaktu)
-                        <div class="mt-0.5"><x-status :jenis="$statusWaktu" /></div>
-                    @endif
-                    @if ($hariIni?->labelKerja(strtolower($nama)))
-                        <div class="mt-0.5"><x-status :jenis="$hariIni->labelKerja(strtolower($nama))" /></div>
-                        <small class="block text-xs break-words text-abu">{{ $hariIni->{'alasan_'.strtolower($nama)} }}</small>
+                    <strong class="text-xl">{{ $hariIni?->{"jam_$waktu"} ? substr($hariIni->{"jam_$waktu"}, 0, 5) : '--:--' }}</strong>
+
+                    @if ($hariIni?->{"latitude_$waktu"})
+                        <button type="button" data-peta
+                            data-judul="Presensi {{ $waktu }}, {{ $hariIni->{"jarak_$waktu"} }} meter dari kantor"
+                            data-lat="{{ $hariIni->{"latitude_$waktu"} }}"
+                            data-lng="{{ $hariIni->{"longitude_$waktu"} }}"
+                            data-kantor-lat="{{ config('magang.latitude') }}"
+                            data-kantor-lng="{{ config('magang.longitude') }}"
+                            data-radius="{{ $aturan->radius_meter }}"
+                            class="mx-auto block cursor-pointer text-xs font-semibold text-biru">
+                            <i class="bi bi-geo-alt-fill"></i> Lihat peta
+                        </button>
                     @endif
                 </div>
             @endforeach
         </div>
 
-        @if ($hariIni?->pulang_cepat)
-            <p class="mb-2 text-sm text-abu">Pulang cepat. {{ $hariIni->pulang_cepat }}</p>
-        @endif
+        @if (! $hariIni)
+            <div class="grid grid-cols-3 gap-2">
+                <form method="POST" action="{{ route('mahasiswa.absensi.masuk') }}" class="form-lokasi"
+                    @foreach ($peta as $atribut => $nilai) {{ $atribut }}="{{ $nilai }}" @endforeach>
+                    @csrf
+                    <input type="hidden" name="latitude">
+                    <input type="hidden" name="longitude">
+                    <input type="hidden" name="akurasi">
+                    <button type="submit" class="{{ $hijau }}"><i class="bi bi-check-circle"></i> Hadir</button>
+                </form>
+                <button type="button" data-alasan="izin" class="{{ $kuning }}"><i class="bi bi-envelope"></i> Izin</button>
+                <button type="button" data-alasan="sakit" class="{{ $merah }}"><i class="bi bi-heart-pulse"></i> Sakit</button>
+            </div>
 
-        @if (! $hariIni || (! $hariIni->jam_pulang && $bolehPulang))
-            <form method="POST" id="form-absen"
-                action="{{ $hariIni ? route('mahasiswa.absensi.pulang') : route('mahasiswa.absensi.masuk') }}"
-                data-latitude="{{ config('magang.latitude') }}"
-                data-longitude="{{ config('magang.longitude') }}"
-                data-batas="{{ $aturan->radius_meter + $aturan->toleransi_meter }}"
-                data-batas-masuk="{{ substr($aturan->batas_masuk, 0, 5) }}"
-                data-waktu="{{ $hariIni ? 'pulang' : 'masuk' }}">
+            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" id="form-alasan" class="mt-3" hidden>
                 @csrf
-                <input type="hidden" name="latitude">
-                <input type="hidden" name="longitude">
-                <input type="hidden" name="akurasi">
-
-                <x-tombol type="button" id="tombol-absen" class="w-full">
-                    <i class="bi bi-geo-alt-fill"></i> {{ $hariIni ? 'Presensi pulang' : 'Presensi masuk' }}
-                </x-tombol>
-                <p id="info-lokasi" class="mt-2 text-sm text-abu"></p>
-
-                <div id="pilih-alasan" class="mt-2" hidden>
-                    <p id="pesan-alasan" class="mb-2 text-sm text-abu">Presensi di luar kantor dicatat WFA. Wajib tulis alasannya.</p>
-                    <x-textarea label="Alasan" name="alasan" rows="2" maxlength="100" required
-                        placeholder="Contoh: WFA sesuai arahan kantor"></x-textarea>
-                    <x-tombol class="w-full">Kirim presensi</x-tombol>
-                </div>
+                <input type="hidden" name="jenis">
+                <x-textarea label="Alasan" name="keterangan" rows="2" maxlength="255" required></x-textarea>
+                <x-tombol kecil>Kirim</x-tombol>
             </form>
         @elseif (! $hariIni->jam_pulang)
-            <p class="text-sm text-abu">Presensi pulang dibuka pukul {{ substr($aturan->buka_pulang, 0, 5) }}.</p>
+            @if ($bolehPulang)
+                <form method="POST" action="{{ route('mahasiswa.absensi.pulang') }}" class="form-lokasi"
+                    @foreach ($peta as $atribut => $nilai) {{ $atribut }}="{{ $nilai }}" @endforeach>
+                    @csrf
+                    <input type="hidden" name="latitude">
+                    <input type="hidden" name="longitude">
+                    <input type="hidden" name="akurasi">
+                    <button type="submit" class="{{ $hijau }}"><i class="bi bi-box-arrow-right"></i> Pulang</button>
+                </form>
+            @else
+                <button type="button" data-alasan="" class="{{ $kuning }}"><i class="bi bi-box-arrow-right"></i> Pulang lebih cepat</button>
+                <p class="mt-2 text-xs text-abu">Pulang biasa dibuka pukul {{ substr($aturan->buka_pulang, 0, 5) }}.</p>
+
+                <form method="POST" action="{{ route('mahasiswa.absensi.pulang-cepat') }}" id="form-alasan" class="form-lokasi mt-3" hidden
+                    @foreach ($peta as $atribut => $nilai) {{ $atribut }}="{{ $nilai }}" @endforeach>
+                    @csrf
+                    <input type="hidden" name="latitude">
+                    <input type="hidden" name="longitude">
+                    <input type="hidden" name="akurasi">
+                    <x-textarea label="Alasan pulang lebih cepat" name="keterangan" rows="2" maxlength="200" required></x-textarea>
+                    <x-tombol kecil>Lanjut</x-tombol>
+                </form>
+            @endif
         @else
             <p class="text-sm text-abu">Presensi hari ini sudah lengkap.</p>
         @endif
 
-        <p class="mt-2 text-xs text-abu">Batas masuk pukul {{ substr($aturan->batas_masuk, 0, 5) }}.</p>
-    @endif
-
-    @if ($hariKerja && ! $hariIni)
-        <details class="mt-3" @if ($errors->has('keterangan') || $errors->has('file_bukti')) open @endif>
-            <summary class="{{ $lipat }}"><i class="bi bi-heart-pulse"></i> Sakit atau izin</summary>
-            <form method="POST" action="{{ route('mahasiswa.absensi.izin') }}" enctype="multipart/form-data" class="mt-4"
-                data-simpan="izin-{{ auth()->id() }}" @if ($errors->any()) data-eror @endif>
-                @csrf
-                <x-select label="Jenis" name="jenis">
-                    <option value="sakit" @selected(old('jenis') === 'sakit')>Sakit</option>
-                    <option value="izin" @selected(old('jenis') === 'izin')>Izin</option>
-                </x-select>
-                <x-textarea label="Alasan" name="keterangan" rows="2" required>{{ old('keterangan') }}</x-textarea>
-                <x-berkas label="Bukti (boleh kosong)" bantuan="PDF atau foto, maksimal 2 MB."
-                    name="file_bukti" accept=".pdf,.jpg,.jpeg,.png" />
-                <x-tombol class="w-full">Kirim</x-tombol>
-            </form>
-        </details>
-    @endif
-
-    @if ($hariKerja && $hariIni?->jam_masuk && ! $hariIni->jam_pulang)
-        <details class="mt-3">
-            <summary class="{{ $lipat }}"><i class="bi bi-box-arrow-right"></i> Izin pulang cepat</summary>
-            <form method="POST" action="{{ route('mahasiswa.absensi.pulang-cepat') }}" class="mt-4"
-                data-simpan="pulang-cepat-{{ auth()->id() }}"
-                onsubmit="return confirm('Kirim dan catat jam pulang sekarang?')">
-                @csrf
-                <x-select label="Jenis" name="jenis">
-                    <option value="sakit">Sakit</option>
-                    <option value="izin">Izin</option>
-                </x-select>
-                <x-textarea label="Alasan" name="keterangan" rows="2" required></x-textarea>
-                <x-tombol class="w-full">Kirim dan pulang</x-tombol>
-            </form>
-        </details>
+        <p id="info-lokasi" class="mt-2 text-sm text-red-700"></p>
     @endif
 </x-kartu>
 
@@ -123,15 +119,6 @@
         <p class="text-sm text-abu">Belum ada riwayat presensi.</p>
     @else
         @include('partials.riwayat-presensi', ['daftar' => $data->take(10)])
-
-        @if ($data->count() > 10)
-            <details class="mt-1">
-                <summary class="cursor-pointer border-t border-garis pt-3 text-center text-sm font-semibold text-biru [&::-webkit-details-marker]:hidden">Lihat {{ $data->count() - 10 }} hari lebih lama</summary>
-                @include('partials.riwayat-presensi', ['daftar' => $data->slice(10)])
-            </details>
-        @endif
-
-        <p class="mt-3 text-xs text-abu">Jam berwarna kuning artinya terlambat masuk atau pulang cepat.</p>
     @endif
 </x-kartu>
 @endsection

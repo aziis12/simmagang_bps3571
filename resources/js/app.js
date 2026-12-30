@@ -10,3 +10,4 @@ import "./animasi";
 import "./angka";
 import "./tabel";
 import "./chat";
+import "./peta";

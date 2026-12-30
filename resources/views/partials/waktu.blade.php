@@ -2,6 +2,7 @@
     $jam = $absen?->{"jam_$waktu"};
     $label = $absen?->labelKerja($waktu);
     $statusWaktu = $waktu === 'masuk' ? $absen?->status_masuk : $absen?->statusPulang();
+    $aturanPeta = once(fn () => \App\Models\PeriodeMagang::where('aktif', true)->first());
 @endphp
 
 <div>
@@ -15,9 +16,16 @@
             <x-status :jenis="$label" />
         @endif
         @if ($absen->{"latitude_$waktu"})
-            <a href="https://www.google.com/maps?q={{ $absen->{"latitude_$waktu"} }},{{ $absen->{"longitude_$waktu"} }}" target="_blank" class="text-xs font-semibold text-biru">
-                {{ $absen->{"jarak_$waktu"} }} m
-            </a>
+            <button type="button" data-peta
+                data-judul="Presensi {{ $waktu }}, {{ $absen->{"jarak_$waktu"} }} meter dari kantor"
+                data-lat="{{ $absen->{"latitude_$waktu"} }}"
+                data-lng="{{ $absen->{"longitude_$waktu"} }}"
+                data-kantor-lat="{{ config('magang.latitude') }}"
+                data-kantor-lng="{{ config('magang.longitude') }}"
+                data-radius="{{ $aturanPeta->radius_meter }}"
+                class="cursor-pointer text-xs font-semibold text-biru">
+                <i class="bi bi-geo-alt-fill"></i> {{ $absen->{"jarak_$waktu"} }} m · Lihat peta
+            </button>
         @endif
         @if ($absen->{"alasan_$waktu"})
             <br><small class="text-abu">Alasan: {{ $absen->{"alasan_$waktu"} }}</small>

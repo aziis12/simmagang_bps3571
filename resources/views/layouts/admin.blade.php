@@ -15,6 +15,7 @@
             <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt">Presensi</x-menu>
             <x-menu ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu>
             <x-menu ke="admin.tampilan" aktif="admin.tampilan*" ikon="palette">Tampilan Situs</x-menu>
+            <x-menu ke="admin.kalender" ikon="calendar3">Kalender</x-menu>
             <x-menu ke="admin.pengaturan" ikon="gear">Pengaturan</x-menu>
         </nav>
     </aside>
@@ -50,6 +51,7 @@
             <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-garis"></div>
             <a href="{{ route('admin.arsip.index') }}" class="{{ $item }}"><i class="bi bi-archive text-lg"></i> Arsip</a>
             <a href="{{ route('admin.tampilan') }}" class="{{ $item }}"><i class="bi bi-palette text-lg"></i> Tampilan Situs</a>
+                        <a href="{{ route('admin.kalender') }}" class="{{ $item }}"><i class="bi bi-calendar3 text-lg"></i> Kalender</a>
             <a href="{{ route('admin.pengaturan') }}" class="{{ $item }}"><i class="bi bi-gear text-lg"></i> Pengaturan</a>
             <a href="{{ route('password') }}" class="{{ $item }}"><i class="bi bi-key text-lg"></i> Ganti Password</a>
             <form method="POST" action="{{ route('logout') }}">

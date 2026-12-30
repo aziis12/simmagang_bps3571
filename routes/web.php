@@ -116,5 +116,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
         Route::post('/pengaturan/libur', [PengaturanController::class, 'tambahLibur'])->name('pengaturan.libur.tambah');
         Route::delete('/pengaturan/libur/{hariLibur}', [PengaturanController::class, 'hapusLibur'])->name('pengaturan.libur.hapus');
+
+        Route::get('/kalender', [\App\Http\Controllers\Admin\KalenderController::class, 'index'])->name('kalender');
+        Route::post('/kalender', [\App\Http\Controllers\Admin\KalenderController::class, 'simpan'])->name('kalender.simpan');
     });
 });
