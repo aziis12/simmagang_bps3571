@@ -9,13 +9,29 @@
     $hijau = $dasar.' border-green-200 bg-green-50 text-green-700';
     $kuning = $dasar.' border-amber-200 bg-amber-50 text-amber-700';
     $merah = $dasar.' border-red-200 bg-red-50 text-red-700';
-
     $peta = [
         'data-kantor-lat' => config('magang.latitude'),
         'data-kantor-lng' => config('magang.longitude'),
         'data-batas' => $aturan->radius_meter + $aturan->toleransi_meter,
         'data-wfa' => $wfa ? '1' : '0',
     ];
+
+    $pilihanStatus = [
+        'hadir' => 'Hadir', 'terlambat' => 'Terlambat', 'cepat' => 'Pulang cepat',
+        'sakit' => 'Sakit', 'izin' => 'Izin', 'alpa' => 'Alpa',
+    ];
+    $bulan = request()->query('bulan');
+    $bulan = is_string($bulan) && preg_match('/^\d{4}-\d{2}$/', $bulan) ? $bulan : '';
+    $status = request()->query('status');
+    $status = is_string($status) && isset($pilihanStatus[$status]) ? $status : '';
+
+    $perBulan = collect($rekap)->filter(fn ($b) => ! $bulan || $b['tanggal']->format('Y-m') === $bulan);
+    $tersaring = $perBulan->filter(fn ($b) => match ($status) {
+        '' => true,
+        'terlambat' => $b['masuk'] === 'terlambat',
+        'cepat' => $b['pulang'] === 'cepat',
+        default => $b['status'] === $status,
+    });
 @endphp
 
 <x-kartu judul="Hari ini">
@@ -34,7 +50,6 @@
                 <div class="rounded-lg bg-latar py-2">
                     <small class="block text-xs text-abu">{{ $nama }}</small>
                     <strong class="text-xl">{{ $hariIni?->{"jam_$waktu"} ? substr($hariIni->{"jam_$waktu"}, 0, 5) : '--:--' }}</strong>
-
                     @if ($hariIni?->{"latitude_$waktu"})
                         <button type="button" data-peta
                             data-judul="Presensi {{ $waktu }}, {{ $hariIni->{"jarak_$waktu"} }} meter dari kantor"
@@ -103,22 +118,56 @@
     @endif
 </x-kartu>
 
-@php($data = collect($rekap))
-
 <x-kartu judul="Rekap">
     <div class="grid grid-cols-4 gap-2">
-        <x-statistik gaya="ubin" warna="hijau" label="Hadir" :angka="$data->where('status', 'hadir')->count()" />
-        <x-statistik gaya="ubin" warna="kuning" label="Telat" :angka="$data->where('masuk', 'terlambat')->count()" />
-        <x-statistik gaya="ubin" warna="biru" label="Izin" :angka="$data->whereIn('status', ['sakit', 'izin'])->count()" />
-        <x-statistik gaya="ubin" warna="merah" label="Alpa" :angka="$data->where('status', 'alpa')->count()" />
+        <x-statistik gaya="ubin" warna="hijau" label="Hadir" :angka="$perBulan->where('status', 'hadir')->count()" />
+        <x-statistik gaya="ubin" warna="kuning" label="Telat" :angka="$perBulan->where('masuk', 'terlambat')->count()" />
+        <x-statistik gaya="ubin" warna="biru" label="Izin" :angka="$perBulan->whereIn('status', ['sakit', 'izin'])->count()" />
+        <x-statistik gaya="ubin" warna="merah" label="Alpa" :angka="$perBulan->where('status', 'alpa')->count()" />
     </div>
 </x-kartu>
 
 <x-kartu judul="Riwayat">
-    @if ($data->isEmpty())
-        <p class="text-sm text-abu">Belum ada riwayat presensi.</p>
-    @else
-        @include('partials.riwayat-presensi', ['daftar' => $data->take(10)])
-    @endif
+    <form method="GET" class="mb-3 flex flex-wrap gap-2">
+        <input type="month" name="bulan" value="{{ $bulan }}" aria-label="Bulan"
+            class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+        <select name="status" aria-label="Status" class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+            <option value="">Semua status</option>
+            @foreach ($pilihanStatus as $nilai => $nama)
+                <option value="{{ $nilai }}" @selected($status === $nilai)>{{ $nama }}</option>
+            @endforeach
+        </select>
+        <x-tombol>Terapkan</x-tombol>
+        @if ($bulan || $status)
+            <x-tombol gaya="garis" :href="route('mahasiswa.absensi')">Reset</x-tombol>
+        @endif
+    </form>
+
+    <x-tabel>
+        <thead>
+            <tr><th>Tanggal</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Catatan</th></tr>
+        </thead>
+        <tbody>
+            @forelse ($tersaring as $baris)
+                @php($absen = $baris['absen'])
+                <tr>
+                    <td><strong>{{ $baris['tanggal']->translatedFormat('D, d M Y') }}</strong></td>
+                    <td><x-status :jenis="$baris['status']" /></td>
+                    <td>@include('partials.waktu', ['waktu' => 'masuk', 'absen' => $absen])</td>
+                    <td>@include('partials.waktu', ['waktu' => 'pulang', 'absen' => $absen])</td>
+                    <td>
+                        <div>
+                            {{ $absen?->keterangan ?? $absen?->pulang_cepat }}
+                            @if ($absen?->tinjauan === 'ditolak')
+                                <small class="block text-abu">Ditolak admin</small>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="5">Tidak ada riwayat presensi.</td></tr>
+            @endforelse
+        </tbody>
+    </x-tabel>
 </x-kartu>
 @endsection

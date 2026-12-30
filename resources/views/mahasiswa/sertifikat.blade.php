@@ -27,26 +27,26 @@
 
     <form method="POST" action="{{ route('mahasiswa.sertifikat.kuesioner') }}">
         @csrf
-        @foreach ($pertanyaan as $untuk => $daftar)
-            <x-kartu :judul="'Penilaian untuk '.\App\Models\Pertanyaan::UNTUK[$untuk].($untuk === 'pembimbing' && $pengajuan->nama_pembimbing ? ' ('.$pengajuan->nama_pembimbing.')' : '')">
-                @foreach ($daftar as $p)
-                    @if ($p->jenis === 'nilai')
-                        <fieldset class="mb-4">
-                            <legend class="mb-1.5 text-sm font-semibold">{{ $p->teks }}</legend>
-                            <div class="flex gap-2">
-                                @for ($n = 1; $n <= 5; $n++)
-                                    <label class="flex-1 cursor-pointer">
-                                        <input type="radio" name="jawab[{{ $p->id }}]" value="{{ $n }}" class="peer sr-only" required @checked(old('jawab.'.$p->id) == $n)>
-                                        <span class="grid min-h-11 place-items-center rounded-xl border border-garis font-bold peer-checked:border-biru peer-checked:bg-biru peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-biru-muda">{{ $n }}</span>
-                                    </label>
-                                @endfor
-                            </div>
-                            <div class="mt-1 flex justify-between text-xs text-abu"><span>Sangat kurang</span><span>Sangat baik</span></div>
-                        </fieldset>
-                    @else
-                        <x-textarea :label="$p->teks" name="jawab[{{ $p->id }}]" rows="3" maxlength="1000" required>{{ old('jawab.'.$p->id) }}</x-textarea>
-                    @endif
-                @endforeach
+        @foreach ($pertanyaan as $p)
+            <x-kartu>
+                @if ($p->jenis === 'dropdown')
+                    <x-select :label="$loop->iteration.'. '.$p->teks" name="jawab[{{ $p->id }}]" required>
+                        <option value="">Pilih jawaban</option>
+                        @foreach ($p->opsi as $opsi)
+                            <option value="{{ $opsi }}" @selected(old('jawab.'.$p->id) === $opsi)>{{ $opsi }}</option>
+                        @endforeach
+                    </x-select>
+                @else
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-semibold">{{ $loop->iteration }}. {{ $p->teks }}</legend>
+                        @foreach ($p->opsi as $opsi)
+                            <label class="flex min-h-9 items-center gap-2 text-sm">
+                                <input type="radio" name="jawab[{{ $p->id }}]" value="{{ $opsi }}" class="size-4 accent-biru" required @checked(old('jawab.'.$p->id) === $opsi)>
+                                {{ $opsi }}
+                            </label>
+                        @endforeach
+                    </fieldset>
+                @endif
             </x-kartu>
         @endforeach
         <x-tombol class="w-full md:w-auto">Kirim kuesioner</x-tombol>

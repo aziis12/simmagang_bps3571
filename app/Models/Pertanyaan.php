@@ -10,13 +10,11 @@ class Pertanyaan extends Model
 
     protected $guarded = ['id'];
 
-    public const UNTUK = ['bps' => 'BPS Kota Kediri', 'pembimbing' => 'Pembimbing'];
-
-    public const JENIS = ['nilai' => 'Nilai 1 sampai 5', 'isian' => 'Jawaban tulisan'];
+    public const JENIS = ['radio' => 'Radio button', 'dropdown' => 'Dropdown'];
 
     protected function casts(): array
     {
-        return ['aktif' => 'boolean'];
+        return ['aktif' => 'boolean', 'opsi' => 'array'];
     }
 
     public function jawaban()

@@ -9,6 +9,7 @@ use App\Models\Sertifikat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class SertifikatController extends Controller
 {
@@ -17,7 +18,7 @@ class SertifikatController extends Controller
         $pengajuan = $this->pengajuan($request);
         $sertifikat = Sertifikat::where('pengajuan_id', $pengajuan->id)->first();
         $waktunya = Sertifikat::waktunya($pengajuan);
-        $pertanyaan = Pertanyaan::where('aktif', true)->orderBy('id')->get()->groupBy('untuk');
+        $pertanyaan = $this->pertanyaanAktif();
 
         return view('mahasiswa.sertifikat', compact('pengajuan', 'sertifikat', 'waktunya', 'pertanyaan'));
     }
@@ -32,14 +33,14 @@ class SertifikatController extends Controller
 
         abort_if($sertifikat->kuesioner_pada, 403, 'Kuesioner sudah kamu isi.');
 
-        $pertanyaan = Pertanyaan::where('aktif', true)->get();
+        $pertanyaan = $this->pertanyaanAktif();
 
         abort_if($pertanyaan->isEmpty(), 403, 'Kuesioner belum disiapkan admin.');
 
         $aturan = $nama = [];
 
         foreach ($pertanyaan as $p) {
-            $aturan['jawab.'.$p->id] = $p->jenis === 'nilai' ? 'required|integer|between:1,5' : 'required|string|max:1000';
+            $aturan['jawab.'.$p->id] = ['required', Rule::in($p->opsi)];
             $nama['jawab.'.$p->id] = 'jawaban "'.$p->teks.'"';
         }
 
@@ -49,7 +50,7 @@ class SertifikatController extends Controller
             foreach ($pertanyaan as $p) {
                 Jawaban::updateOrCreate(
                     ['pengajuan_id' => $pengajuan->id, 'pertanyaan_id' => $p->id],
-                    [$p->jenis => $data['jawab'][$p->id]]
+                    ['isian' => $data['jawab'][$p->id]]
                 );
             }
 
@@ -70,6 +71,11 @@ class SertifikatController extends Controller
         $nama = trim(preg_replace('/[^\pL\pN ]+/u', ' ', $request->user()->name));
 
         return Storage::disk('local')->download($sertifikat->file, 'Sertifikat - '.$nama.'.'.pathinfo($sertifikat->file, PATHINFO_EXTENSION));
+    }
+
+    private function pertanyaanAktif()
+    {
+        return Pertanyaan::where('aktif', true)->whereNotNull('opsi')->orderBy('id')->get();
     }
 
     private function pengajuan(Request $request)

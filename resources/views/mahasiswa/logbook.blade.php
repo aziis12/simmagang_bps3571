@@ -4,6 +4,16 @@
 @section('subjudul', today()->translatedFormat('l, d F Y'))
 
 @section('konten')
+@php
+    $bulan = request()->query('bulan');
+    $bulan = is_string($bulan) && preg_match('/^\d{4}-\d{2}$/', $bulan) ? $bulan : '';
+    $pemberi = (int) request()->query('pemberi');
+    $daftarPemberi = $daftar->pluck('pegawai')->filter()->unique('id')->sortBy('nama');
+    $tersaring = $daftar
+        ->filter(fn ($item) => ! $bulan || $item->tanggal->format('Y-m') === $bulan)
+        ->filter(fn ($item) => ! $pemberi || (int) $item->pegawai_id === $pemberi);
+@endphp
+
 @if ($halangan)
     <x-catatan>{{ $halangan }}</x-catatan>
 @elseif ($pegawai->isEmpty())
@@ -55,45 +65,52 @@
     </details>
 @endif
 
-<x-kartu :judul="'Daftar logbook ('.$daftar->count().')'">
-    <div class="overflow-x-auto">
-        <table class="w-full min-w-[720px] border-collapse text-sm">
-            <thead>
-                <tr class="bg-biru-muda text-left text-biru-tua">
-                    <th class="p-3 whitespace-nowrap">Tanggal</th>
-                    <th class="p-3 whitespace-nowrap">Waktu</th>
-                    <th class="p-3 whitespace-nowrap">Pemberi tugas</th>
-                    <th class="p-3">Kegiatan</th>
-                    <th class="p-3">Aksi</th>
+<x-kartu :judul="'Daftar logbook ('.$tersaring->count().')'">
+    <form method="GET" class="mb-3 flex flex-wrap gap-2">
+        <input type="month" name="bulan" value="{{ $bulan }}" aria-label="Bulan"
+            class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+        <select name="pemberi" aria-label="Pemberi tugas" class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+            <option value="">Semua pemberi tugas</option>
+            @foreach ($daftarPemberi as $orang)
+                <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
+            @endforeach
+        </select>
+        <x-tombol>Terapkan</x-tombol>
+        @if ($bulan || $pemberi)
+            <x-tombol gaya="garis" :href="route('mahasiswa.logbook')">Reset</x-tombol>
+        @endif
+    </form>
+
+    <x-tabel>
+        <thead>
+            <tr><th>Tanggal</th><th>Waktu</th><th>Pemberi tugas</th><th>Kegiatan</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            @forelse ($tersaring as $item)
+                <tr>
+                    <td><strong>{{ $item->tanggal->translatedFormat('D, d M Y') }}</strong></td>
+                    <td>{{ $item->rentangJam() }}</td>
+                    <td>{{ $item->pegawai?->nama ?? '-' }}</td>
+                    <td><div class="whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</div></td>
+                    <td>
+                        @if ($halangan)
+                            -
+                        @else
+                            <div class="flex gap-2">
+                                <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook', ['ubah' => $item->id])">Ubah</x-tombol>
+                                <form method="POST" action="{{ route('mahasiswa.logbook.hapus', $item) }}" onsubmit="return confirm('Hapus kegiatan ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-tombol gaya="merah" kecil>Hapus</x-tombol>
+                                </form>
+                            </div>
+                        @endif
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @forelse ($daftar as $item)
-                    <tr class="border-b border-garis align-top">
-                        <td class="p-3 whitespace-nowrap">{{ $item->tanggal->translatedFormat('D, d M Y') }}</td>
-                        <td class="p-3 whitespace-nowrap">{{ $item->rentangJam() }}</td>
-                        <td class="p-3">{{ $item->pegawai?->nama ?? '-' }}</td>
-                        <td class="p-3 whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</td>
-                        <td class="p-3">
-                            @if ($halangan)
-                                -
-                            @else
-                                <div class="flex gap-2">
-                                    <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook', ['ubah' => $item->id])">Ubah</x-tombol>
-                                    <form method="POST" action="{{ route('mahasiswa.logbook.hapus', $item) }}" onsubmit="return confirm('Hapus kegiatan ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <x-tombol gaya="merah" kecil>Hapus</x-tombol>
-                                    </form>
-                                </div>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="p-4 text-center text-abu">Belum ada logbook.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+            @empty
+                <tr><td colspan="5">Belum ada logbook.</td></tr>
+            @endforelse
+        </tbody>
+    </x-tabel>
 </x-kartu>
 @endsection

@@ -1,12 +1,17 @@
 @extends('layouts.admin')
 
 @section('judul', 'Kuesioner')
-@section('subjudul', 'Satu daftar pertanyaan untuk semua mahasiswa')
+@section('subjudul', 'Pertanyaan dan pilihan jawaban')
 
 @section('konten')
 @php
-    $soal = old('soal', $daftar->map->only(['id', 'untuk', 'jenis', 'teks', 'aktif'])->all());
-    $terjawab = $daftar->filter(fn ($p) => $p->jawaban->isNotEmpty())->pluck('id');
+    $soal = old('soal', $daftar->map(fn ($p) => [
+        'id' => $p->id,
+        'teks' => $p->teks,
+        'jenis' => $p->jenis,
+        'opsi' => implode("\n", $p->opsi),
+        'aktif' => $p->aktif,
+    ])->all());
 @endphp
 
 <form method="POST" action="{{ route('admin.kuesioner.simpan') }}">
@@ -14,7 +19,7 @@
 
     <div id="daftar-soal">
         @foreach ($soal as $i => $s)
-            @include('admin.kuesioner-soal', ['i' => $i, 's' => $s, 'kunci' => $terjawab->contains((int) ($s['id'] ?? 0))])
+            @include('admin.kuesioner-soal', ['i' => $i, 's' => $s])
         @endforeach
     </div>
 
@@ -26,7 +31,7 @@
 </form>
 
 <template id="cetakan">
-    @include('admin.kuesioner-soal', ['i' => '__i__', 's' => ['aktif' => true], 'kunci' => false])
+    @include('admin.kuesioner-soal', ['i' => '__i__', 's' => ['aktif' => true]])
 </template>
 
 <details class="rounded-2xl border border-garis bg-white p-4">
@@ -35,29 +40,12 @@
     @foreach ($daftar as $item)
         <div class="mt-3 border-t border-garis pt-3 text-sm">
             <strong class="block wrap-anywhere">{{ $item->teks }}</strong>
-            <small class="text-abu">{{ \App\Models\Pertanyaan::UNTUK[$item->untuk] }}, {{ $item->jawaban->count() }} jawaban</small>
-
-            @if ($item->jawaban->isNotEmpty())
-                @php($kelompok = $item->untuk === 'pembimbing'
-                    ? $item->jawaban->groupBy(fn ($j) => $j->pengajuan->pembimbing?->nama ?? 'Tanpa pembimbing')
-                    : collect(['' => $item->jawaban]))
-
-                @foreach ($kelompok as $nama => $jawaban)
-                    <div class="mt-2 rounded-xl bg-latar px-3 py-2">
-                        @if ($nama)
-                            <strong class="block">{{ $nama }}</strong>
-                        @endif
-
-                        @if ($item->jenis === 'nilai')
-                            Rata-rata <strong>{{ number_format($jawaban->avg('nilai'), 1, ',', '.') }}</strong> dari 5
-                        @else
-                            @foreach ($jawaban->shuffle() as $j)
-                                <p class="whitespace-pre-line wrap-anywhere">- {{ $j->isian }}</p>
-                            @endforeach
-                        @endif
-                    </div>
-                @endforeach
-            @endif
+            @foreach ($item->opsi as $opsi)
+                <p class="flex justify-between gap-3">
+                    <span class="wrap-anywhere">{{ $opsi }}</span>
+                    <strong>{{ $item->jawaban->where('isian', $opsi)->count() }}</strong>
+                </p>
+            @endforeach
         </div>
     @endforeach
 </details>

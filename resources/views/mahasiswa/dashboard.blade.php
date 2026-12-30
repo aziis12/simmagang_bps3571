@@ -7,7 +7,6 @@
 @section('konten')
 @php
     $pengumuman = Situs::ambil('pengumuman');
-
     $jam = now()->hour;
     $salam = match (true) {
         $jam < 11 => 'Selamat pagi',
@@ -15,62 +14,51 @@
         $jam < 18 => 'Selamat sore',
         default => 'Selamat malam',
     };
-
+    $batas = $pengajuan?->batas_berkas?->translatedFormat('d F Y');
     $kalimat = match ($tahap) {
         'belum' => 'Kamu belum mengajukan magang. Mulai dengan mengisi pengajuan.',
         'diproses' => 'Pengajuanmu sedang diperiksa admin. Kamu akan dapat notifikasi begitu ada keputusan.',
-        'booking' => 'Kamu lolos seleksi. Segera unggah surat pengantar di halaman Pengajuan.',
+        'booking' => 'Kamu lolos seleksi! Unggah berkas'.($batas ? ' paling lambat '.$batas : '').'.',
         'cek_berkas' => 'Berkasmu sedang diperiksa admin.',
         'hangus' => 'Batas unggah berkas sudah lewat. Hubungi admin lewat chat atau ajukan lagi.',
         'ditolak' => 'Pengajuan sebelumnya belum bisa diterima. Kamu bisa mengajukan lagi.',
-        'menunggu' => $hariKeMulai > 1 ? 'Pengajuanmu diterima. Magang dimulai '.$hariKeMulai.' hari lagi.' : 'Pengajuanmu diterima. Magang dimulai besok.',
+        'menunggu' => $hariKeMulai > 1 ? 'Selamat, kamu diterima! Magang dimulai '.$hariKeMulai.' hari lagi.' : 'Selamat, kamu diterima! Magang dimulai besok.',
         'aktif' => 'Semangat magang hari ini.',
         'selesai' => 'Masa magangmu sudah selesai. Terima kasih sudah magang di BPS Kota Kediri.',
     };
+    $daftarPengingat = $tahap === 'booking' ? [] : $pengingat;
 @endphp
 
 <section class="mb-3 rounded-2xl bg-biru-tua p-4 text-white md:p-6">
     <div class="flex items-center gap-3.5">
         <x-avatar :user="$user" ukuran="size-14" class="ring-2 ring-white/40" />
-
         <div class="min-w-0 flex-1">
             <small class="text-sky-100">{{ $salam }}</small>
             <h2 class="text-lg leading-tight font-bold wrap-anywhere md:text-2xl">{{ $user->name }}</h2>
         </div>
-
         @if ($pengajuan)
             <x-status :jenis="$pengajuan->labelStatus()" class="self-start" />
         @endif
     </div>
 
     <p class="mt-3 text-sm text-sky-100">{{ $kalimat }}</p>
-</section>
 
-@if (in_array($pengajuan?->status, ['booking', 'diterima']))
-    <x-banner-lolos :pengajuan="$pengajuan" :tombol="true" />
-@endif
+    @if ($tahap === 'booking')
+        <x-tombol gaya="putih" kecil class="mt-3" :href="route('mahasiswa.pengajuan.index')">Unggah berkas</x-tombol>
+    @endif
 
-@if ($pengumuman)
-    <div class="mb-3 flex gap-3 rounded-2xl border border-biru bg-biru-muda p-3.5 text-sm text-biru-tua">
-        <i class="bi bi-megaphone-fill text-lg"></i>
-        <div class="min-w-0">
-            <strong class="block">Pengumuman</strong>
-            <p class="whitespace-pre-line wrap-anywhere">{{ $pengumuman }}</p>
-        </div>
-    </div>
-@endif
-
-@if ($pengingat)
-    <div class="mb-3 flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-900">
-        <i class="bi bi-bell-fill text-lg"></i>
-        <div class="min-w-0">
-            <strong class="block">Pengingat hari ini</strong>
-            @foreach ($pengingat as $teks)
-                <p>{{ $teks }}</p>
+    @if ($daftarPengingat || $pengumuman)
+        <div class="mt-3 space-y-2 border-t border-white/20 pt-3 text-sm">
+            @foreach ($daftarPengingat as $teks)
+                <p class="flex gap-2"><i class="bi bi-bell-fill"></i> <span>{{ $teks }}</span></p>
             @endforeach
+            @if ($pengumuman)
+                <p class="flex gap-2"><i class="bi bi-megaphone-fill"></i>
+                    <span class="min-w-0 whitespace-pre-line wrap-anywhere">{{ $pengumuman }}</span></p>
+            @endif
         </div>
-    </div>
-@endif
+    @endif
+</section>
 
 @if (! $user->foto)
     <x-catatan>
@@ -91,9 +79,7 @@
         <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-biru-muda">
             <div class="h-full rounded-full bg-biru" style="width: {{ $progres['persen'] }}%"></div>
         </div>
-        <p class="mt-2 text-xs text-abu">
-            Sisa {{ $progres['sisa'] }} hari, selesai {{ $dimulai->tanggal_selesai->translatedFormat('d F Y') }}.
-        </p>
+        <p class="mt-2 text-xs text-abu">Sisa {{ $progres['sisa'] }} hari, selesai {{ $dimulai->tanggal_selesai->translatedFormat('d F Y') }}.</p>
     </x-kartu>
 @endif
 
@@ -114,35 +100,24 @@
             <strong>{{ $pengajuan->tanggal_mulai->translatedFormat('d M Y') }} sampai {{ $pengajuan->tanggal_selesai->translatedFormat('d M Y') }}</strong>
             <x-status :jenis="$pengajuan->labelStatus()" />
         </div>
-
-        <div class="mt-1 text-sm text-abu">
-            @if ($pengajuan->nama_pembimbing)
-                <p>Pembimbing: {{ $pengajuan->nama_pembimbing }}</p>
-            @endif
-        </div>
-
-        @if ($pengajuan->catatan_admin && in_array($pengajuan->status, ['booking', 'diterima', 'ditolak']))
-            <x-catatan :merah="$pengajuan->status === 'ditolak'">
-                <strong>Catatan admin:</strong> {{ $pengajuan->catatan_admin }}
-            </x-catatan>
+        @if ($pengajuan->nama_pembimbing)
+            <p class="mt-1 text-sm text-abu">Pembimbing: {{ $pengajuan->nama_pembimbing }}</p>
         @endif
-
+        @if ($pengajuan->catatan_admin && in_array($pengajuan->status, ['booking', 'diterima', 'ditolak']))
+            <x-catatan :merah="$pengajuan->status === 'ditolak'"><strong>Catatan admin:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
+        @endif
         <div class="mt-3 flex flex-wrap gap-2">
             <x-tombol gaya="garis" kecil :href="route('mahasiswa.pengajuan.index')">Lihat pengajuan</x-tombol>
-
             @if ($pengajuan->status === 'diterima' && $pengajuan->file_loa)
                 <x-tombol kecil :href="route('mahasiswa.pengajuan.loa', $pengajuan)" target="_blank"><i class="bi bi-download"></i> Surat LOA</x-tombol>
             @endif
-
             @if ($user->bisaMengajukan())
                 <x-tombol kecil :href="route('mahasiswa.pengajuan.create')"><i class="bi bi-plus-lg"></i> Ajukan lagi</x-tombol>
             @endif
         </div>
     @else
         <p class="text-sm text-abu">Siapkan CV dalam bentuk PDF, lalu isi formulir pengajuan.</p>
-        <x-tombol class="mt-3 w-full" :href="route('mahasiswa.pengajuan.create')">
-            <i class="bi bi-plus-lg"></i> Ajukan magang
-        </x-tombol>
+        <x-tombol class="mt-3 w-full" :href="route('mahasiswa.pengajuan.create')"><i class="bi bi-plus-lg"></i> Ajukan magang</x-tombol>
     @endif
 </x-kartu>
 @endsection
