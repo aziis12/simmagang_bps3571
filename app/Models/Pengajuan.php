@@ -16,6 +16,7 @@ class Pengajuan extends Model
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'batas_berkas' => 'date',
+            'pembimbing_id' => 'integer',
         ];
     }
 
@@ -50,7 +51,7 @@ class Pengajuan extends Model
 
     public static function pesertaBulan($bulan)
     {
-        return static::with(['user.profil', 'absensi', 'logbook.pegawai'])
+        return static::with(['user.profil', 'absensi', 'logbook.pegawai', 'penilaian'])
             ->where('status', 'diterima')
             ->whereDate('tanggal_mulai', '<=', $bulan->copy()->endOfMonth()->toDateString())
             ->whereDate('tanggal_mulai', '<=', today()->toDateString())
@@ -155,6 +156,36 @@ class Pengajuan extends Model
         }
 
         return $rekap;
+    }
+
+    /** Bulan magang yang sudah berjalan, format 2027-01. */
+    public function daftarBulan(): array
+    {
+        $akhir = $this->tanggal_selesai->copy()->min(today())->startOfMonth();
+        $daftar = [];
+
+        for ($b = $this->tanggal_mulai->copy()->startOfMonth(); $b->lte($akhir); $b->addMonth()) {
+            $daftar[] = $b->format('Y-m');
+        }
+
+        return $daftar;
+    }
+
+    /** Bisa dinilai setelah bulannya selesai, atau setelah magangnya selesai. */
+    public function bisaDinilai($bulan): bool
+    {
+        return in_array($bulan->format('Y-m'), $this->daftarBulan())
+            && $bulan->copy()->endOfMonth()->min($this->tanggal_selesai)->lt(today());
+    }
+
+    public function pembimbing()
+    {
+        return $this->belongsTo(Pegawai::class, 'pembimbing_id');
+    }
+
+    public function penilaian()
+    {
+        return $this->hasMany(Penilaian::class);
     }
 
     public function user()

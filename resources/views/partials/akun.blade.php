@@ -15,7 +15,7 @@
 
         @if (auth()->user()->role === 'mahasiswa')
             <a href="{{ route('mahasiswa.profil') }}" class="{{ $item }}"><i class="bi bi-person"></i> Profil dan Password</a>
-        @else
+        @elseif (auth()->user()->role === 'admin')
             <a href="{{ route('password') }}" class="{{ $item }}"><i class="bi bi-key"></i> Ganti Password</a>
         @endif
 

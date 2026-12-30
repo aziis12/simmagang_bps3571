@@ -24,7 +24,7 @@ class LupaPasswordController extends Controller
         $email = $request->validate(['email' => 'required|email'])['email'];
         $user = User::where('email', $email)->first();
 
-        if ($user) {
+        if ($user && $user->role !== 'pembimbing') {
             $otp = (string) random_int(100000, 999999);
 
             Cache::put('otp:'.$email, Hash::make($otp), now()->addMinutes(10));

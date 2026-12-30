@@ -22,6 +22,7 @@ class LogbookController extends Controller
         $daftar = Pengajuan::pesertaBulan($bulan)->map(fn ($item) => (object) [
             'pengajuan' => $item,
             'ringkasan' => $item->ringkasanLogbook($bulan),
+            'nilai' => $item->penilaian->firstWhere('bulan', $bulan->format('Y-m'))?->nilai,
         ]);
 
         return view('admin.logbook', compact('daftar', 'bulan'));
@@ -50,7 +51,7 @@ class LogbookController extends Controller
             $bulan = $bulanAkhir->copy();
         }
 
-        $pengajuan->load(['user.profil', 'absensi', 'logbook.pegawai']);
+        $pengajuan->load(['user.profil', 'absensi', 'logbook.pegawai', 'penilaian.pegawai']);
 
         $ringkasan = $pengajuan->ringkasanLogbook($bulan);
         $logbook = $pengajuan->logbookBulan($bulan);

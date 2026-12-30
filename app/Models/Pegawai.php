@@ -19,4 +19,9 @@ class Pegawai extends Model
     {
         return $this->hasMany(Logbook::class);
     }
+
+    public function bimbingan()
+    {
+        return $this->hasMany(Pengajuan::class, 'pembimbing_id');
+    }
 }

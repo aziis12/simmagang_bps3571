@@ -37,6 +37,12 @@
 
 @include('pdf.partials.tabel-logbook', ['logbook' => $logbook])
 
+@php($n = $pengajuan->penilaian->firstWhere('bulan', $bulan->format('Y-m')))
+<p><strong>Nilai pembimbing:</strong> {{ $n?->nilai ?? 'Belum dinilai' }}</p>
+@if ($n?->catatan)
+    <p class="teks">Catatan: {{ $n->catatan }}</p>
+@endif
+
 <div class="ttd">
     Kediri, {{ today()->locale('id')->translatedFormat('d F Y') }}<br>
     Pembimbing,<br><br><br>

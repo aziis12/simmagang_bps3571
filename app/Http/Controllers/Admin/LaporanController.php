@@ -139,7 +139,7 @@ class LaporanController extends Controller
 
         abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
 
-        $pengajuan->load(['user.profil', 'logbook.pegawai']);
+        $pengajuan->load(['user.profil', 'logbook.pegawai', 'penilaian']);
         $bulan = Carbon::createFromFormat('!Y-m', $data['bulan'])->startOfMonth();
         $logbook = $pengajuan->logbookBulan($bulan);
 

@@ -36,6 +36,16 @@
     <p class="mt-2 text-xs text-abu">Rekap ditampilkan per bulan sesuai periode magang.</p>
 </x-kartu>
 
+<x-kartu judul="Penilaian pembimbing">
+    @php($n = $pengajuan->penilaian->firstWhere('bulan', $bulan->format('Y-m')))
+    @if ($n)
+        <p class="text-sm">Nilai <strong>{{ $n->nilai }}</strong> dari {{ $n->pegawai?->nama ?? '-' }}</p>
+        <p class="text-sm whitespace-pre-line wrap-anywhere text-abu">{{ $n->catatan }}</p>
+    @else
+        <p class="text-sm text-abu">Belum dinilai.</p>
+    @endif
+</x-kartu>
+
 @forelse ($kelompok as $minggu)
     <x-kartu>
         <div class="flex items-center justify-between gap-2.5">

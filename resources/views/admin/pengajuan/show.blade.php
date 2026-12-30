@@ -80,6 +80,12 @@
     @elseif ($pengajuan->status === 'diterima')
         <p class="text-sm text-abu">{{ $pengajuan->selesai() ? 'Magang sudah selesai.' : 'Pengajuan ini sudah diterima.' }}</p>
         <p class="mt-2 text-sm text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
+        <form method="POST" action="{{ route('admin.pengajuan.pembimbing', $pengajuan) }}" class="mt-3">
+    @csrf
+    @method('PUT')
+    @include('admin.pengajuan.pilih-pembimbing')
+    <x-tombol kecil gaya="garis">Simpan pembimbing</x-tombol>
+</form>
     @elseif ($pengajuan->status === 'ditolak')
         <p class="text-sm text-abu">Pengajuan ini sudah ditolak.</p>
         <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>
@@ -98,7 +104,7 @@
             @method('PUT')
 
             @if ($pengajuan->status === 'cek_berkas')
-                <x-input label="Nama pembimbing (diisi jika diterima)" type="text" name="nama_pembimbing" value="{{ old('nama_pembimbing') }}" />
+                @include('admin.pengajuan.pilih-pembimbing', ['keterangan' => ' (diisi jika diterima)'])
                 <x-berkas label="Surat LOA (diisi jika diterima)" bantuan="PDF, paling besar 2 MB."
                     name="file_loa" accept=".pdf,application/pdf" />
             @endif

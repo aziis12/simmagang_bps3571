@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
+use App\Models\Pegawai;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -44,7 +46,12 @@ class PengajuanController extends Controller
             $pengajuan->update(['status' => 'diproses']);
         }
 
-        return view('admin.pengajuan.show', compact('pengajuan'));
+        $pegawai = Pegawai::where('aktif', true)
+            ->when($pengajuan->pembimbing_id, fn ($q, $id) => $q->orWhere('id', $id))
+            ->orderBy('nama')
+            ->get();
+
+        return view('admin.pengajuan.show', compact('pengajuan', 'pegawai'));
     }
 
     public function update(Request $request, Pengajuan $pengajuan)
@@ -65,12 +72,12 @@ class PengajuanController extends Controller
                 'after_or_equal:'.$pengajuan->batasPalingAwal()->toDateString(),
             ],
             'catatan_admin' => 'required_if:aksi,tolak,perbaiki|nullable|string|max:500',
-            'nama_pembimbing' => 'required_if:aksi,terima|nullable|string|max:100',
+            'pembimbing_id' => ['required_if:aksi,terima', 'nullable', Rule::exists('pegawai', 'id')->where('aktif', true)],
             'file_loa' => [
                 Rule::requiredIf($request->aksi === 'terima'),
                 'nullable', 'file', 'mimes:pdf', 'max:2048',
             ],
-        ], [], ['batas_baru' => 'tanggal batas baru', 'catatan_admin' => 'catatan', 'file_loa' => 'surat LOA']);
+        ], [], ['batas_baru' => 'tanggal batas baru', 'catatan_admin' => 'catatan', 'file_loa' => 'surat LOA', 'pembimbing_id' => 'pembimbing']);
 
         // Booking baru atau menghidupkan yang hangus butuh kuota.
         $butuhKuota = $request->aksi === 'booking' || $pengajuan->status === 'hangus';
@@ -92,7 +99,7 @@ class PengajuanController extends Controller
                 break;
 
             case 'perpanjang':
-                $batas = \Illuminate\Support\Carbon::parse($request->batas_baru);
+                $batas = Carbon::parse($request->batas_baru);
                 $pengajuan->update(['status' => 'booking', 'batas_berkas' => $batas]);
                 $judul = 'Batas unggah berkas diperpanjang';
                 $isi = 'Kamu bisa mengunggah berkas sampai '.$batas->translatedFormat('d F Y').'.';
@@ -114,7 +121,8 @@ class PengajuanController extends Controller
             case 'terima':
                 $pengajuan->update([
                     'status' => 'diterima',
-                    'nama_pembimbing' => $request->nama_pembimbing,
+                    'pembimbing_id' => $request->pembimbing_id,
+                    'nama_pembimbing' => Pegawai::findOrFail($request->pembimbing_id)->nama,
                     'catatan_admin' => null,
                     'file_loa' => $request->file('file_loa')->store('loa', 'local'),
                 ]);
@@ -148,5 +156,21 @@ class PengajuanController extends Controller
         abort_unless($pengajuan->file_loa, 404);
 
         return Storage::disk('local')->response($pengajuan->file_loa);
+    }
+
+    /** Pilih atau ganti pembimbing peserta yang sudah diterima. */
+    public function pembimbing(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless($pengajuan->status === 'diterima', 403);
+
+        $data = $request->validate(
+            ['pembimbing_id' => ['required', Rule::exists('pegawai', 'id')->where('aktif', true)]],
+            [],
+            ['pembimbing_id' => 'pembimbing']
+        );
+
+        $pengajuan->update($data + ['nama_pembimbing' => Pegawai::findOrFail($data['pembimbing_id'])->nama]);
+
+        return back()->with('sukses', 'Pembimbing disimpan.');
     }
 }

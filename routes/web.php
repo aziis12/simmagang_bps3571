@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AbsensiController as AdminAbsensi;
 use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\KalenderController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PegawaiController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\SitusController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\LupaPasswordController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\BatalController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
@@ -20,8 +22,7 @@ use App\Http\Controllers\Mahasiswa\PengajuanController;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
-use App\Http\Controllers\LupaPasswordController;
-
+use App\Http\Controllers\PembimbingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -59,6 +60,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/{mahasiswa}/belum', [ChatController::class, 'belum'])->name('chat.belum');
     Route::get('/chat/{mahasiswa}', [ChatController::class, 'pesan'])->name('chat.pesan');
     Route::post('/chat/{mahasiswa}', [ChatController::class, 'kirim'])->name('chat.kirim')->middleware('throttle:30,1,chat');
+
+    Route::middleware('role:pembimbing')->prefix('pembimbing')->name('pembimbing.')->group(function () {
+        Route::get('/', [PembimbingController::class, 'index'])->name('dashboard');
+        Route::post('/pilih', [PembimbingController::class, 'pilih'])->name('pilih');
+        Route::post('/ganti', [PembimbingController::class, 'ganti'])->name('ganti');
+        Route::get('/peserta/{pengajuan}', [PembimbingController::class, 'show'])->name('peserta');
+        Route::put('/peserta/{pengajuan}/nilai', [PembimbingController::class, 'nilai'])->name('nilai');
+    });
 
     Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/', [MahasiswaDashboard::class, 'index'])->name('dashboard');
@@ -133,7 +142,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengaturan/libur', [PengaturanController::class, 'tambahLibur'])->name('pengaturan.libur.tambah');
         Route::delete('/pengaturan/libur/{hariLibur}', [PengaturanController::class, 'hapusLibur'])->name('pengaturan.libur.hapus');
 
-        Route::get('/kalender', [\App\Http\Controllers\Admin\KalenderController::class, 'index'])->name('kalender');
-        Route::post('/kalender', [\App\Http\Controllers\Admin\KalenderController::class, 'simpan'])->name('kalender.simpan');
+        Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender');
+        Route::post('/kalender', [KalenderController::class, 'simpan'])->name('kalender.simpan');
+
+        Route::put('/pengajuan/{pengajuan}/pembimbing', [AdminPengajuan::class, 'pembimbing'])->name('pengajuan.pembimbing');
+        Route::put('/akun-pembimbing', [PegawaiController::class, 'akun'])->name('pegawai.akun');
     });
 });

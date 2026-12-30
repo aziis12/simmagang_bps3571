@@ -1,9 +1,20 @@
 @extends('layouts.admin')
 
 @section('judul', 'Pegawai')
-@section('subjudul', 'Nama pemberi tugas untuk logbook')
+@section('subjudul', 'Pemberi tugas logbook dan pembimbing magang')
 
 @section('konten')
+<x-kartu judul="Akun pembimbing">
+    <p class="mb-3 text-sm text-abu">Satu akun untuk semua pembimbing. Email login: <strong>pembimbing@simmagang.test</strong>. {{ $adaAkun ? 'Isi untuk mengganti password.' : 'Akun belum dibuat, isi passwordnya.' }}</p>
+    <form method="POST" action="{{ route('admin.pegawai.akun') }}">
+        @csrf
+        @method('PUT')
+        <x-input label="Password (minimal 8 karakter)" type="password" name="password" minlength="8" autocomplete="new-password" required />
+        <x-input label="Ulangi password" type="password" name="password_confirmation" minlength="8" autocomplete="new-password" required />
+        <x-tombol class="w-full md:w-auto">Simpan akun</x-tombol>
+    </form>
+</x-kartu>
+    
 <x-kartu judul="Tambah pegawai">
     <form method="POST" action="{{ route('admin.pegawai.simpan') }}">
         @csrf
