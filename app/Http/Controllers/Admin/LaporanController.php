@@ -11,12 +11,40 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use ZipArchive;
 
+/**
+ * Semua laporan punya 3 mode:
+ * - tanpa parameter  : unduh file
+ * - ?pratinjau=1     : halaman pratinjau (ada tombol unduh)
+ * - ?dokumen=...     : isi laporan dalam HTML, ditampilkan di dalam pratinjau
+ */
 class LaporanController extends Controller
 {
     /** Satu ZIP berisi folder "REKAP {BULAN TAHUN}" dengan 2 PDF. */
-    public function rekapBulanan(string $bulan)
+    public function rekapBulanan(Request $request, string $bulan)
     {
+        $tanggal = Carbon::createFromFormat('!Y-m', $bulan);
+        $dokumen = [
+            'harian' => ['Presensi Harian', 'pdf.presensi-bulanan'],
+            'kehadiran' => ['Rekap Kehadiran', 'pdf.rekap-bulanan'],
+        ];
+
+        if ($request->boolean('pratinjau')) {
+            return $this->pratinjau(
+                $request,
+                'Pratinjau Rekap Presensi '.$tanggal->copy()->locale('id')->translatedFormat('F Y'),
+                array_map(fn ($d) => $d[0], $dokumen),
+                route('admin.absensi', ['tanggal' => $tanggal->toDateString()]),
+                'Unduh ZIP (2 PDF)',
+            );
+        }
+
         $data = $this->dataBulanan($bulan);
+
+        if ($pilih = $request->query('dokumen')) {
+            abort_unless(isset($dokumen[$pilih]), 404);
+
+            return view($dokumen[$pilih][1], $data);
+        }
 
         return $this->zip('REKAP '.$this->namaBulan($data['bulan']), [
             'Presensi Harian.pdf' => ['pdf.presensi-bulanan', $data],
@@ -24,10 +52,21 @@ class LaporanController extends Controller
         ]);
     }
 
-    /** Satu PDF rekap logbook: matriks berwarna seluruh peserta. */
-    public function rekapLogbook(string $bulan)
+    /** Satu PDF rekap logbook: matriks jam kerja seluruh peserta. */
+    public function rekapLogbook(Request $request, string $bulan)
     {
         $bulan = Carbon::createFromFormat('!Y-m', $bulan);
+
+        if ($request->boolean('pratinjau')) {
+            return $this->pratinjau(
+                $request,
+                'Pratinjau Rekap Logbook '.$bulan->copy()->locale('id')->translatedFormat('F Y'),
+                ['rekap' => 'Rekap Logbook'],
+                route('admin.logbook', ['bulan' => $bulan->format('Y-m')]),
+                'Unduh PDF',
+            );
+        }
+
         $hari = $this->hariBulan($bulan);
 
         $peserta = Pengajuan::pesertaBulan($bulan)->map(fn ($pengajuan) => [
@@ -37,10 +76,92 @@ class LaporanController extends Controller
 
         $data = compact('bulan', 'hari', 'peserta');
 
+        if ($request->query('dokumen')) {
+            return view('pdf.rekap-logbook', $data);
+        }
+
         return response($this->buatPdf('pdf.rekap-logbook', $data, 'landscape'), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="REKAP LOGBOOK '.$this->namaBulan($bulan).'.pdf"',
         ]);
+    }
+
+    public function absensi(Request $request, string $bulan, Pengajuan $pengajuan)
+    {
+        abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
+
+        $bulan = Carbon::createFromFormat('!Y-m', $bulan);
+
+        if ($request->boolean('pratinjau')) {
+            return $this->pratinjau(
+                $request,
+                'Pratinjau Presensi '.$pengajuan->user->name,
+                ['presensi' => 'Presensi'],
+                route('admin.absensi.peserta', [$pengajuan, 'bulan' => $bulan->format('Y-m')]),
+                'Unduh PDF',
+            );
+        }
+
+        $pengajuan->load(['user.profil', 'absensi']);
+        $data = compact('bulan', 'pengajuan');
+
+        if ($request->query('dokumen')) {
+            return view('pdf.absensi-peserta', $data);
+        }
+
+        return $this->pdf(
+            'pdf.absensi-peserta',
+            $data,
+            'absensi-'.Str::slug($pengajuan->user->name).'-'.$bulan->format('Y-m').'.pdf'
+        );
+    }
+
+    public function logbook(Request $request, Pengajuan $pengajuan)
+    {
+        $input = $request->validate([
+            'bulan' => ['required', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+        ]);
+
+        abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
+
+        $bulan = Carbon::createFromFormat('!Y-m', $input['bulan'])->startOfMonth();
+
+        if ($request->boolean('pratinjau')) {
+            return $this->pratinjau(
+                $request,
+                'Pratinjau Logbook '.$pengajuan->user->name,
+                ['logbook' => 'Logbook'],
+                route('admin.logbook.peserta', [$pengajuan, 'bulan' => $bulan->format('Y-m')]),
+                'Unduh PDF',
+            );
+        }
+
+        $pengajuan->load(['user.profil', 'logbook.pegawai', 'penilaian']);
+        $logbook = $pengajuan->logbookBulan($bulan);
+        $data = compact('bulan', 'pengajuan', 'logbook');
+
+        if ($request->query('dokumen')) {
+            return view('pdf.logbook-peserta', $data);
+        }
+
+        return $this->pdf(
+            'pdf.logbook-peserta',
+            $data,
+            'logbook-'.Str::slug($pengajuan->user->name).'-'.$bulan->format('Y-m').'.pdf'
+        );
+    }
+
+    private function pratinjau(Request $request, string $judul, array $dokumen, string $kembali, string $tombol)
+    {
+        $tautan = [];
+
+        foreach ($dokumen as $kunci => $label) {
+            $tautan[$label] = $request->fullUrlWithQuery(['pratinjau' => null, 'dokumen' => $kunci]);
+        }
+
+        $unduh = $request->fullUrlWithoutQuery(['pratinjau', 'dokumen']);
+
+        return view('admin.pratinjau', compact('judul', 'tautan', 'kembali', 'unduh', 'tombol'));
     }
 
     private function namaBulan(Carbon $bulan): string
@@ -87,7 +208,6 @@ class LaporanController extends Controller
     private function dataBulanan(string $bulan): array
     {
         $bulan = Carbon::createFromFormat('!Y-m', $bulan);
-
         $hari = $this->hariBulan($bulan);
 
         $peserta = Pengajuan::pesertaBulan($bulan)->map(function ($pengajuan) use ($bulan) {
@@ -115,39 +235,6 @@ class LaporanController extends Controller
         });
 
         return compact('bulan', 'hari', 'peserta');
-    }
-
-    public function absensi(string $bulan, Pengajuan $pengajuan)
-    {
-        abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
-
-        $bulan = Carbon::createFromFormat('!Y-m', $bulan);
-        $pengajuan->load(['user.profil', 'absensi']);
-
-        return $this->pdf(
-            'pdf.absensi-peserta',
-            compact('bulan', 'pengajuan'),
-            'absensi-'.Str::slug($pengajuan->user->name).'-'.$bulan->format('Y-m').'.pdf'
-        );
-    }
-
-    public function logbook(Request $request, Pengajuan $pengajuan)
-    {
-        $data = $request->validate([
-            'bulan' => ['required', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
-        ]);
-
-        abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
-
-        $pengajuan->load(['user.profil', 'logbook.pegawai', 'penilaian']);
-        $bulan = Carbon::createFromFormat('!Y-m', $data['bulan'])->startOfMonth();
-        $logbook = $pengajuan->logbookBulan($bulan);
-
-        return $this->pdf(
-            'pdf.logbook-peserta',
-            compact('bulan', 'pengajuan', 'logbook'),
-            'logbook-'.Str::slug($pengajuan->user->name).'-'.$bulan->format('Y-m').'.pdf'
-        );
     }
 
     private function pdf(string $tampilan, array $data, string $nama)

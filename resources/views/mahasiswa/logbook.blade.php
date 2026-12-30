@@ -4,83 +4,96 @@
 @section('subjudul', today()->translatedFormat('l, d F Y'))
 
 @section('konten')
-<x-kartu :judul="$diubah ? 'Ubah kegiatan' : 'Tambah kegiatan'">
-    @if ($halangan)
-        <p class="text-sm text-abu">{{ $halangan }}</p>
-    @elseif ($pegawai->isEmpty())
-        <p class="text-sm text-abu">Daftar pegawai pemberi tugas belum diisi admin. Hubungi admin dulu.</p>
-    @else
-        <form method="POST"
-            action="{{ $diubah ? route('mahasiswa.logbook.ubah', $diubah) : route('mahasiswa.logbook.simpan') }}"
-            data-simpan="logbook-{{ auth()->id() }}-{{ today()->format('Ymd') }}-{{ $diubah?->id ?? 'baru' }}"
-            @if ($errors->any()) data-eror @endif>
-            @csrf
-            @if ($diubah)
-                @method('PUT')
-            @endif
+@if ($halangan)
+    <x-catatan>{{ $halangan }}</x-catatan>
+@elseif ($pegawai->isEmpty())
+    <x-catatan>Daftar pegawai pemberi tugas belum diisi admin. Hubungi admin dulu.</x-catatan>
+@else
+    <details class="mb-3" @if ($diubah || $errors->any()) open @endif>
+        <summary class="tombol inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border-2 border-biru bg-biru px-5 py-2 font-semibold text-white">
+            <i class="bi bi-{{ $diubah ? 'pencil' : 'plus-lg' }}"></i> {{ $diubah ? 'Ubah logbook' : 'Tambah logbook' }}
+        </summary>
 
-            <div class="grid grid-cols-2 gap-x-3">
-                <x-input label="Jam mulai" type="time" name="jam_mulai" required
-                    value="{{ old('jam_mulai', $diubah ? substr((string) $diubah->jam_mulai, 0, 5) : $jamLanjut) }}" />
-                <x-input label="Jam selesai" type="time" name="jam_selesai" required
-                    value="{{ old('jam_selesai', substr((string) $diubah?->jam_selesai, 0, 5)) }}" />
-            </div>
+        <x-kartu class="mt-3">
+            <form method="POST"
+                action="{{ $diubah ? route('mahasiswa.logbook.ubah', $diubah) : route('mahasiswa.logbook.simpan') }}"
+                data-simpan="logbook-{{ auth()->id() }}-{{ today()->format('Ymd') }}-{{ $diubah?->id ?? 'baru' }}"
+                @if ($errors->any()) data-eror @endif>
+                @csrf
+                @if ($diubah)
+                    @method('PUT')
+                @endif
 
-            <x-select label="Pemberi tugas" name="pegawai_id" required>
-                <option value="">Pilih pegawai</option>
-                @foreach ($pegawai as $orang)
-                    <option value="{{ $orang->id }}" @selected((int) old('pegawai_id', $diubah?->pegawai_id) === $orang->id)>{{ $orang->nama }}</option>
-                @endforeach
-            </x-select>
-
-            <x-textarea label="Kegiatan" name="kegiatan" rows="3" minlength="5" maxlength="2000" required>{{ old('kegiatan', $diubah?->kegiatan) }}</x-textarea>
-
-            <x-tombol class="w-full">{{ $diubah ? 'Simpan perubahan' : 'Tambah kegiatan' }}</x-tombol>
-            @if ($diubah)
-                <x-tombol gaya="garis" class="mt-2 w-full" :href="route('mahasiswa.logbook')">Batal</x-tombol>
-            @endif
-        </form>
-        <p class="mt-2 text-xs text-abu">Bisa diisi berkali-kali. Hanya untuk hari ini, ditutup pukul 24.00.</p>
-    @endif
-</x-kartu>
-
-<x-kartu :judul="'Kegiatan hari ini ('.$hariIni->count().')'">
-    @forelse ($hariIni as $item)
-        <div class="border-t border-garis py-3 first:border-0 first:pt-0 last:pb-0">
-            <strong class="text-sm">{{ $item->rentangJam() }}</strong>
-            <p class="text-xs text-abu">Pemberi tugas: {{ $item->pegawai?->nama ?? '-' }}</p>
-            <p class="mt-1 text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-
-            @unless ($halangan)
-                <div class="mt-2 flex gap-2">
-                    <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook', ['ubah' => $item->id])">Ubah</x-tombol>
-                    <form method="POST" action="{{ route('mahasiswa.logbook.hapus', $item) }}" onsubmit="return confirm('Hapus kegiatan ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <x-tombol gaya="merah" kecil>Hapus</x-tombol>
-                    </form>
+                <div class="grid grid-cols-2 gap-x-3 md:grid-cols-3">
+                    <div class="col-span-2 md:col-span-1">
+                        <x-input label="Tanggal" type="date" name="tanggal" required min="{{ $tanggalAwal }}" max="{{ $tanggalAkhir }}"
+                            value="{{ old('tanggal', $diubah?->tanggal->toDateString() ?? $tanggalAkhir) }}" />
+                    </div>
+                    <x-input label="Jam mulai" type="time" name="jam_mulai" required
+                        value="{{ old('jam_mulai', $diubah ? substr((string) $diubah->jam_mulai, 0, 5) : $jamLanjut) }}" />
+                    <x-input label="Jam selesai" type="time" name="jam_selesai" required
+                        value="{{ old('jam_selesai', substr((string) $diubah?->jam_selesai, 0, 5)) }}" />
                 </div>
-            @endunless
-        </div>
-    @empty
-        <p class="text-sm text-abu">Belum ada kegiatan hari ini.</p>
-    @endforelse
-</x-kartu>
 
-<x-kartu judul="Riwayat">
-    @forelse ($riwayat as $isi)
-        <div class="border-t border-garis py-3 first:border-0 first:pt-0 last:pb-0">
-            <strong class="text-sm">{{ $isi->first()->tanggal->translatedFormat('D, d M Y') }}</strong>
+                <x-select label="Pemberi tugas" name="pegawai_id" required>
+                    <option value="">Pilih pegawai</option>
+                    @foreach ($pegawai as $orang)
+                        <option value="{{ $orang->id }}" @selected((int) old('pegawai_id', $diubah?->pegawai_id) === $orang->id)>{{ $orang->nama }}</option>
+                    @endforeach
+                </x-select>
 
-            @foreach ($isi as $item)
-                <div class="mt-2 border-l-4 border-biru-muda pl-3">
-                    <p class="text-xs text-abu">{{ $item->rentangJam() }} · {{ $item->pegawai?->nama ?? '-' }}</p>
-                    <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
+                <x-textarea label="Kegiatan" name="kegiatan" rows="3" minlength="5" maxlength="2000" required>{{ old('kegiatan', $diubah?->kegiatan) }}</x-textarea>
+
+                <div class="flex flex-wrap gap-2">
+                    <x-tombol>{{ $diubah ? 'Simpan perubahan' : 'Simpan logbook' }}</x-tombol>
+                    @if ($diubah)
+                        <x-tombol gaya="garis" :href="route('mahasiswa.logbook')">Batal</x-tombol>
+                    @endif
                 </div>
-            @endforeach
-        </div>
-    @empty
-        <p class="text-sm text-abu">Belum ada riwayat.</p>
-    @endforelse
+            </form>
+        </x-kartu>
+    </details>
+@endif
+
+<x-kartu :judul="'Daftar logbook ('.$daftar->count().')'">
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[720px] border-collapse text-sm">
+            <thead>
+                <tr class="bg-biru-muda text-left text-biru-tua">
+                    <th class="p-3 whitespace-nowrap">Tanggal</th>
+                    <th class="p-3 whitespace-nowrap">Waktu</th>
+                    <th class="p-3 whitespace-nowrap">Pemberi tugas</th>
+                    <th class="p-3">Kegiatan</th>
+                    <th class="p-3">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($daftar as $item)
+                    <tr class="border-b border-garis align-top">
+                        <td class="p-3 whitespace-nowrap">{{ $item->tanggal->translatedFormat('D, d M Y') }}</td>
+                        <td class="p-3 whitespace-nowrap">{{ $item->rentangJam() }}</td>
+                        <td class="p-3">{{ $item->pegawai?->nama ?? '-' }}</td>
+                        <td class="p-3 whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</td>
+                        <td class="p-3">
+                            @if ($halangan)
+                                -
+                            @else
+                                <div class="flex gap-2">
+                                    <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook', ['ubah' => $item->id])">Ubah</x-tombol>
+                                    <form method="POST" action="{{ route('mahasiswa.logbook.hapus', $item) }}" onsubmit="return confirm('Hapus kegiatan ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-tombol gaya="merah" kecil>Hapus</x-tombol>
+                                    </form>
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="p-4 text-center text-abu">Belum ada logbook.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </x-kartu>
 @endsection

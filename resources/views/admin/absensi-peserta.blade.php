@@ -26,8 +26,8 @@
     </form>
 
     @if ($bisaUnduh)
-        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.absensi', [$bulan->format('Y-m'), $pengajuan])">
-            <i class="bi bi-file-earmark-pdf"></i> Unduh PDF Absensi
+        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.absensi', ['bulan' => $bulan->format('Y-m'), 'pengajuan' => $pengajuan, 'pratinjau' => 1])">
+            <i class="bi bi-eye"></i> Pratinjau PDF Presensi
         </x-tombol>
     @endif
 </x-kartu>
@@ -71,7 +71,6 @@
                 @if ($absen?->file_bukti)
                     <br><a href="{{ route('admin.absensi.bukti', $absen) }}" target="_blank" class="font-semibold text-biru">Lihat bukti</a>
                 @endif
-
             </div>
         </div>
     @empty

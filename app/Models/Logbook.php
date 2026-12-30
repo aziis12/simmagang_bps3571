@@ -34,4 +34,23 @@ class Logbook extends Model
 
         return substr($this->jam_mulai, 0, 5).' - '.substr($this->jam_selesai, 0, 5);
     }
+
+    /** Lama mengerjakan dalam menit. */
+    public function durasiMenit(): int
+    {
+        if (! $this->jam_mulai || ! $this->jam_selesai) {
+            return 0;
+        }
+
+        [$jamA, $menitA] = explode(':', $this->jam_mulai);
+        [$jamB, $menitB] = explode(':', $this->jam_selesai);
+
+        return max(((int) $jamB * 60 + (int) $menitB) - ((int) $jamA * 60 + (int) $menitA), 0);
+    }
+
+    /** 450 menit menjadi "7,5". */
+    public static function teksJam(int $menit): string
+    {
+        return rtrim(rtrim(number_format($menit / 60, 1, ',', ''), '0'), ',');
+    }
 }

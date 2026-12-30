@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('judul', 'Dashboard')
-@section('subjudul', 'Ringkasan peserta magang')
+@section('subjudul', 'Ringkasan peserta magang tahun '.$tahun)
 
 @push('gaya')
 <style>
@@ -14,16 +14,13 @@
     .batang { transition: background-color .2s; }
     .batang:hover, .batang[aria-pressed="true"] { background: #e6f4fb; }
     .tumpuk { display: flex; flex-direction: column; justify-content: flex-end; height: 150px; max-width: 34px; margin: 6px auto; border-radius: 10px; background: #f1f6f9; overflow: hidden; }
-    .tumpuk span { display: block; transform-origin: bottom; animation: naik .8s cubic-bezier(.22,1,.36,1) both; }
+    .tumpuk span { display: block; }
 
-    .baris { transition: background-color .2s, transform .2s; animation: muncul .35s ease both; }
-    .baris:hover { background: #f3f8fb; transform: translateX(4px); }
+    .baris { transition: background-color .2s; }
+    .baris:hover { background: #f3f8fb; }
 
-    @keyframes naik { from { transform: scaleY(0); } }
-    @keyframes muncul { from { opacity: 0; transform: translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
-        .tumpuk span, .baris { animation: none; }
-        .kartu-angka:hover, .baris:hover { transform: none; }
+        .kartu-angka:hover { transform: none; }
     }
 </style>
 @endpush
@@ -34,12 +31,15 @@
     $puncak = max(1, $grafik->max(fn ($g) => $g['diterima'] + $g['booking']));
     $namaDepan = $bulanDepan->locale('id')->translatedFormat('F Y');
 
+    // Urutan kartu mengikuti alur pengajuan.
     $kartu = [
-        'aktif' => ['Aktif', 'people-fill', 'Sedang magang', '#15803d', '#dcfce7'],
+        'menunggu' => ['Menunggu konfirmasi', 'clock-fill', 'Semua periode', '#c2410c', '#ffedd5'],
         'booking' => ['Booking', 'bookmark-fill', $belumBerkas.' belum unggah berkas', '#b45309', '#fef3c7'],
+        'aktif' => ['Aktif', 'people-fill', 'Sedang magang', '#15803d', '#dcfce7'],
         'hampir' => ['Hampir selesai', 'hourglass-split', 'Sampai bulan depan', '#6d28d9', '#ede9fe'],
         'tamat' => ['Sudah selesai', 'mortarboard-fill', 'Alumni magang', '#0a6c9f', '#e6f4fb'],
-        'batal' => ['Dibatalkan', 'x-circle-fill', '3 bulan terakhir', '#b91c1c', '#fee2e2'],
+        'batal' => ['Dibatalkan', 'x-circle-fill', 'Termasuk hangus', '#475569', '#f1f5f9'],
+        'tolak' => ['Ditolak', 'slash-circle-fill', 'Tidak lolos', '#b91c1c', '#fee2e2'],
     ];
 @endphp
 
@@ -48,9 +48,7 @@
     <div>
         <p class="text-sm" style="color:#cfeeff">Kebutuhan peserta {{ $namaDepan }}</p>
         <h2 class="text-2xl font-bold">{{ $butuh ? 'Masih butuh peserta' : 'Peserta sudah cukup' }}</h2>
-        <p class="text-sm" style="color:#cfeeff">
-            {{ $grafik[1]['diterima'] }} diterima, {{ $grafik[1]['booking'] }} booking
-        </p>
+        <p class="text-sm" style="color:#cfeeff">{{ $diterimaDepan }} diterima, {{ $bookingDepan }} booking</p>
     </div>
 
     <form method="POST" action="{{ route('admin.kebutuhan') }}">
@@ -64,7 +62,13 @@
     </form>
 </div>
 
-<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+<div class="mb-4 flex items-center justify-center gap-4">
+    <x-tombol gaya="garis" kecil :href="route('admin.dashboard', ['tahun' => $tahun - 1])" aria-label="Tahun sebelumnya"><i class="bi bi-chevron-left"></i></x-tombol>
+    <strong class="text-lg">Tahun {{ $tahun }}</strong>
+    <x-tombol gaya="garis" kecil :href="route('admin.dashboard', ['tahun' => $tahun + 1])" aria-label="Tahun berikutnya"><i class="bi bi-chevron-right"></i></x-tombol>
+</div>
+
+<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
     @foreach ($kartu as $kunci => [$label, $ikon, $catatan, $warna, $muda])
         <button type="button" data-pilih="{{ $kunci }}" data-judul="{{ $label }}"
             class="kartu-angka cursor-pointer rounded-2xl border border-garis bg-white p-4 text-left {{ $loop->last ? 'col-span-2 md:col-span-1' : '' }}"
@@ -77,25 +81,27 @@
     @endforeach
 </div>
 
-<x-kartu judul="Peserta per bulan">
-    <div class="flex gap-1 md:gap-3">
-        @foreach ($grafik as $i => $g)
-            <button type="button" data-pilih="bulan{{ $i }}"
-                data-judul="Peserta {{ $g['bulan']->locale('id')->translatedFormat('F Y') }}"
-                title="{{ $g['diterima'] }} diterima, {{ $g['booking'] }} booking"
-                class="batang min-w-0 flex-1 cursor-pointer rounded-2xl py-2 text-center text-xs">
-                <strong class="block text-base">{{ $g['diterima'] + $g['booking'] }}</strong>
-                <span class="tumpuk">
-                    <span style="background:#f59e0b;height:{{ round($g['booking'] / $puncak * 150) }}px"></span>
-                    <span style="background:#0a6c9f;height:{{ round($g['diterima'] / $puncak * 150) }}px"></span>
-                </span>
-                <span class="font-semibold text-abu">{{ $g['bulan']->locale('id')->translatedFormat('M') }}</span>
-            </button>
-        @endforeach
+<x-kartu :judul="'Peserta per bulan, tahun '.$tahun">
+    <div class="overflow-x-auto">
+        <div class="flex min-w-[560px] gap-1 md:gap-2">
+            @foreach ($grafik as $i => $g)
+                <button type="button" data-pilih="bulan{{ $i }}"
+                    data-judul="Peserta {{ $g['bulan']->locale('id')->translatedFormat('F Y') }}"
+                    title="{{ $g['diterima'] }} diterima, {{ $g['booking'] }} booking"
+                    class="batang min-w-0 flex-1 cursor-pointer rounded-2xl py-2 text-center text-xs">
+                    <strong class="block text-base">{{ $g['diterima'] + $g['booking'] }}</strong>
+                    <span class="tumpuk">
+                        <span style="background:#f59e0b;height:{{ round($g['booking'] / $puncak * 150) }}px"></span>
+                        <span style="background:#0a6c9f;height:{{ round($g['diterima'] / $puncak * 150) }}px"></span>
+                    </span>
+                    <span class="font-semibold text-abu">{{ $g['bulan']->locale('id')->translatedFormat('M') }}</span>
+                </button>
+            @endforeach
+        </div>
     </div>
     <p class="mt-3 text-center text-xs text-abu">
         <i class="bi bi-circle-fill" style="color:#0a6c9f"></i> Diterima &nbsp;
-        <i class="bi bi-circle-fill" style="color:#f59e0b"></i> Booking &nbsp;·&nbsp; Klik bulan untuk melihat nama
+        <i class="bi bi-circle-fill" style="color:#f59e0b"></i> Booking &nbsp; Klik bulan untuk melihat nama
     </p>
 </x-kartu>
 
@@ -120,6 +126,8 @@
                     <small class="block text-amber-700">Belum unggah berkas, batas {{ $tgl($p->batas_berkas) }}</small>
                 @elseif ($p->status === 'dibatalkan')
                     <small class="block text-red-700">{{ $p->alasan_batal }}</small>
+                @elseif ($p->status === 'ditolak')
+                    <small class="block text-red-700">{{ $p->catatan_admin }}</small>
                 @endif
             </span>
             <x-status :jenis="$p->labelStatus()" />
@@ -138,7 +146,7 @@
         const tombol = document.querySelectorAll('[data-pilih]');
         const baris = document.querySelectorAll('[data-grup]');
         const cari = document.getElementById('cari');
-        let aktif = 'aktif';
+        let aktif = 'menunggu';
 
         function tampil() {
             const kata = cari.value.trim().toLowerCase();
@@ -147,7 +155,7 @@
             baris.forEach((el) => {
                 const cocok = el.dataset.grup.split(' ').includes(aktif) && el.dataset.cari.includes(kata);
                 el.style.display = cocok ? '' : 'none';
-                if (cocok) el.style.animationDelay = Math.min(jumlah++ * 50, 400) + 'ms';
+                if (cocok) jumlah++;
             });
 
             tombol.forEach((t) => {

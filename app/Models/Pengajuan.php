@@ -105,8 +105,10 @@ class Pengajuan extends Model
     }
 
     /**
-     * Rate pengisian logbook satu bulan.
-     * Hari wajib = hari kerja magang, di luar sakit/izin. Hari ini baru dihitung kalau sudah diisi.
+     * Keaktifan logbook satu bulan, dihitung dari JAM kerja (bukan jumlah tugas).
+     * Persen = jam yang diisi / (hari wajib x target jam per hari).
+     * Jam di atas target pada satu hari tidak menutupi hari lain.
+     * Hari wajib = hari kerja magang di luar sakit/izin. Hari ini dihitung kalau sudah diisi.
      */
     public function ringkasanLogbook($bulan): array
     {
@@ -117,12 +119,21 @@ class Pengajuan extends Model
         $wajib = $rekap->filter(fn ($baris, $tanggal) => ! in_array($baris['status'], ['sakit', 'izin'])
             && ($baris['tanggal']->lt(today()) || $isi->has($tanggal)));
 
+        $target = (int) round(config('magang.jam_per_hari') * 60);
+        $menit = $isi->map(fn ($daftar) => $daftar->sum(fn ($item) => $item->durasiMenit()));
+        $diakui = $wajib->keys()->sum(fn ($tanggal) => min($menit->get($tanggal, 0), $target));
+
         $terisi = $wajib->keys()->filter(fn ($tanggal) => $isi->has($tanggal))->count();
-        $persen = $wajib->count() ? (int) round($terisi / $wajib->count() * 100) : null;
+        $persen = $wajib->count() && $target > 0
+            ? (int) round($diakui / ($wajib->count() * $target) * 100)
+            : null;
 
         return [
             'isi' => $isi,
             'rekap' => $rekap,
+            'menit' => $menit,
+            'jam' => Logbook::teksJam((int) $menit->sum()),
+            'target' => $target,
             'wajib' => $wajib->count(),
             'terisi' => $terisi,
             'kegiatan' => $isi->flatten(1)->count(),

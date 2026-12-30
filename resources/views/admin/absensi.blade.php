@@ -28,8 +28,8 @@
     </form>
 
     @if ($tanggal->format('Y-m') <= today()->format('Y-m'))
-        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.rekap', $tanggal->format('Y-m'))">
-            <i class="bi bi-download"></i> Unduh Rekap {{ $tanggal->translatedFormat('F Y') }}
+        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.rekap', ['bulan' => $tanggal->format('Y-m'), 'pratinjau' => 1])">
+            <i class="bi bi-eye"></i> Pratinjau Rekap {{ $tanggal->translatedFormat('F Y') }}
         </x-tombol>
     @endif
 </x-kartu>
@@ -48,52 +48,52 @@
     @endif
 
     <x-tabel>
-            <thead>
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Status</th>
+                <th>Masuk</th>
+                <th>Pulang</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($daftar as $item)
+                @php($absen = $item->absen)
                 <tr>
-                    <th>Nama</th>
-                    <th>Status</th>
-                    <th>Masuk</th>
-                    <th>Pulang</th>
-                    <th>Catatan</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($daftar as $item)
-                    @php($absen = $item->absen)
-                    <tr>
-                        <td>
-                            <strong>{{ $item->pengajuan->user->name }}</strong><br>
-                            <small class="text-abu">{{ $item->pengajuan->user->profil?->universitas }}</small>
-                        </td>
-                        <td><x-status :jenis="$item->status" /></td>
-                        <td>@include('partials.waktu', ['waktu' => 'masuk', 'absen' => $absen])</td>
-                        <td>@include('partials.waktu', ['waktu' => 'pulang', 'absen' => $absen])</td>
-                        <td>
-                            <div>
-                                {{ $absen?->keterangan }}
-                                @if ($absen?->pulang_cepat)
-                                    <strong>{{ $absen->pulang_cepat }}</strong><br>
-                                @endif
-                                <small class="text-abu">{{ $absen?->catatan_sistem }}</small>
+                    <td>
+                        <strong>{{ $item->pengajuan->user->name }}</strong><br>
+                        <small class="text-abu">{{ $item->pengajuan->user->profil?->universitas }}</small>
+                    </td>
+                    <td><x-status :jenis="$item->status" /></td>
+                    <td>@include('partials.waktu', ['waktu' => 'masuk', 'absen' => $absen])</td>
+                    <td>@include('partials.waktu', ['waktu' => 'pulang', 'absen' => $absen])</td>
+                    <td>
+                        <div>
+                            {{ $absen?->keterangan }}
+                            @if ($absen?->pulang_cepat)
+                                <strong>{{ $absen->pulang_cepat }}</strong><br>
+                            @endif
+                            <small class="text-abu">{{ $absen?->catatan_sistem }}</small>
 
-                                @if ($absen?->file_bukti)
-                                    <br><a href="{{ route('admin.absensi.bukti', $absen) }}" target="_blank" class="font-semibold text-biru">Lihat bukti</a>
-                                @endif
-                            </div>
-                        </td>
-                        <td>
-                            <x-tombol gaya="garis" kecil :href="route('admin.absensi.peserta', [$item->pengajuan, 'bulan' => $tanggal->format('Y-m')])">
-                                Lihat detail
-                            </x-tombol>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6">Tidak ada peserta pada filter ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
+                            @if ($absen?->file_bukti)
+                                <br><a href="{{ route('admin.absensi.bukti', $absen) }}" target="_blank" class="font-semibold text-biru">Lihat bukti</a>
+                            @endif
+                        </div>
+                    </td>
+                    <td>
+                        <x-tombol gaya="garis" kecil :href="route('admin.absensi.peserta', [$item->pengajuan, 'bulan' => $tanggal->format('Y-m')])">
+                            Lihat detail
+                        </x-tombol>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6">Tidak ada peserta pada filter ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
     </x-tabel>
 </x-kartu>
 @endsection

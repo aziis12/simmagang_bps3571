@@ -14,12 +14,12 @@
         td.isi { height: 26px; }
         td.nama { text-align: left; padding: 2px 4px; }
         td.tutup { background: #e5e7eb; }
-        td.satu { background: #dcfce7; }
-        td.dua { background: #86efac; }
-        td.banyak { background: #22c55e; }
+        td.sedikit { background: #dcfce7; }
+        td.sedang { background: #86efac; }
+        td.penuh { background: #22c55e; }
         td.kosong { background: #fecaca; }
         td.halangan { background: #dbeafe; }
-        .angka { font-size: 9px; font-weight: bold; }
+        .angka { font-size: 8px; font-weight: bold; }
         .ket { margin-top: 8px; font-size: 8px; }
         .ket span { padding: 1px 5px; border: 1px solid #555; }
     </style>
@@ -38,7 +38,7 @@
             @endforeach
             <th rowspan="2" style="width: 3%">HK</th>
             <th rowspan="2" style="width: 3%">Isi</th>
-            <th rowspan="2" style="width: 3%">Keg</th>
+            <th rowspan="2" style="width: 3%">Jam</th>
             <th rowspan="2" style="width: 6%">Rate</th>
         </tr>
         <tr>
@@ -55,14 +55,16 @@
 
                 @foreach ($hari as $tanggal => $h)
                     @php
-                        $jumlah = $p['isi']->get($tanggal)?->count() ?? 0;
+                        $ada = $p['isi']->has($tanggal);
+                        $menit = (int) $p['menit']->get($tanggal, 0);
+                        $rasio = $p['target'] > 0 ? $menit / $p['target'] : 0;
                         $status = $p['rekap']->get($tanggal)['status'] ?? null;
                         $lewat = $tanggal < today()->toDateString();
 
                         [$kelas, $tulisan] = match (true) {
-                            $jumlah >= 3 => ['banyak', $jumlah],
-                            $jumlah === 2 => ['dua', $jumlah],
-                            $jumlah === 1 => ['satu', $jumlah],
+                            $ada && $rasio >= 0.8 => ['penuh', \App\Models\Logbook::teksJam($menit)],
+                            $ada && $rasio >= 0.5 => ['sedang', \App\Models\Logbook::teksJam($menit)],
+                            $ada => ['sedikit', \App\Models\Logbook::teksJam($menit)],
                             $status === 'sakit' => ['halangan', 'SKT'],
                             $status === 'izin' => ['halangan', 'IZN'],
                             $h['kode'] !== '' => ['tutup', ''],
@@ -71,12 +73,12 @@
                         };
                     @endphp
 
-                    <td class="isi {{ $kelas }}"><span class="{{ $jumlah ? 'angka' : '' }}">{{ $tulisan }}</span></td>
+                    <td class="isi {{ $kelas }}"><span class="{{ $ada ? 'angka' : '' }}">{{ $tulisan }}</span></td>
                 @endforeach
 
                 <td>{{ $p['wajib'] }}</td>
                 <td>{{ $p['terisi'] }}</td>
-                <td>{{ $p['kegiatan'] }}</td>
+                <td>{{ $p['jam'] }}</td>
                 <td style="background: {{ $p['warna'] }}; color: {{ $p['teks'] }}">
                     @if ($p['persen'] !== null)
                         <span class="angka">{{ $p['persen'] }}%</span><br>
@@ -93,11 +95,11 @@
 </table>
 
 <p class="ket">
-    Angka pada tanggal = jumlah kegiatan hari itu:
-    <span style="background: #dcfce7">1</span> <span style="background: #86efac">2</span> <span style="background: #22c55e">3 atau lebih</span>
+    Angka pada tanggal = jumlah jam mengerjakan tugas hari itu (target {{ str_replace('.', ',', config('magang.jam_per_hari')) }} jam):
+    <span style="background: #dcfce7">di bawah 50%</span> <span style="background: #86efac">50-79%</span> <span style="background: #22c55e">80% ke atas</span>
     <span style="background: #fecaca">0 = tidak diisi</span> <span style="background: #dbeafe">SKT/IZN</span>
     <span style="background: #e5e7eb">S/M/L = libur</span><br><br>
-    HK: hari kerja wajib diisi, Isi: hari yang diisi, Keg: total kegiatan. Rate = Isi / HK.
+    HK: hari kerja wajib diisi, Isi: hari yang diisi, Jam: total jam kerja. Rate = jam kerja / (HK x target jam).
     <span style="background: #bbf7d0">Rajin &ge; 80%</span> <span style="background: #fef08a">Cukup 50-79%</span> <span style="background: #fecaca">Kurang &lt; 50%</span>
 </p>
 </body>

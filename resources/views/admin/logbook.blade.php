@@ -12,12 +12,12 @@
     </form>
 
     @if ($bulan->format('Y-m') <= today()->format('Y-m'))
-        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.rekap-logbook', $bulan->format('Y-m'))">
-            <i class="bi bi-download"></i> Unduh Rekap Logbook {{ $bulan->translatedFormat('F Y') }}
+        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.rekap-logbook', ['bulan' => $bulan->format('Y-m'), 'pratinjau' => 1])">
+            <i class="bi bi-eye"></i> Pratinjau Rekap Logbook {{ $bulan->translatedFormat('F Y') }}
         </x-tombol>
     @endif
 
-    <p class="mt-2 text-xs text-abu">Rate = hari yang diisi dibagi hari kerja (sakit dan izin tidak dihitung). Rajin 80% ke atas, Cukup 50-79%, Kurang di bawah 50%.</p>
+    <p class="mt-2 text-xs text-abu">Keaktifan = jam mengerjakan tugas dibagi (hari kerja x {{ str_replace('.', ',', config('magang.jam_per_hari')) }} jam). Sakit dan izin tidak dihitung. Rajin 80% ke atas, Cukup 50-79%, Kurang di bawah 50%.</p>
 </x-kartu>
 
 <x-kartu judul="Semua peserta">
@@ -28,7 +28,7 @@
             <span class="min-w-0 flex-1">
                 <strong class="block truncate">{{ $item->pengajuan->user->name }}</strong>
                 <small class="block truncate text-abu">{{ $item->pengajuan->user->profil?->universitas }}</small>
-                <small class="text-abu">{{ $r['terisi'] }}/{{ $r['wajib'] }} hari, {{ $r['kegiatan'] }} kegiatan</small>
+                <small class="text-abu">{{ $r['jam'] }} jam, {{ $r['terisi'] }}/{{ $r['wajib'] }} hari, {{ $r['kegiatan'] }} kegiatan</small>
             </span>
             <span class="shrink-0 rounded-xl px-2.5 py-1 text-center text-xs font-semibold" style="background: {{ $r['warna'] }}; color: {{ $r['teks'] }}">
                 @if ($r['persen'] !== null)

@@ -18,7 +18,7 @@
 
 <x-kartu judul="Ringkasan logbook">
     <p class="text-sm text-abu">
-        {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi
+        {{ $ringkasan['jam'] }} jam dari {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi
         ({{ $ringkasan['persen'] !== null ? $ringkasan['persen'].'% ' : '' }}{{ $ringkasan['label'] }}).
     </p>
 </x-kartu>
@@ -30,7 +30,6 @@
             <div class="mt-2 border-l-4 border-biru-muda pl-3">
                 <p class="text-xs font-semibold text-abu">{{ $item->rentangJam() }} · Pemberi tugas: {{ $item->pegawai?->nama ?? '-' }}</p>
                 <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-                <p class="text-sm whitespace-pre-line wrap-anywhere text-abu">Hasil: {{ $item->hasil ?? '-' }}</p>
             </div>
         @endforeach
     </x-kartu>
