@@ -4,24 +4,32 @@
 @section('subjudul', 'Logbook kegiatan '.$bulan->locale('id')->translatedFormat('F Y'))
 
 @section('konten')
-@php($kotak = 'min-h-11 rounded-xl border border-garis bg-white px-3 py-2 text-base')
+@php($kotak = 'h-10 rounded-lg border border-garis bg-white px-3 text-sm')
 
 <x-kartu>
     <p class="mb-3 text-sm text-abu">
         {{ $ringkasan['jam'] }} jam dari {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi.
     </p>
 
-    <form method="GET" class="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
-        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
-        <input type="date" name="dari" value="{{ request()->query('dari') }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $bulanAkhir->copy()->endOfMonth()->min(today())->format('Y-m-d') }}" aria-label="Tanggal mulai" class="{{ $kotak }}">
-        <input type="date" name="sampai" value="{{ request()->query('sampai') }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $bulanAkhir->copy()->endOfMonth()->min(today())->format('Y-m-d') }}" aria-label="Tanggal akhir" class="{{ $kotak }}">
-        <select name="pegawai" aria-label="Pemberi tugas" class="{{ $kotak }}">
+    <form method="GET" class="flex flex-wrap items-end gap-2 rounded-xl bg-latar p-3">
+        <label class="grid gap-1 text-xs font-medium text-abu">Bulan
+            <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Dari
+            <input type="date" name="dari" value="{{ request()->query('dari') }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $bulanAkhir->copy()->endOfMonth()->min(today())->format('Y-m-d') }}" aria-label="Tanggal mulai" class="{{ $kotak }}">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Sampai
+            <input type="date" name="sampai" value="{{ request()->query('sampai') }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $bulanAkhir->copy()->endOfMonth()->min(today())->format('Y-m-d') }}" aria-label="Tanggal akhir" class="{{ $kotak }}">
+        </label>
+        <label class="grid min-w-48 flex-1 gap-1 text-xs font-medium text-abu">Pemberi tugas
+            <select name="pegawai" aria-label="Pemberi tugas" class="{{ $kotak }}">
             <option value="">Semua pemberi tugas</option>
             @foreach ($daftarPegawai as $orang)
                 <option value="{{ $orang->id }}" @selected($pegawai === $orang->id)>{{ $orang->nama }}</option>
             @endforeach
-        </select>
-        <x-tombol>Terapkan</x-tombol>
+            </select>
+        </label>
+        <x-tombol kecil>Terapkan</x-tombol>
     </form>
 
     <div class="mt-3 flex flex-wrap gap-2">

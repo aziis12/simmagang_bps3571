@@ -63,22 +63,30 @@
 @endif
 
 <x-kartu :judul="'Daftar logbook ('.$tersaring->count().')'">
-    <form method="GET" class="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan"
-            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
-        <input type="date" name="dari" value="{{ $dari }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal mulai"
-            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
-        <input type="date" name="sampai" value="{{ $sampai }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal akhir"
-            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
-        <select name="pemberi" aria-label="Pemberi tugas" class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+    <form method="GET" class="mb-3 flex flex-wrap items-end gap-2 rounded-xl bg-latar p-3">
+        <label class="grid gap-1 text-xs font-medium text-abu">Bulan
+            <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan"
+                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Dari
+            <input type="date" name="dari" value="{{ $dari }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal mulai"
+                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Sampai
+            <input type="date" name="sampai" value="{{ $sampai }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal akhir"
+                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+        </label>
+        <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-abu">Pemberi tugas
+            <select name="pemberi" aria-label="Pemberi tugas" class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
             <option value="">Semua pemberi tugas</option>
             @foreach ($daftarPemberi as $orang)
                 <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
             @endforeach
-        </select>
-        <x-tombol>Terapkan</x-tombol>
+            </select>
+        </label>
+        <x-tombol kecil>Terapkan</x-tombol>
         @if ($dari || $sampai || $pemberi || request()->query('bulan'))
-            <x-tombol gaya="garis" :href="route('mahasiswa.logbook')">Reset</x-tombol>
+            <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook')">Reset</x-tombol>
         @endif
     </form>
 

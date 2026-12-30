@@ -4,21 +4,31 @@
 @section('subjudul', 'Rekap '.$bulan->translatedFormat('F Y'))
 
 @section('konten')
-@php($kotak = 'min-h-11 rounded-xl border border-garis bg-white px-3 py-2 text-base')
+@php($kotak = 'h-10 rounded-lg border border-garis bg-white px-3 text-sm')
 
 <x-kartu>
-    <form method="GET" class="grid gap-2 md:grid-cols-3 xl:grid-cols-6">
-        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" max="{{ today()->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
-        <input type="date" name="dari" value="{{ $dari }}" aria-label="Tanggal mulai" class="{{ $kotak }}">
-        <input type="date" name="sampai" value="{{ $sampai }}" aria-label="Tanggal akhir" class="{{ $kotak }}">
-        <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau kampus" class="{{ $kotak }}">
-        <select name="tingkat" aria-label="Keaktifan" class="{{ $kotak }}">
+    <form method="GET" class="flex flex-wrap items-end gap-2 rounded-xl bg-latar p-3">
+        <label class="grid gap-1 text-xs font-medium text-abu">Bulan
+            <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" max="{{ today()->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Dari
+            <input type="date" name="dari" value="{{ $dari }}" aria-label="Tanggal mulai" class="{{ $kotak }}">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Sampai
+            <input type="date" name="sampai" value="{{ $sampai }}" aria-label="Tanggal akhir" class="{{ $kotak }}">
+        </label>
+        <label class="grid min-w-48 flex-1 gap-1 text-xs font-medium text-abu">Nama atau kampus
+            <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau kampus" class="{{ $kotak }}">
+        </label>
+        <label class="grid min-w-40 gap-1 text-xs font-medium text-abu">Keaktifan
+            <select name="tingkat" aria-label="Keaktifan" class="{{ $kotak }}">
             <option value="">Semua keaktifan</option>
             @foreach (['Rajin', 'Cukup', 'Kurang', 'Belum dinilai'] as $label)
                 <option value="{{ $label }}" @selected($tingkat === $label)>{{ $label }}</option>
             @endforeach
-        </select>
-        <x-tombol>Terapkan</x-tombol>
+            </select>
+        </label>
+        <x-tombol kecil>Terapkan</x-tombol>
     </form>
 
     @if ($bulan->format('Y-m') <= today()->format('Y-m'))

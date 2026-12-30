@@ -10,12 +10,12 @@
     @endforeach
 </div>
 
-<p class="mb-2 text-xs text-abu">Pilih berkas sertifikat PDF, JPG, atau PNG (maksimal 2 MB), lalu klik “Unggah sertifikat” untuk mengirimkannya.</p>
+<p class="mb-2 text-xs text-abu">PDF, JPG, atau PNG · Maksimal 2 MB</p>
 
 <x-kartu>
     <x-tabel>
         <thead>
-            <tr><th>Nama</th><th>Selesai</th><th>Kuesioner</th><th>Status</th><th>Unggah</th><th>Aksi</th></tr>
+            <tr><th>Nama</th><th>Selesai</th><th>Kuesioner</th><th>Status</th><th>Sertifikat</th></tr>
         </thead>
         <tbody>
             @forelse ($daftar as $p)
@@ -33,34 +33,46 @@
                             <x-status jenis="selesai">Belum ada</x-status>
                         @endif
                     </td>
-                    <td>
-                        <form method="POST" action="{{ route('admin.sertifikat.simpan', $p) }}" enctype="multipart/form-data" class="flex flex-col items-start gap-2">
+                    <td class="min-w-52">
+                        <form method="POST" action="{{ route('admin.sertifikat.simpan', $p) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
                             @csrf
-                            <label class="text-xs font-semibold" for="sertifikat-{{ $p->id }}">Pilih berkas sertifikat</label>
-                            <input id="sertifikat-{{ $p->id }}" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required class="w-48 text-xs">
-                            <x-tombol kecil>{{ $s?->file ? 'Unggah sertifikat pengganti' : 'Unggah sertifikat' }}</x-tombol>
+                            <label for="sertifikat-{{ $p->id }}" class="relative inline-flex h-9 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-garis bg-white px-3 text-sm font-semibold text-biru hover:bg-biru-muda">
+                                <i class="bi bi-folder2-open"></i>
+                                <span class="nama-berkas truncate">{{ $s?->file ? 'Pilih pengganti' : 'Pilih berkas sertifikat' }}</span>
+                                <input id="sertifikat-{{ $p->id }}" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                            </label>
+                            <x-tombol kecil>{{ $s?->file ? 'Simpan pengganti' : 'Unggah sertifikat' }}</x-tombol>
                         </form>
-                    </td>
-                    <td>
                         @if ($s?->file)
-                            <div class="flex flex-wrap gap-2">
-                                <x-tombol gaya="garis" kecil :href="route('admin.sertifikat.pratinjau', $p)" target="_blank">Pratinjau</x-tombol>
-                                <x-tombol kecil :href="route('admin.sertifikat.unduh', $p)"><i class="bi bi-download"></i> Unduh</x-tombol>
-                                <form method="POST" action="{{ route('admin.sertifikat.hapus', $p) }}" onsubmit="return confirm('Hapus sertifikat ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <x-tombol gaya="merah" kecil>Hapus</x-tombol>
-                                </form>
-                            </div>
-                        @else
-                            -
+                            <details class="relative mt-2">
+                                <summary class="w-fit cursor-pointer list-none text-xs font-semibold text-biru hover:underline">
+                                    Kelola sertifikat <i class="bi bi-chevron-down"></i>
+                                </summary>
+                                <div class="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-garis bg-white p-2">
+                                    <a href="{{ route('admin.sertifikat.pratinjau', $p) }}" target="_blank" class="text-xs font-semibold text-biru hover:underline">Pratinjau</a>
+                                    <a href="{{ route('admin.sertifikat.unduh', $p) }}" class="text-xs font-semibold text-biru hover:underline">Unduh</a>
+                                    <form method="POST" action="{{ route('admin.sertifikat.hapus', $p) }}" onsubmit="return confirm('Hapus sertifikat ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-semibold text-red-700 hover:underline">Hapus</button>
+                                    </form>
+                                </div>
+                            </details>
                         @endif
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6">Tidak ada peserta pada daftar ini.</td></tr>
+                <tr><td colspan="5">Tidak ada peserta pada daftar ini.</td></tr>
             @endforelse
         </tbody>
     </x-tabel>
 </x-kartu>
+<script>
+    document.querySelectorAll('input[type="file"][name="file"]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const nama = input.closest('label').querySelector('.nama-berkas');
+            nama.textContent = input.files.length ? input.files[0].name : 'Pilih berkas sertifikat';
+        });
+    });
+</script>
 @endsection

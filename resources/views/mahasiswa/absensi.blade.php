@@ -123,20 +123,26 @@
 </x-kartu>
 
 <x-kartu judul="Riwayat">
-    <form method="GET" class="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <input type="date" name="dari" value="{{ $dari }}" aria-label="Tanggal mulai"
-            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
-        <input type="date" name="sampai" value="{{ $sampai }}" aria-label="Tanggal akhir"
-            class="min-h-11 min-w-0 rounded-xl border border-garis bg-white px-3 py-2">
-        <select name="status" aria-label="Status" class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2">
+    <form method="GET" class="mb-3 flex flex-wrap items-end gap-2 rounded-xl bg-latar p-3">
+        <label class="grid gap-1 text-xs font-medium text-abu">Dari
+            <input type="date" name="dari" value="{{ $dari }}" aria-label="Tanggal mulai"
+                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-abu">Sampai
+            <input type="date" name="sampai" value="{{ $sampai }}" aria-label="Tanggal akhir"
+                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+        </label>
+        <label class="grid min-w-40 flex-1 gap-1 text-xs font-medium text-abu">Status
+            <select name="status" aria-label="Status" class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
             <option value="">Semua status</option>
             @foreach ($pilihanStatus as $nilai => $nama)
                 <option value="{{ $nilai }}" @selected($status === $nilai)>{{ $nama }}</option>
             @endforeach
-        </select>
-        <x-tombol>Terapkan</x-tombol>
+            </select>
+        </label>
+        <x-tombol kecil>Terapkan</x-tombol>
         @if ($dari || $sampai || $status)
-            <x-tombol gaya="garis" :href="route('mahasiswa.absensi')">Reset</x-tombol>
+            <x-tombol gaya="garis" kecil :href="route('mahasiswa.absensi')">Reset</x-tombol>
         @endif
     </form>
 

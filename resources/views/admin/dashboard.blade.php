@@ -5,8 +5,7 @@
 
 @push('gaya')
 <style>
-    .kartu-angka { --w: #0a6c9f; --m: #e6f4fb; min-height: 104px; transition: background-color .2s, border-color .2s, transform .2s; }
-    .kartu-angka:hover { transform: translateY(-2px); }
+    .kartu-angka { --w: #0a6c9f; --m: #e6f4fb; min-height: 96px; transition: background-color .2s, border-color .2s; }
     .kartu-angka[aria-pressed="true"] { border-color: var(--w); background: var(--m); box-shadow: 0 0 0 1px var(--w); }
     .ikon-angka { color: var(--w); background: var(--m); }
     .batang { transition: background-color .2s; }
@@ -25,13 +24,13 @@
     $namaDepan = $bulanDepan->locale('id')->translatedFormat('F Y');
 
     $kartu = [
-        'menunggu' => ['Menunggu', 'clock-fill', '#c2410c', '#ffedd5'],
-        'booking' => ['Booking', 'bookmark-fill', '#b45309', '#fef3c7'],
-        'aktif' => ['Aktif', 'people-fill', '#15803d', '#dcfce7'],
-        'hampir' => ['Hampir selesai', 'hourglass-split', '#6d28d9', '#ede9fe'],
-        'tamat' => ['Selesai', 'mortarboard-fill', '#0a6c9f', '#e6f4fb'],
-        'batal' => ['Dibatalkan', 'x-circle-fill', '#475569', '#f1f5f9'],
-        'tolak' => ['Ditolak', 'slash-circle-fill', '#b91c1c', '#fee2e2'],
+        'menunggu' => ['Menunggu', 'Pengajuan perlu ditinjau', 'clock-fill', '#c2410c', '#ffedd5'],
+        'booking' => ['Booking', 'Menunggu berkas / mulai', 'bookmark-fill', '#b45309', '#fef3c7'],
+        'aktif' => ['Aktif', 'Sedang menjalani magang', 'people-fill', '#15803d', '#dcfce7'],
+        'hampir' => ['Hampir selesai', 'Masa magang segera berakhir', 'hourglass-split', '#6d28d9', '#ede9fe'],
+        'tamat' => ['Selesai', 'Masa magang telah berakhir', 'mortarboard-fill', '#0a6c9f', '#e6f4fb'],
+        'batal' => ['Dibatalkan', 'Dibatalkan atau kedaluwarsa', 'x-circle-fill', '#475569', '#f1f5f9'],
+        'tolak' => ['Ditolak', 'Pengajuan tidak diterima', 'slash-circle-fill', '#b91c1c', '#fee2e2'],
     ];
 @endphp
 
@@ -55,16 +54,17 @@
     <x-tombol gaya="garis" kecil :href="route('admin.dashboard', ['tahun' => $tahun + 1])" aria-label="Tahun berikutnya"><i class="bi bi-chevron-right"></i></x-tombol>
 </div>
 
-<div class="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-    @foreach ($kartu as $kunci => [$label, $ikon, $warna, $muda])
+<div class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-7">
+    @foreach ($kartu as $kunci => [$label, $keterangan, $ikon, $warna, $muda])
         <button type="button" data-pilih="{{ $kunci }}" data-judul="{{ $label }}"
-            class="kartu-angka flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-garis bg-white px-4 py-3 text-left shadow-sm"
+            class="kartu-angka flex min-w-0 cursor-pointer items-start justify-between gap-2 rounded-2xl border border-garis bg-white px-3 py-3 text-left shadow-sm"
             style="--w: {{ $warna }}; --m: {{ $muda }}">
             <span class="min-w-0">
-                <strong class="block text-3xl leading-tight">{{ $jumlah[$kunci] }}</strong>
+                <strong class="block text-2xl leading-tight">{{ $jumlah[$kunci] }}</strong>
                 <span class="mt-1 block text-sm font-bold">{{ $label }}</span>
+                <small class="mt-0.5 block text-[11px] leading-tight text-abu">{{ $keterangan }}</small>
             </span>
-            <span class="ikon-angka grid size-12 flex-none place-items-center rounded-2xl text-xl">
+            <span class="ikon-angka grid size-9 flex-none place-items-center rounded-xl text-base">
                 <i class="bi bi-{{ $ikon }}"></i>
             </span>
         </button>
