@@ -19,4 +19,19 @@ class Logbook extends Model
     {
         return $this->belongsTo(Pengajuan::class);
     }
+
+    public function pegawai()
+    {
+        return $this->belongsTo(Pegawai::class);
+    }
+
+    /** "08:00 - 10:00", atau "-" untuk logbook lama yang belum punya jam. */
+    public function rentangJam(): string
+    {
+        if (! $this->jam_mulai || ! $this->jam_selesai) {
+            return '-';
+        }
+
+        return substr($this->jam_mulai, 0, 5).' - '.substr($this->jam_selesai, 0, 5);
+    }
 }

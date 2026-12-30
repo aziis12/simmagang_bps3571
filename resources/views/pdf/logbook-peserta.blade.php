@@ -12,7 +12,7 @@
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #94a3b8; padding: 5px; vertical-align: top; }
         th { background: #dbeafe; font-size: 8px; }
-        .kegiatan { white-space: pre-line; }
+        .teks { white-space: pre-line; word-wrap: break-word; }
         .tengah { text-align: center; }
         .ttd { width: 180px; margin: 24px 0 0 auto; text-align: center; }
     </style>
@@ -35,24 +35,7 @@
     <tr><td>Periode Magang</td><td>: {{ $pengajuan->tanggal_mulai->locale('id')->translatedFormat('d F Y') }} - {{ $pengajuan->tanggal_selesai->locale('id')->translatedFormat('d F Y') }}</td></tr>
 </table>
 
-<table>
-    <thead>
-        <tr>
-            <th width="82">Tanggal</th>
-            <th>Kegiatan</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse ($logbook as $item)
-            <tr>
-                <td>{{ $item->tanggal->locale('id')->translatedFormat('D, d/m/Y') }}</td>
-                <td class="kegiatan">{{ $item->kegiatan }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="2" class="tengah">Belum ada logbook pada bulan ini.</td></tr>
-        @endforelse
-    </tbody>
-</table>
+@include('pdf.partials.tabel-logbook', ['logbook' => $logbook])
 
 <div class="ttd">
     Kediri, {{ today()->locale('id')->translatedFormat('d F Y') }}<br>

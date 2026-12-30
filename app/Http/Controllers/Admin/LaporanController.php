@@ -16,28 +16,59 @@ class LaporanController extends Controller
     /** Satu ZIP berisi folder "REKAP {BULAN TAHUN}" dengan 2 PDF. */
     public function rekapBulanan(string $bulan)
     {
-        abort_unless(class_exists(ZipArchive::class), 500, 'Aktifkan ekstensi PHP Zip.');
-
         $data = $this->dataBulanan($bulan);
-        $folder = 'REKAP '.Str::upper($data['bulan']->copy()->locale('id')->translatedFormat('F Y'));
+
+        return $this->zip('REKAP '.$this->namaBulan($data['bulan']), [
+            'Presensi Harian.pdf' => ['pdf.presensi-bulanan', $data],
+            'Rekap Kehadiran.pdf' => ['pdf.rekap-bulanan', $data],
+        ]);
+    }
+
+    /** ZIP rekap logbook: matriks berwarna seluruh peserta dan rincian kegiatannya. */
+    public function rekapLogbook(string $bulan)
+    {
+        $bulan = Carbon::createFromFormat('!Y-m', $bulan);
+        $hari = $this->hariBulan($bulan);
+
+        $peserta = Pengajuan::pesertaBulan($bulan)->map(fn ($pengajuan) => [
+            'nama' => $pengajuan->user->name,
+            'nim' => $pengajuan->user->profil?->nim,
+        ] + $pengajuan->ringkasanLogbook($bulan));
+
+        $data = compact('bulan', 'hari', 'peserta');
+
+        return $this->zip('REKAP LOGBOOK '.$this->namaBulan($bulan), [
+            'Rekap Logbook.pdf' => ['pdf.rekap-logbook', $data],
+            'Rincian Kegiatan.pdf' => ['pdf.rincian-logbook', $data],
+        ]);
+    }
+
+    private function namaBulan(Carbon $bulan): string
+    {
+        return Str::upper($bulan->copy()->locale('id')->translatedFormat('F Y'));
+    }
+
+    private function zip(string $folder, array $berkas)
+    {
+        abort_unless(class_exists(ZipArchive::class), 500, 'Aktifkan ekstensi PHP Zip.');
 
         $temp = tempnam(sys_get_temp_dir(), 'rekap');
         $zip = new ZipArchive;
 
         abort_unless($zip->open($temp, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true, 500, 'Tidak dapat membuat file ZIP.');
 
-        $zip->addFromString($folder.'/Presensi Harian.pdf', $this->buatPdf('pdf.presensi-bulanan', $data, 'landscape'));
-        $zip->addFromString($folder.'/Rekap Kehadiran.pdf', $this->buatPdf('pdf.rekap-bulanan', $data, 'landscape'));
+        foreach ($berkas as $nama => [$tampilan, $data]) {
+            $zip->addFromString($folder.'/'.$nama, $this->buatPdf($tampilan, $data, 'landscape'));
+        }
+
         $zip->close();
 
         return response()->download($temp, $folder.'.zip')->deleteFileAfterSend(true);
     }
 
-    private function dataBulanan(string $bulan): array
+    /** Header tanggal: S = Sabtu, M = Minggu, L = libur. */
+    private function hariBulan(Carbon $bulan): array
     {
-        $bulan = Carbon::createFromFormat('!Y-m', $bulan);
-
-        // Header tanggal: S = Sabtu, M = Minggu, L = libur.
         $hari = [];
 
         for ($tanggal = $bulan->copy(); $tanggal->month === $bulan->month; $tanggal->addDay()) {
@@ -49,6 +80,15 @@ class LaporanController extends Controller
 
             $hari[$tanggal->toDateString()] = ['nomor' => $tanggal->format('d'), 'kode' => $kode];
         }
+
+        return $hari;
+    }
+
+    private function dataBulanan(string $bulan): array
+    {
+        $bulan = Carbon::createFromFormat('!Y-m', $bulan);
+
+        $hari = $this->hariBulan($bulan);
 
         $peserta = Pengajuan::pesertaBulan($bulan)->map(function ($pengajuan) use ($bulan) {
             $rekap = collect($pengajuan->rekapBulan($bulan))
@@ -99,16 +139,9 @@ class LaporanController extends Controller
 
         abort_unless($pengajuan->status === 'diterima' && $pengajuan->tanggal_mulai->lte(today()), 404);
 
-        $pengajuan->load(['user.profil', 'logbook']);
+        $pengajuan->load(['user.profil', 'logbook.pegawai']);
         $bulan = Carbon::createFromFormat('!Y-m', $data['bulan'])->startOfMonth();
-
-        $logbook = $pengajuan->logbook()
-            ->whereBetween('tanggal', [
-                $bulan->copy()->startOfMonth()->toDateString(),
-                $bulan->copy()->endOfMonth()->toDateString(),
-            ])
-            ->orderBy('tanggal')
-            ->get();
+        $logbook = $pengajuan->logbookBulan($bulan);
 
         return $this->pdf(
             'pdf.logbook-peserta',

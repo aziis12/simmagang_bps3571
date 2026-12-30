@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
         ])->save();
 
-        PeriodeMagang::firstOrCreate(['nama' => 'Aturan Magang']);
+        PeriodeMagang::firstOrCreate(['nama' => 'Aturan Magang'], ['buka_logbook' => '07:00']);
 
     }
 }

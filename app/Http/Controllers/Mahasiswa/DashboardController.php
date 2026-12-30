@@ -38,7 +38,6 @@ class DashboardController extends Controller
             if (! in_array($absen?->status, ['sakit', 'izin', 'alpa'])) {
                 $sekarang = now()->format('H:i');
                 $bukaPulang = substr($magang->periode->buka_pulang, 0, 5);
-                $bukaLogbook = substr($magang->periode->buka_logbook, 0, 5);
                 $logbook = $magang->logbook()->whereDate('tanggal', today())->first();
 
                 if (! $absen) {
@@ -47,7 +46,7 @@ class DashboardController extends Controller
                     $pengingat[] = 'Jangan lupa presensi pulang.';
                 }
 
-                if (! $logbook && $sekarang >= $bukaLogbook) {
+                if (! $logbook && $sekarang >= $bukaPulang) {
                     $pengingat[] = 'Logbook hari ini belum diisi. Ditutup pukul 24.00.';
                 }
             }

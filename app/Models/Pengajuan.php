@@ -50,7 +50,7 @@ class Pengajuan extends Model
 
     public static function pesertaBulan($bulan)
     {
-        return static::with(['user.profil', 'absensi', 'logbook'])
+        return static::with(['user.profil', 'absensi', 'logbook.pegawai'])
             ->where('status', 'diterima')
             ->whereDate('tanggal_mulai', '<=', $bulan->copy()->endOfMonth()->toDateString())
             ->whereDate('tanggal_mulai', '<=', today()->toDateString())
@@ -89,8 +89,44 @@ class Pengajuan extends Model
     {
         return $this->logbook
             ->filter(fn ($item) => $item->tanggal->isSameMonth($bulan))
-            ->sortBy('tanggal')
+            ->sortBy([['tanggal', 'asc'], ['jam_mulai', 'asc'], ['id', 'asc']])
             ->values();
+    }
+
+    /**
+     * Rate pengisian logbook satu bulan.
+     * Hari wajib = hari kerja magang, di luar sakit/izin. Hari ini baru dihitung kalau sudah diisi.
+     */
+    public function ringkasanLogbook($bulan): array
+    {
+        $isi = $this->logbookBulan($bulan)->groupBy(fn ($item) => $item->tanggal->toDateString());
+        $rekap = collect($this->rekapBulan($bulan))
+            ->keyBy(fn ($baris) => $baris['tanggal']->toDateString());
+
+        $wajib = $rekap->filter(fn ($baris, $tanggal) => ! in_array($baris['status'], ['sakit', 'izin'])
+            && ($baris['tanggal']->lt(today()) || $isi->has($tanggal)));
+
+        $terisi = $wajib->keys()->filter(fn ($tanggal) => $isi->has($tanggal))->count();
+        $persen = $wajib->count() ? (int) round($terisi / $wajib->count() * 100) : null;
+
+        return [
+            'isi' => $isi,
+            'rekap' => $rekap,
+            'wajib' => $wajib->count(),
+            'terisi' => $terisi,
+            'kegiatan' => $isi->flatten(1)->count(),
+            'persen' => $persen,
+        ] + self::tingkatRate($persen);
+    }
+
+    public static function tingkatRate(?int $persen): array
+    {
+        return match (true) {
+            $persen === null => ['label' => 'Belum dinilai', 'warna' => '#e5e7eb', 'teks' => '#374151'],
+            $persen >= 80 => ['label' => 'Rajin', 'warna' => '#bbf7d0', 'teks' => '#14532d'],
+            $persen >= 50 => ['label' => 'Cukup', 'warna' => '#fef08a', 'teks' => '#713f12'],
+            default => ['label' => 'Kurang', 'warna' => '#fecaca', 'teks' => '#7f1d1d'],
+        };
     }
 
     /**

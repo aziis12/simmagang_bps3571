@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { margin: 24px; }
+        body { margin: 0; font-family: 'DejaVu Serif', serif; font-size: 7px; color: #111827; }
+        h1 { margin: 0 0 8px; text-align: center; font-size: 13px; }
+        .info { margin: 0 0 8px; font-size: 9px; line-height: 1.5; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #555; padding: 2px 0; text-align: center; vertical-align: middle; line-height: 1.15; }
+        th { background: #7ba7c9; font-size: 7.5px; }
+        tr { page-break-inside: avoid; }
+        td.isi { height: 26px; }
+        td.nama { text-align: left; padding: 2px 4px; }
+        td.tutup { background: #e5e7eb; }
+        td.satu { background: #dcfce7; }
+        td.dua { background: #86efac; }
+        td.banyak { background: #22c55e; }
+        td.kosong { background: #fecaca; }
+        td.halangan { background: #dbeafe; }
+        .angka { font-size: 9px; font-weight: bold; }
+        .ket { margin-top: 8px; font-size: 8px; }
+        .ket span { padding: 1px 5px; border: 1px solid #555; }
+    </style>
+</head>
+<body>
+<h1>REKAP LOGBOOK MAGANG BPS KOTA KEDIRI</h1>
+<p class="info">Tahun : {{ $bulan->format('Y') }}<br>Bulan : {{ $bulan->locale('id')->translatedFormat('F') }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th rowspan="2" style="width: 2%">No</th>
+            <th rowspan="2" style="width: 12%">NIM<br>Nama</th>
+            @foreach ($hari as $h)
+                <th style="width: 2.3%">{{ $h['nomor'] }}</th>
+            @endforeach
+            <th rowspan="2" style="width: 3%">HK</th>
+            <th rowspan="2" style="width: 3%">Isi</th>
+            <th rowspan="2" style="width: 3%">Keg</th>
+            <th rowspan="2" style="width: 6%">Rate</th>
+        </tr>
+        <tr>
+            @foreach ($hari as $h)
+                <th>{!! $h['kode'] ?: '&nbsp;' !!}</th>
+            @endforeach
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($peserta as $p)
+            <tr>
+                <td>{{ $loop->iteration }}</td>
+                <td class="nama">{{ $p['nim'] }}<br>{{ $p['nama'] }}</td>
+
+                @foreach ($hari as $tanggal => $h)
+                    @php
+                        $jumlah = $p['isi']->get($tanggal)?->count() ?? 0;
+                        $status = $p['rekap']->get($tanggal)['status'] ?? null;
+                        $lewat = $tanggal < today()->toDateString();
+
+                        [$kelas, $tulisan] = match (true) {
+                            $jumlah >= 3 => ['banyak', $jumlah],
+                            $jumlah === 2 => ['dua', $jumlah],
+                            $jumlah === 1 => ['satu', $jumlah],
+                            $status === 'sakit' => ['halangan', 'SKT'],
+                            $status === 'izin' => ['halangan', 'IZN'],
+                            $h['kode'] !== '' => ['tutup', ''],
+                            $status !== null && $lewat => ['kosong', '0'],
+                            default => ['', ''],
+                        };
+                    @endphp
+
+                    <td class="isi {{ $kelas }}"><span class="{{ $jumlah ? 'angka' : '' }}">{{ $tulisan }}</span></td>
+                @endforeach
+
+                <td>{{ $p['wajib'] }}</td>
+                <td>{{ $p['terisi'] }}</td>
+                <td>{{ $p['kegiatan'] }}</td>
+                <td style="background: {{ $p['warna'] }}; color: {{ $p['teks'] }}">
+                    @if ($p['persen'] !== null)
+                        <span class="angka">{{ $p['persen'] }}%</span><br>
+                    @endif
+                    {{ $p['label'] }}
+                </td>
+            </tr>
+        @endforeach
+
+        @if ($peserta->isEmpty())
+            <tr><td colspan="{{ count($hari) + 6 }}">Tidak ada peserta magang pada bulan ini.</td></tr>
+        @endif
+    </tbody>
+</table>
+
+<p class="ket">
+    Angka pada tanggal = jumlah kegiatan hari itu:
+    <span style="background: #dcfce7">1</span> <span style="background: #86efac">2</span> <span style="background: #22c55e">3 atau lebih</span>
+    <span style="background: #fecaca">0 = tidak diisi</span> <span style="background: #dbeafe">SKT/IZN</span>
+    <span style="background: #e5e7eb">S/M/L = libur</span><br><br>
+    HK: hari kerja wajib diisi, Isi: hari yang diisi, Keg: total kegiatan. Rate = Isi / HK.
+    <span style="background: #bbf7d0">Rajin &ge; 80%</span> <span style="background: #fef08a">Cukup 50-79%</span> <span style="background: #fecaca">Kurang &lt; 50%</span>
+</p>
+</body>
+</html>

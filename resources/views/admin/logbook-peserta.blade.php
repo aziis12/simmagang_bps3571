@@ -15,10 +15,15 @@
             <p>{{ $pengajuan->tanggal_mulai->translatedFormat('d M Y') }} sampai {{ $pengajuan->tanggal_selesai->translatedFormat('d M Y') }}</p>
         </div>
 
-        <x-tombol gaya="garis" kecil :href="route('admin.logbook')"><i class="bi bi-arrow-left"></i> Kembali</x-tombol>
+        <x-tombol gaya="garis" kecil :href="route('admin.logbook', ['bulan' => $bulan->format('Y-m')])"><i class="bi bi-arrow-left"></i> Kembali</x-tombol>
     </div>
 
-    <p class="mt-3 text-sm text-abu">{{ $jumlah }} logbook tersimpan pada bulan ini.</p>
+    <p class="mt-3 text-sm text-abu">
+        {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi.
+        <span class="ml-1 inline-block rounded-lg px-2 py-0.5 text-xs font-semibold" style="background: {{ $ringkasan['warna'] }}; color: {{ $ringkasan['teks'] }}">
+            {{ $ringkasan['persen'] !== null ? $ringkasan['persen'].'% ' : '' }}{{ $ringkasan['label'] }}
+        </span>
+    </p>
 </x-kartu>
 
 <x-kartu>
@@ -41,19 +46,16 @@
         <div class="flex items-center justify-between gap-2.5">
             <div>
                 <h3 class="font-bold">{{ $minggu->awal->translatedFormat('d M') }} sampai {{ $minggu->akhir->translatedFormat('d M Y') }}</h3>
-                <p class="text-sm text-abu">{{ $minggu->isi->count() }} logbook</p>
+                <p class="text-sm text-abu">{{ $minggu->jumlah }} kegiatan</p>
             </div>
         </div>
 
-        @foreach ($minggu->isi as $item)
-            @php($absen = $pengajuan->absensi->first(fn ($data) => $data->tanggal->isSameDay($item->tanggal)))
+        @foreach ($minggu->hari as $tanggal => $isi)
+            @php($hari = $isi->first()->tanggal)
+            @php($absen = $pengajuan->absensi->first(fn ($data) => $data->tanggal->isSameDay($hari)))
 
             <div class="mt-3 border-t border-garis pt-3">
-                <div class="flex items-center justify-between gap-2">
-                    <strong class="text-sm">{{ $item->tanggal->translatedFormat('D, d M Y') }}</strong>
-                </div>
-
-                <p class="my-1.5 text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
+                <strong class="text-sm">{{ $hari->translatedFormat('D, d M Y') }}</strong>
 
                 <p class="text-xs text-abu">
                     Presensi hari itu:
@@ -70,12 +72,20 @@
                         {{ $absen->status }}
                     @endif
                 </p>
+
+                @foreach ($isi as $item)
+                    <div class="mt-2 border-l-4 border-biru-muda pl-3">
+                        <p class="text-xs font-semibold text-abu">{{ $item->rentangJam() }} · Pemberi tugas: {{ $item->pegawai?->nama ?? '-' }}</p>
+                        <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
+                        <p class="text-sm whitespace-pre-line wrap-anywhere text-abu">Hasil: {{ $item->hasil ?? '-' }}</p>
+                    </div>
+                @endforeach
             </div>
         @endforeach
     </x-kartu>
 @empty
     <x-kartu>
-        <p class="text-sm text-abu">Tidak ada logbook pada filter ini.</p>
+        <p class="text-sm text-abu">Tidak ada logbook pada bulan ini.</p>
     </x-kartu>
 @endforelse
 @endsection

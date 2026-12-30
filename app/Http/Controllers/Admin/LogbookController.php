@@ -11,18 +11,20 @@ class LogbookController extends Controller
 {
     public function index(Request $request)
     {
-        $baris = Pengajuan::with(['user.profil', 'logbook'])
-            ->where('status', 'diterima')
-            ->whereDate('tanggal_mulai', '<=', today())
-            ->get()
-            ->sortBy(fn ($item) => $item->user->name)
-            ->values()
-            ->map(fn ($item) => (object) [
-                'pengajuan' => $item,
-                'total' => $item->logbook->count(),
-            ]);
+        $request->validate([
+            'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+        ]);
 
-        return view('admin.logbook', ['daftar' => $baris]);
+        $bulan = $request->query('bulan')
+            ? Carbon::createFromFormat('!Y-m', $request->query('bulan'))
+            : today()->startOfMonth();
+
+        $daftar = Pengajuan::pesertaBulan($bulan)->map(fn ($item) => (object) [
+            'pengajuan' => $item,
+            'ringkasan' => $item->ringkasanLogbook($bulan),
+        ]);
+
+        return view('admin.logbook', compact('daftar', 'bulan'));
     }
 
     public function show(Request $request, Pengajuan $pengajuan)
@@ -48,21 +50,10 @@ class LogbookController extends Controller
             $bulan = $bulanAkhir->copy();
         }
 
-        $pengajuan->load(['user.profil', 'absensi', 'logbook']);
+        $pengajuan->load(['user.profil', 'absensi', 'logbook.pegawai']);
 
-        $logbookBulan = $pengajuan->logbook
-            ->filter(fn ($item) => $item->tanggal->isSameMonth($bulan));
-
-        $jumlah = $logbookBulan->count();
-
-        $logbook = $pengajuan->logbook()
-            ->whereBetween('tanggal', [
-                $bulan->copy()->startOfMonth()->toDateString(),
-                $bulan->copy()->endOfMonth()->toDateString(),
-            ])
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id')
-            ->get();
+        $ringkasan = $pengajuan->ringkasanLogbook($bulan);
+        $logbook = $pengajuan->logbookBulan($bulan);
 
         $kelompok = $logbook
             ->groupBy(fn ($item) => $item->tanggal->copy()->startOfWeek()->toDateString())
@@ -72,9 +63,11 @@ class LogbookController extends Controller
                 return (object) [
                     'awal' => $awal,
                     'akhir' => $awal->copy()->addDays(4),
-                    'isi' => $isi->sortBy('tanggal')->values(),
+                    'jumlah' => $isi->count(),
+                    'hari' => $isi->groupBy(fn ($item) => $item->tanggal->toDateString()),
                 ];
             })
+            ->sortKeysDesc()
             ->values();
 
         return view('admin.logbook-peserta', compact(
@@ -83,7 +76,7 @@ class LogbookController extends Controller
             'bulan',
             'bulanAwal',
             'bulanAkhir',
-            'jumlah'
+            'ringkasan'
         ));
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
+use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\SitusController;
@@ -82,6 +83,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');
+        Route::put('/logbook/{logbook}', [LogbookController::class, 'ubah'])->name('logbook.ubah');
+        Route::delete('/logbook/{logbook}', [LogbookController::class, 'hapus'])->name('logbook.hapus');
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
@@ -105,6 +108,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/rekap/{bulan}', [LaporanController::class, 'rekapBulanan'])->name('laporan.rekap')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/absensi/{bulan}/{pengajuan}', [LaporanController::class, 'absensi'])->name('laporan.absensi')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/logbook/{pengajuan}', [LaporanController::class, 'logbook'])->name('laporan.logbook');
+
+        Route::get('/laporan/rekap-logbook/{bulan}', [LaporanController::class, 'rekapLogbook'])->name('laporan.rekap-logbook')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
+
+        Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai');
+        Route::post('/pegawai', [PegawaiController::class, 'simpan'])->name('pegawai.simpan');
+        Route::put('/pegawai/{pegawai}', [PegawaiController::class, 'ubah'])->name('pegawai.ubah');
+        Route::delete('/pegawai/{pegawai}', [PegawaiController::class, 'hapus'])->name('pegawai.hapus');
 
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
         Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
