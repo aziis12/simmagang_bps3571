@@ -3,47 +3,76 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Absensi;
-use App\Models\HariLibur;
 use App\Models\KebutuhanMagang;
-use App\Models\Logbook;
 use App\Models\Pengajuan;
-use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $aturanBulan = ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'];
-        $request->validate(['dari' => $aturanBulan, 'sampai' => $aturanBulan, 'bulan' => $aturanBulan]);
+        $semua = Pengajuan::with('user.profil')->orderBy('tanggal_mulai')->get();
+        $bulanIni = today()->startOfMonth();
+        $bulanDepan = $bulanIni->copy()->addMonth();
+        $bulan = collect(range(0, 5))->map(fn ($i) => $bulanIni->copy()->addMonths($i));
 
-        $jumlahMahasiswa = User::where('role', 'mahasiswa')->count();
-        $menunggu = Pengajuan::whereIn('status', ['diajukan', 'diproses', 'cek_berkas'])->count();
+        // Setiap pengajuan diberi label kelompok, dipakai untuk menyaring daftar.
+        $daftar = $semua->map(function ($p) use ($bulan, $bulanDepan) {
+            $grup = [];
 
-        $peserta = Pengajuan::with(['absensi' => fn ($query) => $query->whereDate('tanggal', today())])
-            ->where('status', 'diterima')
-            ->whereDate('tanggal_mulai', '<=', today())
-            ->whereDate('tanggal_selesai', '>=', today())
-            ->get();
+            if ($p->status === 'diterima') {
+                if ($p->selesai()) {
+                    $grup[] = 'tamat';
+                } else {
+                    if ($p->tanggal_mulai->lte(today())) {
+                        $grup[] = 'aktif';
+                    }
 
-        $aktif = $peserta->count();
-        $hariKerja = Absensi::hariKerja(today());
-        $liburHariIni = HariLibur::whereDate('tanggal', today())->first();
-        $hariIni = $peserta->countBy(fn ($item) => $item->absensi->first()?->status ?? 'belum');
-        $terlambat = $peserta
-            ->filter(fn ($item) => $item->absensi->first()?->status === 'hadir'
-                && $item->absensi->first()?->status_masuk === 'terlambat')
-            ->count();
+                    if ($p->tanggal_selesai->lte($bulanDepan->copy()->endOfMonth())) {
+                        $grup[] = 'hampir';
+                    }
+                }
+            }
 
-        $logbookJumlah = Logbook::count();
-        $mahasiswaBaru = User::with('profil')->where('role', 'mahasiswa')->latest()->take(5)->get();
+            if (in_array($p->status, ['booking', 'cek_berkas'])) {
+                $grup[] = 'booking';
+            }
 
-        return view('admin.dashboard', compact(
-            'jumlahMahasiswa', 'menunggu', 'aktif', 'hariKerja', 'hariIni', 'terlambat',
-            'logbookJumlah', 'mahasiswaBaru', 'liburHariIni'
-        ) + $this->monitoring($request));
+            $gugur = $p->status === 'dibatalkan'
+                || (in_array($p->status, ['hangus', 'ditolak']) && $p->batas_berkas);
+
+            if ($gugur && $p->updated_at->gte(today()->subMonths(3))) {
+                $grup[] = 'batal';
+            }
+
+            if (in_array($p->status, ['diterima', 'booking', 'cek_berkas'])) {
+                foreach ($bulan as $i => $b) {
+                    if ($p->tanggal_mulai->lte($b->copy()->endOfMonth()) && $p->tanggal_selesai->gte($b)) {
+                        $grup[] = 'bulan'.$i;
+                    }
+                }
+            }
+
+            return (object) ['p' => $p, 'grup' => $grup];
+        })->filter(fn ($item) => $item->grup)->values();
+
+        $isi = fn ($kunci) => $daftar->filter(fn ($item) => in_array($kunci, $item->grup));
+
+        $grafik = $bulan->map(fn ($b, $i) => [
+            'bulan' => $b,
+            'diterima' => $isi('bulan'.$i)->filter(fn ($x) => $x->p->status === 'diterima')->count(),
+            'booking' => $isi('bulan'.$i)->filter(fn ($x) => $x->p->status !== 'diterima')->count(),
+        ]);
+
+        return view('admin.dashboard', [
+            'daftar' => $daftar,
+            'grafik' => $grafik,
+            'jumlah' => collect(['aktif', 'booking', 'hampir', 'tamat', 'batal'])
+                ->mapWithKeys(fn ($k) => [$k => $isi($k)->count()]),
+            'belumBerkas' => $semua->where('status', 'booking')->count(),
+            'bulanDepan' => $bulanDepan,
+            'butuh' => KebutuhanMagang::masihButuh($bulanDepan),
+        ]);
     }
 
     public function kebutuhan(Request $request)
@@ -56,60 +85,5 @@ class DashboardController extends Controller
         KebutuhanMagang::updateOrCreate(['bulan' => $data['bulan']], ['butuh' => $data['butuh']]);
 
         return back()->with('sukses', 'Kebutuhan peserta tersimpan.');
-    }
-
-    private function monitoring(Request $request): array
-    {
-        $baca = fn ($kunci, $bawaan) => $request->query($kunci)
-            ? Carbon::createFromFormat('!Y-m', $request->query($kunci))
-            : $bawaan;
-
-        $dari = $baca('dari', today()->startOfMonth());
-        $sampai = $baca('sampai', $dari->copy()->addMonths(6));
-
-        // Paling banyak 12 bulan supaya grafik tetap terbaca.
-        $sampai = $sampai->max($dari)->min($dari->copy()->addMonths(11))->copy();
-        $dipilih = $baca('bulan', today()->startOfMonth()->addMonth());
-
-        $semua = Pengajuan::with('user.profil')
-            ->whereIn('status', ['diajukan', 'diproses', 'booking', 'cek_berkas', 'diterima'])
-            ->orderBy('tanggal_mulai')
-            ->get();
-
-        // Pengajuan yang rentang magangnya menyentuh $awal s.d. $akhir.
-        $dalam = fn ($awal, $akhir) => $semua->filter(
-            fn ($p) => $p->tanggal_mulai->lte($akhir->copy()->endOfMonth()) && $p->tanggal_selesai->gte($awal)
-        );
-
-        $hitung = fn ($daftar) => [
-            'diterima' => $daftar->where('status', 'diterima')->unique('user_id')->count(),
-            'booking' => $daftar->whereIn('status', ['booking', 'cek_berkas'])->unique('user_id')->count(),
-            'menunggu' => $daftar->whereIn('status', ['diajukan', 'diproses'])->unique('user_id')->count(),
-        ];
-
-        $keputusan = KebutuhanMagang::pluck('butuh', 'bulan');
-        $grafik = [];
-
-        for ($b = $dari->copy(); $b->lte($sampai); $b->addMonth()) {
-            $grafik[] = $hitung($dalam($b, $b)) + [
-                'bulan' => $b->copy(),
-                'butuh' => (bool) ($keputusan[$b->format('Y-m')] ?? true),
-            ];
-        }
-
-        $daftarBulan = $dalam($dipilih, $dipilih)
-            ->whereIn('status', ['diterima', 'booking', 'cek_berkas'])
-            ->values();
-
-        return [
-            'dari' => $dari,
-            'sampai' => $sampai,
-            'dipilih' => $dipilih,
-            'grafik' => $grafik,
-            'total' => $hitung($dalam($dari, $sampai)),
-            'daftarBulan' => $daftarBulan,
-            'mulaiBulan' => $daftarBulan->filter(fn ($p) => $p->tanggal_mulai->isSameMonth($dipilih))->count(),
-            'selesaiBulan' => $daftarBulan->filter(fn ($p) => $p->tanggal_selesai->isSameMonth($dipilih))->count(),
-        ];
     }
 }

@@ -11,7 +11,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $pengajuan = $user->pengajuan()->latest('id')->first();
+        $pengajuan = $user->pengajuan()->where('status', '!=', 'dibatalkan')->latest('id')->first();
         $magang = $user->magangAktif();
         $dimulai = $user->magangDimulai();
 
@@ -38,6 +38,7 @@ class DashboardController extends Controller
             if (! in_array($absen?->status, ['sakit', 'izin', 'alpa'])) {
                 $sekarang = now()->format('H:i');
                 $bukaPulang = substr($magang->periode->buka_pulang, 0, 5);
+                $bukaLogbook = substr($magang->periode->buka_logbook, 0, 5);
                 $logbook = $magang->logbook()->whereDate('tanggal', today())->first();
 
                 if (! $absen) {
@@ -46,7 +47,7 @@ class DashboardController extends Controller
                     $pengingat[] = 'Jangan lupa presensi pulang.';
                 }
 
-                if (! $logbook && $sekarang >= $bukaPulang) {
+                if (! $logbook && $sekarang >= $bukaLogbook) {
                     $pengingat[] = 'Logbook hari ini belum diisi. Ditutup pukul 24.00.';
                 }
             }

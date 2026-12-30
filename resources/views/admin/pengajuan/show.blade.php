@@ -66,7 +66,7 @@
 
 <x-kartu judul="Keputusan">
     @php($cukup = \App\Models\KebutuhanMagang::bulanCukup($pengajuan->tanggal_mulai, $pengajuan->tanggal_selesai))
-    @if ($cukup && ! in_array($pengajuan->status, ['diterima', 'ditolak']))
+    @if ($cukup && ! in_array($pengajuan->status, ['diterima', 'ditolak', 'dibatalkan']))
         <x-catatan>Sudah ditandai cukup: {{ implode(', ', $cukup) }}. Pengajuan tetap bisa diloloskan.</x-catatan>
     @endif
 
@@ -74,7 +74,10 @@
         <x-catatan :merah="true">{{ $message }}</x-catatan>
     @enderror
 
-    @if ($pengajuan->status === 'diterima')
+    @if ($pengajuan->status === 'dibatalkan')
+        <p class="text-sm text-abu">Pengajuan ini dibatalkan oleh mahasiswa.</p>
+        <x-catatan :merah="true"><strong>Alasan:</strong> {{ $pengajuan->alasan_batal }}</x-catatan>
+    @elseif ($pengajuan->status === 'diterima')
         <p class="text-sm text-abu">{{ $pengajuan->selesai() ? 'Magang sudah selesai.' : 'Pengajuan ini sudah diterima.' }}</p>
         <p class="mt-2 text-sm text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
     @elseif ($pengajuan->status === 'ditolak')

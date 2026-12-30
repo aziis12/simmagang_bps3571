@@ -13,6 +13,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
+use App\Http\Controllers\Mahasiswa\BatalController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
 use App\Http\Controllers\Mahasiswa\LogbookController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
@@ -72,6 +73,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [PengajuanController::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [PengajuanController::class, 'loa'])->name('pengajuan.loa');
         Route::put('/pengajuan/{pengajuan}/lengkapi', [PengajuanController::class, 'lengkapi'])->name('pengajuan.lengkapi');
+        Route::put('/pengajuan/{pengajuan}/batal', BatalController::class)->name('pengajuan.batal');
 
         Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggahSementara'])->name('pengajuan.sementara');
         Route::delete('/pengajuan/berkas-sementara/{jenis}', [PengajuanController::class, 'hapusSementara'])->name('pengajuan.sementara.hapus')->whereIn('jenis', ['surat', 'cv', 'proposal']);
@@ -109,7 +111,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/rekap/{bulan}', [LaporanController::class, 'rekapBulanan'])->name('laporan.rekap')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/absensi/{bulan}/{pengajuan}', [LaporanController::class, 'absensi'])->name('laporan.absensi')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/logbook/{pengajuan}', [LaporanController::class, 'logbook'])->name('laporan.logbook');
-
         Route::get('/laporan/rekap-logbook/{bulan}', [LaporanController::class, 'rekapLogbook'])->name('laporan.rekap-logbook')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
 
         Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai');

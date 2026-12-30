@@ -31,6 +31,10 @@
             @if ($item->nama_pembimbing)
                 <p>Pembimbing: {{ $item->nama_pembimbing }}</p>
             @endif
+
+            @if ($item->status === 'dibatalkan')
+                <p>Alasan batal: {{ $item->alasan_batal }}</p>
+            @endif
         </div>
 
         @if ($item->deskripsi_projek)
@@ -90,6 +94,19 @@
                 </x-tombol>
             @endif
         </div>
+
+        @if (in_array($item->status, ['diajukan', 'diproses', 'booking', 'cek_berkas']) || ($item->status === 'diterima' && $item->tanggal_mulai->gt(today())))
+            <details class="mt-3 border-t border-garis pt-3">
+                <summary class="cursor-pointer text-sm font-semibold text-red-700">Batalkan pengajuan</summary>
+                <form method="POST" action="{{ route('mahasiswa.pengajuan.batal', $item) }}" class="mt-2"
+                    onsubmit="return confirm('Yakin batalkan pengajuan ini?')">
+                    @csrf
+                    @method('PUT')
+                    <x-textarea label="Alasan batal" name="alasan_batal" rows="2" maxlength="255" required></x-textarea>
+                    <x-tombol gaya="merah" kecil>Ya, batalkan</x-tombol>
+                </form>
+            </details>
+        @endif
     </x-kartu>
 @empty
     <x-kartu>
