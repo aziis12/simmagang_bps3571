@@ -4,68 +4,57 @@
 @section('subjudul', 'Logbook kegiatan '.$bulan->locale('id')->translatedFormat('F Y'))
 
 @section('konten')
-@php($profil = $pengajuan->user->profil)
+@php($kotak = 'min-h-11 rounded-xl border border-garis bg-white px-3 py-2 text-base')
 
 <x-kartu>
-    <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0 text-sm text-abu">
-            <x-status :jenis="$pengajuan->labelStatus()" class="mb-1.5" />
-            <p>{{ $profil?->universitas }}, {{ $profil?->jurusan }}</p>
-            <p>NIM {{ $profil?->nim }}</p>
-            <p>{{ $pengajuan->tanggal_mulai->translatedFormat('d M Y') }} sampai {{ $pengajuan->tanggal_selesai->translatedFormat('d M Y') }}</p>
-        </div>
-
-        <x-tombol gaya="garis" kecil :href="route('admin.logbook', ['bulan' => $bulan->format('Y-m')])"><i class="bi bi-arrow-left"></i> Kembali</x-tombol>
-    </div>
-
-    <p class="mt-3 text-sm text-abu">
+    <p class="mb-3 text-sm text-abu">
         {{ $ringkasan['jam'] }} jam dari {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi.
-        <span class="ml-1 inline-block rounded-lg px-2 py-0.5 text-xs font-semibold" style="background: {{ $ringkasan['warna'] }}; color: {{ $ringkasan['teks'] }}">
-            {{ $ringkasan['persen'] !== null ? $ringkasan['persen'].'% ' : '' }}{{ $ringkasan['label'] }}
-        </span>
     </p>
 
-    <form method="GET" class="mt-3 flex items-center gap-2.5">
-        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" aria-label="Bulan"
-            min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" required
-            class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda">
-        <x-tombol gaya="garis">Tampilkan</x-tombol>
+    <form method="GET" class="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
+        <select name="pegawai" aria-label="Pemberi tugas" class="{{ $kotak }}">
+            <option value="">Semua pemberi tugas</option>
+            @foreach ($daftarPegawai as $orang)
+                <option value="{{ $orang->id }}" @selected($pegawai === $orang->id)>{{ $orang->nama }}</option>
+            @endforeach
+        </select>
+        <x-tombol>Terapkan</x-tombol>
     </form>
 
-    <x-tombol class="mt-3 w-full md:w-auto"
-        :href="route('admin.laporan.logbook', ['pengajuan' => $pengajuan->id, 'bulan' => $bulan->format('Y-m'), 'pratinjau' => 1])">
-        <i class="bi bi-eye"></i> Pratinjau PDF Logbook
-    </x-tombol>
+    <div class="mt-3 flex flex-wrap gap-2">
+        <x-tombol gaya="garis" kecil :href="route('admin.logbook', ['bulan' => $bulan->format('Y-m')])">Kembali</x-tombol>
+        <x-tombol kecil :href="route('admin.laporan.logbook', ['pengajuan' => $pengajuan->id, 'bulan' => $bulan->format('Y-m'), 'pratinjau' => 1])">Pratinjau PDF</x-tombol>
+    </div>
 </x-kartu>
 
 <x-kartu judul="Daftar kegiatan">
-    <div class="overflow-x-auto">
-        <table class="w-full min-w-[640px] border-collapse text-sm">
-            <thead>
-                <tr class="bg-biru-muda text-left text-biru-tua">
-                    <th class="p-3">Tanggal</th>
-                    <th class="p-3">Waktu</th>
-                    <th class="p-3">Pemberi tugas</th>
-                    <th class="p-3">Kegiatan</th>
+    <x-tabel>
+        <thead>
+            <tr><th>Tanggal</th><th>Jam dan kegiatan</th></tr>
+        </thead>
+        <tbody>
+            @forelse ($harian as $isi)
+                <tr>
+                    <td class="whitespace-nowrap"><strong>{{ $isi->first()->tanggal->translatedFormat('D, d M Y') }}</strong></td>
+                    <td>
+                        <div class="w-full divide-y divide-garis text-left">
+                            @foreach ($isi as $item)
+                                <div class="flex flex-col gap-1 py-2 first:pt-0 last:pb-0 md:flex-row md:gap-4">
+                                    <div class="flex-none md:w-40">
+                                        <strong class="block">{{ $item->rentangJam() }}</strong>
+                                        <small class="text-abu">{{ $item->pegawai?->nama ?? '-' }}</small>
+                                    </div>
+                                    <p class="min-w-0 flex-1 whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @forelse ($kelompok as $minggu)
-                    @foreach ($minggu->hari as $isi)
-                        @foreach ($isi as $item)
-                            <tr class="border-b border-garis align-top">
-                                <td class="p-3 whitespace-nowrap">{{ $item->tanggal->translatedFormat('D, d M Y') }}</td>
-                                <td class="p-3 whitespace-nowrap">{{ $item->rentangJam() }}</td>
-                                <td class="p-3">{{ $item->pegawai?->nama ?? '-' }}</td>
-                                <td class="p-3 whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</td>
-                            </tr>
-                        @endforeach
-                    @endforeach
-                @empty
-                    <tr><td colspan="4" class="p-4 text-center text-abu">Tidak ada logbook pada bulan ini.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+            @empty
+                <tr><td colspan="2">Tidak ada logbook pada filter ini.</td></tr>
+            @endforelse
+        </tbody>
+    </x-tabel>
 </x-kartu>
 @endsection

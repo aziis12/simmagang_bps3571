@@ -5,48 +5,55 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pertanyaan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class KuesionerController extends Controller
 {
     public function index()
     {
-        $daftar = Pertanyaan::with('jawaban.pengajuan.pembimbing')
-            ->orderByDesc('aktif')
-            ->orderBy('untuk')
-            ->orderBy('id')
-            ->get();
+        $daftar = Pertanyaan::with('jawaban.pengajuan.pembimbing')->orderBy('id')->get();
 
         return view('admin.kuesioner', compact('daftar'));
     }
 
     public function simpan(Request $request)
     {
-        Pertanyaan::create($request->validate([
-            'untuk' => 'required|in:bps,pembimbing',
-            'jenis' => 'required|in:nilai,isian',
-            'teks' => 'required|string|max:255',
-        ], [], ['teks' => 'pertanyaan']));
+        $data = $request->validate([
+            'soal' => 'nullable|array|max:100',
+            'soal.*.id' => 'nullable|integer',
+            'soal.*.untuk' => 'required|in:bps,pembimbing',
+            'soal.*.jenis' => 'required|in:nilai,isian',
+            'soal.*.teks' => 'required|string|max:255',
+            'soal.*.aktif' => 'nullable|boolean',
+        ], [
+            'soal.*.teks.required' => 'Ada pertanyaan yang masih kosong.',
+        ]);
 
-        return back()->with('sukses', 'Pertanyaan ditambahkan.');
-    }
+        DB::transaction(function () use ($data) {
+            $disimpan = [];
 
-    public function ubah(Pertanyaan $pertanyaan)
-    {
-        $pertanyaan->update(['aktif' => ! $pertanyaan->aktif]);
+            foreach ($data['soal'] ?? [] as $soal) {
+                $item = Pertanyaan::findOrNew($soal['id'] ?? null);
 
-        return back()->with('sukses', 'Status pertanyaan diubah.');
-    }
+                // Sasaran dan bentuk jawaban dikunci kalau sudah ada jawaban.
+                if (! $item->exists || ! $item->jawaban()->exists()) {
+                    $item->untuk = $soal['untuk'];
+                    $item->jenis = $soal['jenis'];
+                }
 
-    public function hapus(Pertanyaan $pertanyaan)
-    {
-        if ($pertanyaan->jawaban()->exists()) {
-            $pertanyaan->update(['aktif' => false]);
+                $item->teks = $soal['teks'];
+                $item->aktif = ! empty($soal['aktif']);
+                $item->save();
 
-            return back()->with('sukses', 'Sudah ada jawaban, jadi pertanyaan hanya dinonaktifkan.');
-        }
+                $disimpan[] = $item->id;
+            }
 
-        $pertanyaan->delete();
+            // Yang dihapus dari daftar: kalau sudah dijawab hanya dinonaktifkan.
+            foreach (Pertanyaan::whereNotIn('id', $disimpan)->get() as $item) {
+                $item->jawaban()->exists() ? $item->update(['aktif' => false]) : $item->delete();
+            }
+        });
 
-        return back()->with('sukses', 'Pertanyaan dihapus.');
+        return back()->with('sukses', 'Semua pertanyaan disimpan.');
     }
 }

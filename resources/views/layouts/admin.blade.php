@@ -1,26 +1,63 @@
 @extends('layouts.dasar')
 
 @section('isi')
-@php($lainnya = request()->routeIs('admin.tampilan*', 'admin.penilaian', 'admin.sertifikat', 'admin.kuesioner', 'admin.pegawai', 'admin.pengaturan', 'password'))
-@php($item = 'flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-semibold text-teks hover:bg-biru-muda hover:text-biru')
-<div data-notif="{{ route('notifikasi.hitung') }}"
-    data-pengguna="{{ auth()->id() }}">
+@php
+    // [label, ikon, route, pola] atau [label, ikon, [[label, route, pola, badge], ...]]
+    $menu = [
+        ['Dashboard', 'grid', 'admin.dashboard', 'admin.dashboard'],
+        ['Pengajuan', 'inbox', [
+            ['Daftar pengajuan', 'admin.pengajuan.index', 'admin.pengajuan.*', 'pengajuan'],
+            ['Arsip', 'admin.arsip.index', 'admin.arsip.*'],
+        ]],
+        ['Presensi', 'geo-alt', 'admin.absensi', 'admin.absensi*'],
+        ['Logbook', 'journal-text', 'admin.logbook', 'admin.logbook*'],
+        ['Penilaian', 'star', 'admin.penilaian', 'admin.penilaian'],
+        ['Sertifikat', 'award', [
+            ['Sertifikat', 'admin.sertifikat', 'admin.sertifikat*', 'sertifikat'],
+            ['Kuesioner', 'admin.kuesioner', 'admin.kuesioner*'],
+        ]],
+        ['Kalender', 'calendar3', 'admin.kalender', 'admin.kalender'],
+        ['Pengaturan', 'gear', [
+            ['Tampilan situs', 'admin.tampilan', 'admin.tampilan*'],
+            ['Pegawai', 'admin.pegawai', 'admin.pegawai*'],
+            ['Pengaturan sistem', 'admin.pengaturan', 'admin.pengaturan*'],
+        ]],
+    ];
+
+    $dasar = 'flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold';
+    $gaya = fn ($aktif) => $aktif ? 'bg-biru text-white' : 'text-abu hover:bg-biru-muda hover:text-biru';
+@endphp
+
+<div data-notif="{{ route('notifikasi.hitung') }}" data-pengguna="{{ auth()->id() }}">
     <aside class="fixed inset-y-0 left-0 w-60 overflow-y-auto border-r border-garis bg-white px-4 py-5 max-md:hidden">
         @include('partials.logo')
 
-        <nav class="mt-8 flex flex-col gap-1.5">
-            <x-menu ke="admin.dashboard" ikon="grid">Dashboard</x-menu>
-            <x-menu ke="admin.pengajuan.index" aktif="admin.pengajuan.*" ikon="inbox" kunci="pengajuan">Pengajuan</x-menu>
-            <x-menu ke="admin.arsip.index" aktif="admin.arsip.*" ikon="archive">Arsip</x-menu>
-            <x-menu ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt">Presensi</x-menu>
-            <x-menu ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu>
-            <x-menu ke="admin.penilaian" ikon="star">Penilaian</x-menu>
-            <x-menu ke="admin.sertifikat" ikon="award" kunci="sertifikat">Sertifikat</x-menu>
-            <x-menu ke="admin.kuesioner" ikon="ui-checks">Kuesioner</x-menu>
-            <x-menu ke="admin.pegawai" ikon="people">Pegawai</x-menu>
-            <x-menu ke="admin.tampilan" aktif="admin.tampilan*" ikon="palette">Tampilan Situs</x-menu>
-            <x-menu ke="admin.kalender" ikon="calendar3">Kalender</x-menu>
-            <x-menu ke="admin.pengaturan" ikon="gear">Pengaturan</x-menu>
+        <nav class="mt-8 flex flex-col gap-1">
+            @foreach ($menu as $m)
+                @if (is_array($m[2]))
+                    <details @if (collect($m[2])->contains(fn ($s) => request()->routeIs($s[2]))) open @endif>
+                        <summary class="{{ $dasar }} {{ $gaya(false) }} list-none [&::-webkit-details-marker]:hidden">
+                            <i class="bi bi-{{ $m[1] }} text-lg"></i>
+                            <span class="flex-1">{{ $m[0] }}</span>
+                            <i class="bi bi-chevron-down text-xs"></i>
+                        </summary>
+                        <div class="ml-6 flex flex-col gap-1 border-l border-garis pl-2">
+                            @foreach ($m[2] as $s)
+                                <a href="{{ route($s[1]) }}" class="{{ $dasar }} {{ $gaya(request()->routeIs($s[2])) }}">
+                                    {{ $s[0] }}
+                                    @if (isset($s[3]))
+                                        @include('partials.angka', ['kunci' => $s[3], 'posisi' => 'ml-auto'])
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    </details>
+                @else
+                    <a href="{{ route($m[2]) }}" class="{{ $dasar }} {{ $gaya(request()->routeIs($m[3])) }}">
+                        <i class="bi bi-{{ $m[1] }} text-lg"></i> {{ $m[0] }}
+                    </a>
+                @endif
+            @endforeach
         </nav>
     </aside>
 
@@ -57,22 +94,23 @@
 
     <nav aria-label="Menu utama" class="md:hidden">
         <input type="checkbox" id="buka-lainnya" class="peer" hidden>
-        <label for="buka-lainnya" class="invisible fixed inset-0 z-30 bg-slate-900/45 opacity-0 transition-opacity duration-300 peer-checked:visible peer-checked:opacity-100"></label>
+        <label for="buka-lainnya" class="invisible fixed inset-0 z-30 bg-slate-900/45 peer-checked:visible"></label>
 
-        <div class="invisible fixed inset-x-0 bottom-0 z-40 max-h-[80dvh] translate-y-full overflow-y-auto rounded-t-3xl bg-white px-3 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:visible peer-checked:translate-y-0">
-            <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-garis"></div>
-            <a href="{{ route('admin.arsip.index') }}" class="{{ $item }}"><i class="bi bi-archive text-lg"></i> Arsip</a>
-            <a href="{{ route('admin.penilaian') }}" class="{{ $item }}"><i class="bi bi-star text-lg"></i> Penilaian</a>
-            <a href="{{ route('admin.sertifikat') }}" class="{{ $item }}"><i class="bi bi-award text-lg"></i> Sertifikat</a>
-            <a href="{{ route('admin.kuesioner') }}" class="{{ $item }}"><i class="bi bi-ui-checks text-lg"></i> Kuesioner</a>
-            <a href="{{ route('admin.pegawai') }}" class="{{ $item }}"><i class="bi bi-people text-lg"></i> Pegawai</a>
-            <a href="{{ route('admin.tampilan') }}" class="{{ $item }}"><i class="bi bi-palette text-lg"></i> Tampilan Situs</a>
-            <a href="{{ route('admin.kalender') }}" class="{{ $item }}"><i class="bi bi-calendar3 text-lg"></i> Kalender</a>
-            <a href="{{ route('admin.pengaturan') }}" class="{{ $item }}"><i class="bi bi-gear text-lg"></i> Pengaturan</a>
-            <a href="{{ route('password') }}" class="{{ $item }}"><i class="bi bi-key text-lg"></i> Ganti Password</a>
+        <div class="invisible fixed inset-x-0 bottom-0 z-40 max-h-[80dvh] translate-y-full overflow-y-auto rounded-t-3xl bg-white px-3 pt-3 pb-24 transition-[transform,visibility] peer-checked:visible peer-checked:translate-y-0">
+            @foreach ($menu as $m)
+                @if (is_array($m[2]))
+                    <p class="px-3.5 pt-3 text-xs font-bold text-abu">{{ $m[0] }}</p>
+                    @foreach ($m[2] as $s)
+                        <a href="{{ route($s[1]) }}" class="{{ $dasar }} {{ $gaya(request()->routeIs($s[2])) }}">{{ $s[0] }}</a>
+                    @endforeach
+                @elseif (in_array($m[0], ['Penilaian', 'Kalender']))
+                    <a href="{{ route($m[2]) }}" class="{{ $dasar }} {{ $gaya(request()->routeIs($m[3])) }}">{{ $m[0] }}</a>
+                @endif
+            @endforeach
+            <a href="{{ route('password') }}" class="{{ $dasar }} text-teks">Ganti password</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="{{ $item }} !text-red-700"><i class="bi bi-box-arrow-left text-lg"></i> Keluar</button>
+                <button type="submit" class="{{ $dasar }} text-red-700">Keluar</button>
             </form>
         </div>
 
@@ -80,14 +118,9 @@
             <x-menu-bawah ke="admin.dashboard" ikon="grid">Dashboard</x-menu-bawah>
             <x-menu-bawah ke="admin.pengajuan.index" aktif="admin.pengajuan.*" ikon="inbox" kunci="pengajuan">Pengajuan</x-menu-bawah>
             <x-menu-bawah ke="admin.absensi" aktif="admin.absensi*" ikon="geo-alt">Presensi</x-menu-bawah>
-            <x-menu-bawah ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text" kunci="logbook">Logbook</x-menu-bawah>
-            <label for="buka-lainnya" @class([
-                'flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 pt-1.5 pb-1 text-[11px] font-semibold',
-                'text-biru' => $lainnya,
-                'text-abu' => ! $lainnya,
-            ])>
-                <span @class(['grid h-8 w-14 place-items-center rounded-full text-xl', 'bg-biru-muda' => $lainnya])><i class="bi bi-three-dots"></i></span>
-                <span>Lainnya</span>
+            <x-menu-bawah ke="admin.logbook" aktif="admin.logbook*" ikon="journal-text">Logbook</x-menu-bawah>
+            <label for="buka-lainnya" class="flex flex-1 cursor-pointer flex-col items-center pt-2 text-[11px] font-semibold text-abu">
+                <i class="bi bi-three-dots text-xl"></i> Lainnya
             </label>
         </div>
     </nav>

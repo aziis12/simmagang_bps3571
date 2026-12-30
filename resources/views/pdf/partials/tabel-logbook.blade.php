@@ -1,22 +1,25 @@
 <table>
     <thead>
         <tr>
-            <th style="width: 14%">Tanggal</th>
-            <th style="width: 13%">Jam</th>
-            <th style="width: 20%">Pemberi Tugas</th>
-            <th style="width: 53%">Kegiatan</th>
+            <th style="width: 18%">Tanggal</th>
+            <th style="width: 82%">Jam dan Kegiatan</th>
         </tr>
     </thead>
     <tbody>
-        @forelse ($logbook as $item)
+        @forelse ($logbook->groupBy(fn ($i) => $i->tanggal->toDateString()) as $isi)
             <tr>
-                <td>{{ $item->tanggal->locale('id')->translatedFormat('D, d/m/Y') }}</td>
-                <td>{{ $item->rentangJam() }}</td>
-                <td>{{ $item->pegawai?->nama ?? '-' }}</td>
-                <td class="teks">{{ $item->kegiatan }}</td>
+                <td>{{ $isi->first()->tanggal->locale('id')->translatedFormat('D, d/m/Y') }}</td>
+                <td>
+                    @foreach ($isi as $item)
+                        <div style="margin-bottom: 4px">
+                            <strong>{{ $item->rentangJam() }}</strong> ({{ $item->pegawai?->nama ?? '-' }})<br>
+                            {!! nl2br(e($item->kegiatan)) !!}
+                        </div>
+                    @endforeach
+                </td>
             </tr>
         @empty
-            <tr><td colspan="4" class="tengah">Belum ada logbook pada bulan ini.</td></tr>
+            <tr><td colspan="2" class="tengah">Belum ada logbook pada bulan ini.</td></tr>
         @endforelse
     </tbody>
 </table>

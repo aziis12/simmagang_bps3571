@@ -15,58 +15,65 @@ class AbsensiController extends Controller
     {
         $request->validate([
             'tanggal' => 'nullable|date',
-            'lihat' => 'nullable|in:semua,sudah,belum,izin',
+            'lihat' => 'nullable|in:semua,sudah,belum,izin,terlambat',
+            'cari' => 'nullable|string|max:100',
         ]);
 
         $tanggal = ($request->date('tanggal') ?? today())->startOfDay();
         $lihat = $request->query('lihat') ?: 'semua';
+        $cari = trim((string) $request->query('cari'));
         $hariKerja = Absensi::hariKerja($tanggal);
 
-        $peserta = Pengajuan::with(['user.profil', 'absensi' => fn ($query) => $query->whereDate('tanggal', $tanggal)])
+        $baris = Pengajuan::with(['user.profil', 'absensi' => fn ($q) => $q->whereDate('tanggal', $tanggal)])
             ->where('status', 'diterima')
             ->whereDate('tanggal_mulai', '<=', $tanggal)
             ->whereDate('tanggal_selesai', '>=', $tanggal)
             ->get()
             ->sortBy(fn ($item) => $item->user->name)
-            ->values();
+            ->values()
+            ->map(function ($item) use ($tanggal, $hariKerja) {
+                $absen = $item->absensi->first();
 
-        $baris = $peserta->map(function ($item) use ($tanggal, $hariKerja) {
-            $absen = $item->absensi->first();
-
-            return (object) [
-                'pengajuan' => $item,
-                'absen' => $absen,
-                'status' => $absen?->status ?? (! $hariKerja ? 'libur' : ($tanggal->lt(today()) ? 'alpa' : 'belum')),
-            ];
-        });
+                return (object) [
+                    'pengajuan' => $item,
+                    'absen' => $absen,
+                    'status' => $absen?->status ?? (! $hariKerja ? 'libur' : ($tanggal->lt(today()) ? 'alpa' : 'belum')),
+                ];
+            });
 
         $filter = [
             'sudah' => fn ($b) => $b->status === 'hadir',
             'belum' => fn ($b) => $hariKerja && ! $b->absen,
             'izin' => fn ($b) => in_array($b->status, ['sakit', 'izin']),
+            'terlambat' => fn ($b) => $b->absen?->status_masuk === 'terlambat',
         ];
 
         $jumlah = collect($filter)->map(fn ($saring) => $baris->filter($saring)->count())->all();
+        $daftar = isset($filter[$lihat]) ? $baris->filter($filter[$lihat]) : $baris;
 
-        $daftar = isset($filter[$lihat]) ? $baris->filter($filter[$lihat])->values() : $baris;
+        if ($cari !== '') {
+            $daftar = $daftar->filter(fn ($b) => str_contains(
+                mb_strtolower($b->pengajuan->user->name.' '.$b->pengajuan->user->profil?->universitas),
+                mb_strtolower($cari)
+            ));
+        }
 
-        return view('admin.absensi', compact('tanggal', 'lihat', 'hariKerja', 'daftar', 'jumlah'));
+        return view('admin.absensi', compact('tanggal', 'lihat', 'cari', 'daftar', 'jumlah'));
     }
 
     public function show(Request $request, Pengajuan $pengajuan)
     {
         $request->validate([
             'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+            'status' => 'nullable|in:hadir,terlambat,cepat,sakit,izin,alpa',
         ]);
 
         abort_unless($pengajuan->status === 'diterima', 404);
 
         $bulanAwal = $pengajuan->tanggal_mulai->copy()->startOfMonth();
         $bulanAkhir = $pengajuan->tanggal_selesai->copy()->startOfMonth()->min(today()->copy()->startOfMonth());
-
-        $pilihanBulan = $request->query('bulan');
-        $bulan = $pilihanBulan
-            ? Carbon::createFromFormat('!Y-m', $pilihanBulan)->startOfMonth()
+        $bulan = $request->query('bulan')
+            ? Carbon::createFromFormat('!Y-m', $request->query('bulan'))
             : $bulanAkhir->copy();
 
         if ($bulan->lt($bulanAwal)) {
@@ -78,29 +85,29 @@ class AbsensiController extends Controller
         }
 
         $pengajuan->load(['user.profil', 'absensi']);
-
-        $rekap = collect($pengajuan->rekapBulan($bulan));
+        $semua = collect($pengajuan->rekapBulan($bulan));
 
         $ringkasan = [
-            'hadir' => $rekap->where('status', 'hadir')->count(),
-            'terlambat' => $rekap->where('masuk', 'terlambat')->count(),
-            'pulang_cepat' => $rekap->where('pulang', 'cepat')->count(),
-            'tanpa_pulang' => $rekap->where('pulang', 'tidak_absen')->count(),
-            'sakit' => $rekap->where('status', 'sakit')->count(),
-            'izin' => $rekap->where('status', 'izin')->count(),
-            'alpa' => $rekap->where('status', 'alpa')->count(),
+            'hadir' => $semua->where('status', 'hadir')->count(),
+            'terlambat' => $semua->where('masuk', 'terlambat')->count(),
+            'pulang_cepat' => $semua->where('pulang', 'cepat')->count(),
+            'sakit' => $semua->where('status', 'sakit')->count(),
+            'izin' => $semua->where('status', 'izin')->count(),
+            'alpa' => $semua->where('status', 'alpa')->count(),
         ];
+
+        $status = (string) $request->query('status');
+        $rekap = match ($status) {
+            '' => $semua,
+            'terlambat' => $semua->where('masuk', 'terlambat'),
+            'cepat' => $semua->where('pulang', 'cepat'),
+            default => $semua->where('status', $status),
+        };
 
         $bisaUnduh = $pengajuan->tanggal_mulai->lte(today());
 
         return view('admin.absensi-peserta', compact(
-            'pengajuan',
-            'bulan',
-            'bulanAwal',
-            'bulanAkhir',
-            'rekap',
-            'ringkasan',
-            'bisaUnduh'
+            'pengajuan', 'bulan', 'bulanAwal', 'bulanAkhir', 'rekap', 'ringkasan', 'bisaUnduh', 'status'
         ));
     }
 

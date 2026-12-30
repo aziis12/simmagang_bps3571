@@ -4,42 +4,52 @@
 @section('subjudul', 'Rekap '.$bulan->translatedFormat('F Y'))
 
 @section('konten')
+@php($kotak = 'min-h-11 rounded-xl border border-garis bg-white px-3 py-2 text-base')
+
 <x-kartu>
-    <form method="GET" class="flex items-center gap-2.5">
-        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" aria-label="Bulan" max="{{ today()->format('Y-m') }}" required
-            class="min-h-11 min-w-0 flex-1 rounded-xl border border-garis bg-white px-3 py-2 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda">
-        <x-tombol>Tampilkan</x-tombol>
+    <form method="GET" class="grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]">
+        <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" max="{{ today()->format('Y-m') }}" aria-label="Bulan" required class="{{ $kotak }}">
+        <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari nama atau kampus" class="{{ $kotak }}">
+        <select name="tingkat" aria-label="Keaktifan" class="{{ $kotak }}">
+            <option value="">Semua keaktifan</option>
+            @foreach (['Rajin', 'Cukup', 'Kurang', 'Belum dinilai'] as $label)
+                <option value="{{ $label }}" @selected($tingkat === $label)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <x-tombol>Terapkan</x-tombol>
     </form>
 
     @if ($bulan->format('Y-m') <= today()->format('Y-m'))
-        <x-tombol class="mt-2.5 w-full md:w-auto" :href="route('admin.laporan.rekap-logbook', ['bulan' => $bulan->format('Y-m'), 'pratinjau' => 1])">
-            <i class="bi bi-eye"></i> Pratinjau Rekap Logbook {{ $bulan->translatedFormat('F Y') }}
+        <x-tombol gaya="garis" kecil class="mt-2" :href="route('admin.laporan.rekap-logbook', ['bulan' => $bulan->format('Y-m'), 'pratinjau' => 1])">
+            Pratinjau rekap logbook
         </x-tombol>
     @endif
-
-    <p class="mt-2 text-xs text-abu">Keaktifan = jam mengerjakan tugas dibagi (hari kerja x {{ str_replace('.', ',', config('magang.jam_per_hari')) }} jam). Sakit dan izin tidak dihitung. Rajin 80% ke atas, Cukup 50-79%, Kurang di bawah 50%.</p>
 </x-kartu>
 
-<x-kartu judul="Semua peserta">
-    @forelse ($daftar as $item)
-        @php($r = $item->ringkasan)
-        <a href="{{ route('admin.logbook.peserta', [$item->pengajuan, 'bulan' => $bulan->format('Y-m')]) }}" class="flex items-center gap-3 border-t border-garis py-3 first:border-0 first:pt-0 last:pb-0">
-            <x-avatar :user="$item->pengajuan->user" ukuran="size-11" />
-            <span class="min-w-0 flex-1">
-                <strong class="block truncate">{{ $item->pengajuan->user->name }}</strong>
-                <small class="block truncate text-abu">{{ $item->pengajuan->user->profil?->universitas }}</small>
-                <small class="text-abu">{{ $r['jam'] }} jam, {{ $r['terisi'] }}/{{ $r['wajib'] }} hari, {{ $r['kegiatan'] }} kegiatan</small>
-            </span>
-            <span class="shrink-0 rounded-xl px-2.5 py-1 text-center text-xs font-semibold" style="background: {{ $r['warna'] }}; color: {{ $r['teks'] }}">
-                @if ($r['persen'] !== null)
-                    <span class="block text-base font-bold">{{ $r['persen'] }}%</span>
-                @endif
-                {{ $r['label'] }}
-            </span>
-            <i class="bi bi-chevron-right text-abu"></i>
-        </a>
-    @empty
-        <p class="text-sm text-abu">Tidak ada peserta magang pada bulan ini.</p>
-    @endforelse
+<x-kartu>
+    <x-tabel>
+        <thead>
+            <tr><th>Nama</th><th>Jam</th><th>Hari terisi</th><th>Kegiatan</th><th>Keaktifan</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            @forelse ($daftar as $item)
+                @php($r = $item->ringkasan)
+                <tr>
+                    <td><strong>{{ $item->pengajuan->user->name }}</strong><br><small class="text-abu">{{ $item->pengajuan->user->profil?->universitas }}</small></td>
+                    <td>{{ $r['jam'] }}</td>
+                    <td>{{ $r['terisi'] }}/{{ $r['wajib'] }}</td>
+                    <td>{{ $r['kegiatan'] }}</td>
+                    <td>
+                        <span class="rounded-lg px-2 py-0.5 text-xs font-semibold" style="background: {{ $r['warna'] }}; color: {{ $r['teks'] }}">
+                            {{ $r['persen'] !== null ? $r['persen'].'% ' : '' }}{{ $r['label'] }}
+                        </span>
+                    </td>
+                    <td><x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', [$item->pengajuan, 'bulan' => $bulan->format('Y-m')])">Detail</x-tombol></td>
+                </tr>
+            @empty
+                <tr><td colspan="6">Tidak ada peserta pada filter ini.</td></tr>
+            @endforelse
+        </tbody>
+    </x-tabel>
 </x-kartu>
 @endsection
