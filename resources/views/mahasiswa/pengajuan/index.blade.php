@@ -77,6 +77,11 @@
             </form>
         @endif
 
+
+        @if ($item->status === 'diterima')
+    @include('partials.nilai.mahasiswa')
+@endif    
+
         <div class="mt-3 flex flex-wrap gap-2">
             @if ($item->file_surat)
                 <x-tombol gaya="garis" kecil :href="route('mahasiswa.pengajuan.berkas', [$item, 'surat'])" target="_blank">Surat</x-tombol>

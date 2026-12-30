@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pegawai;
-use App\Models\User;
+use App\Models\Penilaian;
 use Illuminate\Http\Request;
 
 class PegawaiController extends Controller
@@ -13,9 +13,7 @@ class PegawaiController extends Controller
     {
         $daftar = Pegawai::withCount('logbook')->orderByDesc('aktif')->orderBy('nama')->get();
 
-        $adaAkun = User::where('role', 'pembimbing')->exists();
-
-        return view('admin.pegawai', compact('daftar', 'adaAkun'));
+        return view('admin.pegawai', compact('daftar'));
     }
 
     public function simpan(Request $request)
@@ -42,8 +40,9 @@ class PegawaiController extends Controller
     {
         // Pegawai yang sudah dipakai di logbook hanya dinonaktifkan, supaya namanya tetap ada di rekap.
         if ($pegawai->logbook()->exists()
-    || $pegawai->bimbingan()->exists()
-    || Penilaian::where('pegawai_id', $pegawai->id)->exists()) {
+            || $pegawai->bimbingan()->exists()
+            || Penilaian::where('pegawai_id', $pegawai->id)->exists()) {
+            $pegawai->update(['aktif' => false]);
 
             return back()->with('sukses', 'Pegawai dinonaktifkan karena sudah dipakai di logbook atau pembimbingan.');
         }
@@ -51,19 +50,5 @@ class PegawaiController extends Controller
         $pegawai->delete();
 
         return back()->with('sukses', 'Pegawai dihapus.');
-    }
-
-    /** Buat atau ganti password akun bersama pembimbing. */
-    public function akun(Request $request)
-    {
-        $data = $request->validate(['password' => 'required|string|min:8|confirmed']);
-
-        User::firstOrNew(['email' => 'pembimbing@simmagang.test'])->forceFill([
-            'name' => 'Pembimbing',
-            'role' => 'pembimbing',
-            'password' => $data['password'],
-        ])->save();
-
-        return back()->with('sukses', 'Akun pembimbing disimpan.');
     }
 }

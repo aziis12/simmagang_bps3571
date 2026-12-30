@@ -15,6 +15,8 @@ class ArsipController extends Controller
         'CV' => 'file_cv',
         'Proposal Magang' => 'file_proposal',
         'Surat Balasan' => 'file_loa',
+        'Rubrik Penilaian' => 'file_rubrik',
+        'Nilai Akhir' => 'file_nilai_akhir',
     ];
 
     public function index(Request $request)

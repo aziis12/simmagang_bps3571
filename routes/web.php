@@ -23,6 +23,7 @@ use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PembimbingController;
+use App\Http\Controllers\NilaiAkhirController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -60,13 +61,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/{mahasiswa}/belum', [ChatController::class, 'belum'])->name('chat.belum');
     Route::get('/chat/{mahasiswa}', [ChatController::class, 'pesan'])->name('chat.pesan');
     Route::post('/chat/{mahasiswa}', [ChatController::class, 'kirim'])->name('chat.kirim')->middleware('throttle:30,1,chat');
+    Route::get('/nilai-akhir/template', [NilaiAkhirController::class, 'template'])->name('nilai-akhir.template');
+Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'unduh'])->name('nilai-akhir.unduh')->whereIn('jenis', ['rubrik', 'hasil']);
 
     Route::middleware('role:pembimbing')->prefix('pembimbing')->name('pembimbing.')->group(function () {
         Route::get('/', [PembimbingController::class, 'index'])->name('dashboard');
         Route::post('/pilih', [PembimbingController::class, 'pilih'])->name('pilih');
         Route::post('/ganti', [PembimbingController::class, 'ganti'])->name('ganti');
+        Route::get('/peserta', [PembimbingController::class, 'daftar'])->name('peserta.daftar');
         Route::get('/peserta/{pengajuan}', [PembimbingController::class, 'show'])->name('peserta');
         Route::put('/peserta/{pengajuan}/nilai', [PembimbingController::class, 'nilai'])->name('nilai');
+        Route::post('/peserta/{pengajuan}/nilai-akhir', [NilaiAkhirController::class, 'hasil'])->name('hasil');
     });
 
     Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
@@ -86,6 +91,8 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/pengajuan/berkas-sementara', [PengajuanController::class, 'unggahSementara'])->name('pengajuan.sementara');
         Route::delete('/pengajuan/berkas-sementara/{jenis}', [PengajuanController::class, 'hapusSementara'])->name('pengajuan.sementara.hapus')->whereIn('jenis', ['surat', 'cv', 'proposal']);
+
+        Route::post('/pengajuan/{pengajuan}/rubrik', [NilaiAkhirController::class, 'rubrik'])->name('pengajuan.rubrik');
 
         Route::get('/presensi', [AbsensiController::class, 'index'])->name('absensi');
         Route::post('/presensi/masuk', [AbsensiController::class, 'masuk'])->name('absensi.masuk');
@@ -112,6 +119,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/pengajuan/{pengajuan}', [AdminPengajuan::class, 'update'])->name('pengajuan.update');
         Route::get('/pengajuan/{pengajuan}/berkas/{jenis}', [AdminPengajuan::class, 'berkas'])->name('pengajuan.berkas')->whereIn('jenis', ['surat', 'cv', 'proposal']);
         Route::get('/pengajuan/{pengajuan}/loa', [AdminPengajuan::class, 'loa'])->name('pengajuan.loa');
+
+        Route::post('/template-nilai', [NilaiAkhirController::class, 'unggahTemplate'])->name('template-nilai');
 
         Route::get('/presensi', [AdminAbsensi::class, 'index'])->name('absensi');
         Route::get('/presensi/peserta/{pengajuan}', [AdminAbsensi::class, 'show'])->name('absensi.peserta');
@@ -146,6 +155,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/kalender', [KalenderController::class, 'simpan'])->name('kalender.simpan');
 
         Route::put('/pengajuan/{pengajuan}/pembimbing', [AdminPengajuan::class, 'pembimbing'])->name('pengajuan.pembimbing');
-        Route::put('/akun-pembimbing', [PegawaiController::class, 'akun'])->name('pegawai.akun');
+        
     });
 });

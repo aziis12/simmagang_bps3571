@@ -15,21 +15,45 @@ class PembimbingController extends Controller
     {
         $pembimbing = $this->terpilih();
 
-        // Hanya pegawai yang punya anak didik yang muncul di pilihan.
-        $pilihan = Pegawai::whereHas('bimbingan', fn ($q) => $q->where('status', 'diterima'))
-            ->orderBy('nama')
-            ->get();
+        if (! $pembimbing) {
+            // Hanya pegawai yang punya anak didik yang muncul di pilihan.
+            $pilihan = Pegawai::whereHas('bimbingan', fn ($q) => $q->where('status', 'diterima'))
+                ->orderBy('nama')
+                ->get();
 
-        $daftar = $pembimbing
-            ? $pembimbing->bimbingan()
-                ->with(['user.profil', 'penilaian'])
-                ->where('status', 'diterima')
-                ->whereDate('tanggal_mulai', '<=', today())
-                ->latest('tanggal_selesai')
-                ->get()
-            : collect();
+            return view('pembimbing.dashboard', compact('pembimbing', 'pilihan'));
+        }
 
-        return view('pembimbing.dashboard', compact('pembimbing', 'pilihan', 'daftar'));
+        $daftar = $this->anakDidik($pembimbing);
+        $perluDinilai = collect();
+        $sudahDinilai = 0;
+
+        foreach ($daftar as $pengajuan) {
+            foreach ($pengajuan->daftarBulan() as $teks) {
+                $bulan = Carbon::createFromFormat('!Y-m', $teks);
+
+                if ($pengajuan->penilaian->contains('bulan', $teks)) {
+                    $sudahDinilai++;
+                } elseif ($pengajuan->bisaDinilai($bulan)) {
+                    $perluDinilai->push((object) ['pengajuan' => $pengajuan, 'bulan' => $bulan]);
+                }
+            }
+        }
+
+        return view('pembimbing.dashboard', compact('pembimbing', 'daftar', 'perluDinilai', 'sudahDinilai'));
+    }
+
+    public function daftar()
+    {
+        $pembimbing = $this->terpilih();
+
+        if (! $pembimbing) {
+            return redirect()->route('pembimbing.dashboard');
+        }
+
+        $daftar = $this->anakDidik($pembimbing);
+
+        return view('pembimbing.daftar', compact('pembimbing', 'daftar'));
     }
 
     public function pilih(Request $request)
@@ -95,6 +119,16 @@ class PembimbingController extends Controller
 
         return redirect()->route('pembimbing.peserta', [$pengajuan, 'bulan' => $data['bulan']])
             ->with('sukses', 'Nilai tersimpan.');
+    }
+
+    private function anakDidik(Pegawai $pembimbing)
+    {
+        return $pembimbing->bimbingan()
+            ->with(['user.profil', 'penilaian'])
+            ->where('status', 'diterima')
+            ->whereDate('tanggal_mulai', '<=', today())
+            ->latest('tanggal_selesai')
+            ->get();
     }
 
     private function terpilih(): ?Pegawai
