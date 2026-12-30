@@ -20,7 +20,7 @@ class Absensi extends Model
         $tanggalString = $tanggal->toDateString();
 
         return $tanggal->isWeekday()
-            && ! in_array($tanggalString, config('magang.libur'))
+            && ! isset(\App\Support\LiburNasional::semua()[$tanggalString])
             && ! HariLibur::whereDate('tanggal', $tanggalString)->exists();
     }
 

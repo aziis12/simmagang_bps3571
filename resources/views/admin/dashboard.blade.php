@@ -49,7 +49,7 @@
         @endif
     @endif
 
-    @if (! $liburHariIni && today()->isWeekday() && ! in_array(today()->toDateString(), config('magang.libur')))
+        @if (! $liburHariIni && today()->isWeekday() && ! isset(\App\Support\LiburNasional::semua()[today()->toDateString()]))
         <form method="POST" action="{{ route('admin.pengaturan.libur.tambah') }}" class="mt-3 flex flex-col gap-2 md:flex-row">
             @csrf
             <input type="hidden" name="tanggal" value="{{ today()->toDateString() }}">
