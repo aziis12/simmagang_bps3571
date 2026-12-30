@@ -24,7 +24,7 @@ class LaporanController extends Controller
         ]);
     }
 
-    /** ZIP rekap logbook: matriks berwarna seluruh peserta dan rincian kegiatannya. */
+    /** Satu PDF rekap logbook: matriks berwarna seluruh peserta. */
     public function rekapLogbook(string $bulan)
     {
         $bulan = Carbon::createFromFormat('!Y-m', $bulan);
@@ -37,9 +37,9 @@ class LaporanController extends Controller
 
         $data = compact('bulan', 'hari', 'peserta');
 
-        return $this->zip('REKAP LOGBOOK '.$this->namaBulan($bulan), [
-            'Rekap Logbook.pdf' => ['pdf.rekap-logbook', $data],
-            'Rincian Kegiatan.pdf' => ['pdf.rincian-logbook', $data],
+        return response($this->buatPdf('pdf.rekap-logbook', $data, 'landscape'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="REKAP LOGBOOK '.$this->namaBulan($bulan).'.pdf"',
         ]);
     }
 

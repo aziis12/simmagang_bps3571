@@ -34,11 +34,6 @@
         <x-tombol gaya="garis">Tampilkan</x-tombol>
     </form>
     <p class="mt-2 text-xs text-abu">Rekap ditampilkan per bulan sesuai periode magang.</p>
-
-    <x-tombol class="mt-3 w-full md:w-auto"
-        :href="route('admin.laporan.logbook', ['pengajuan' => $pengajuan->id, 'bulan' => $bulan->format('Y-m')])">
-        <i class="bi bi-file-earmark-pdf"></i> Unduh PDF Logbook
-    </x-tombol>
 </x-kartu>
 
 @forelse ($kelompok as $minggu)
