@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengajuan;
 use App\Models\PeriodeMagang;
+use App\Models\Situs;
+use Illuminate\Support\Facades\Storage;
 
 class BerandaController extends Controller
 {
@@ -19,5 +21,17 @@ class BerandaController extends Controller
             ->count();
 
         return view('beranda', compact('periode', 'pesertaAktif'));
+    }
+
+    /** Buka file panduan (PDF atau gambar) langsung di browser. */
+    public function panduan()
+    {
+        $path = Situs::panduan();
+
+        abort_unless($path && Storage::disk('public')->exists($path), 404);
+
+        $nama = 'Panduan-SIMMAGANG.'.pathinfo($path, PATHINFO_EXTENSION);
+
+        return Storage::disk('public')->response($path, $nama);
     }
 }

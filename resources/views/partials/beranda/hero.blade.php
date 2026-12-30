@@ -33,10 +33,13 @@
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
                 <a href="{{ $ajakanUrl }}" class="btn btn-biru button-md">{{ $ajakanTeks }}</a>
-                <a href="#cara" class="button-md inline-flex items-center gap-3">
-                    <span class="grid size-12 place-items-center rounded-full bg-white text-xl text-biru shadow-sm"><i class="ph ph-arrow-down"></i></span>
-                    Lihat cara daftar
-                </a>
+
+                {{-- Muncul hanya kalau admin sudah mengunggah panduan --}}
+                @if (Situs::panduan())
+                    <a href="{{ route('panduan') }}" target="_blank" rel="noopener" class="btn btn-garis button-md">
+                        <i class="ph ph-book-open text-xl"></i> Lihat Panduan Pengajuan
+                    </a>
+                @endif
             </div>
 
             <p class="body-6 mt-6 text-abu">

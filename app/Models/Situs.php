@@ -51,6 +51,14 @@ class Situs extends Model
         return filled($path) ? asset('storage/'.$path) : null;
     }
 
+    /** Path file panduan di disk public, null kalau admin belum mengunggah. */
+    public static function panduan(): ?string
+    {
+        $path = static::semua()['panduan'] ?? null;
+
+        return filled($path) ? $path : null;
+    }
+
     public static function simpan(string $kunci, ?string $nilai): void
     {
         static::updateOrCreate(['kunci' => $kunci], ['nilai' => $nilai]);

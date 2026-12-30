@@ -22,6 +22,38 @@
 </x-kartu>
 
 <x-kartu>
+    <h3 class="mb-1 flex items-center gap-2 text-base font-bold"><i class="bi bi-book text-biru"></i> Panduan</h3>
+    <p class="mb-3 text-sm text-abu">PDF, JPG, PNG, atau WEBP, maksimal 5 MB. Tombol Lihat Panduan muncul di halaman depan setelah file diunggah.</p>
+
+    @if (Situs::panduan())
+        <p class="mb-3 text-sm">
+            <a href="{{ route('panduan') }}" target="_blank" rel="noopener" class="font-semibold text-biru">
+                <i class="bi bi-file-earmark-check"></i> Lihat panduan yang sekarang
+            </a>
+        </p>
+    @else
+        <p class="mb-3 text-sm text-abu">Belum ada panduan.</p>
+    @endif
+
+    <form method="POST" action="{{ route('admin.tampilan.panduan.unggah') }}" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        <x-berkas label="{{ Situs::panduan() ? 'Ganti file panduan' : 'File panduan' }}" name="panduan"
+            accept=".pdf,.jpg,.jpeg,.png,.webp" required />
+        <x-tombol class="w-full md:w-auto">Unggah panduan</x-tombol>
+    </form>
+
+    @if (Situs::panduan())
+        <form method="POST" action="{{ route('admin.tampilan.panduan.hapus') }}" class="mt-2"
+            onsubmit="return confirm('Hapus panduan?')">
+            @csrf
+            @method('DELETE')
+            <x-tombol gaya="merah" kecil>Hapus panduan</x-tombol>
+        </form>
+    @endif
+</x-kartu>
+
+<x-kartu>
     <h3 class="mb-3 flex items-center gap-2 text-base font-bold"><i class="bi bi-buildings text-biru"></i> Tentang BPS</h3>
 
     <form method="POST" action="{{ route('admin.tampilan.teks') }}">

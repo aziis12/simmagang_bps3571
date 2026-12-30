@@ -24,6 +24,7 @@ use App\Http\Controllers\LupaPasswordController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::get('/panduan', [BerandaController::class, 'panduan'])->name('panduan');
 Route::view('/kebijakan-privasi', 'privasi')->name('privasi');
 Route::view('/syarat-penggunaan', 'syarat')->name('syarat');
 
@@ -123,6 +124,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/tampilan/teks', [SitusController::class, 'teks'])->name('tampilan.teks');
         Route::put('/tampilan/gambar/{kunci}', [SitusController::class, 'unggah'])->name('tampilan.unggah');
         Route::delete('/tampilan/gambar/{kunci}', [SitusController::class, 'hapus'])->name('tampilan.hapus');
+        Route::put('/tampilan/panduan', [SitusController::class, 'unggahPanduan'])->name('tampilan.panduan.unggah');
+        Route::delete('/tampilan/panduan', [SitusController::class, 'hapusPanduan'])->name('tampilan.panduan.hapus');
 
         Route::get('/pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan');
         Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');

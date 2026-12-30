@@ -82,4 +82,39 @@ class SitusController extends Controller
 
         return back()->with('sukses', Situs::GAMBAR[$kunci][0].' dikembalikan ke bawaan.');
     }
+
+    public function unggahPanduan(Request $request)
+    {
+        $request->validate(['panduan' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:5120'], [
+            'panduan.required' => 'Pilih file panduan terlebih dahulu.',
+            'panduan.file' => 'Panduan harus berupa file.',
+            'panduan.mimes' => 'Panduan harus berformat PDF, JPG, PNG, atau WEBP.',
+            'panduan.max' => 'Panduan maksimal 5 MB.',
+            'panduan.uploaded' => 'Panduan gagal diunggah. Pastikan ukurannya maksimal 5 MB.',
+        ]);
+
+        $lama = Situs::panduan();
+        $baru = $request->file('panduan')->store('panduan', 'public');
+
+        Situs::simpan('panduan', $baru);
+
+        if ($lama) {
+            Storage::disk('public')->delete($lama);
+        }
+
+        return back()->with('sukses', 'Panduan berhasil diunggah.');
+    }
+
+    public function hapusPanduan()
+    {
+        $lama = Situs::panduan();
+
+        if ($lama) {
+            Storage::disk('public')->delete($lama);
+        }
+
+        Situs::simpan('panduan', null);
+
+        return back()->with('sukses', 'Panduan dihapus.');
+    }
 }
