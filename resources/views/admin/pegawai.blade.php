@@ -4,8 +4,6 @@
 @section('subjudul', 'Pemberi tugas logbook dan pembimbing magang')
 
 @section('konten')
-
-@include('partials.nilai.template')
 <x-kartu judul="Tambah pegawai">
     <form method="POST" action="{{ route('admin.pegawai.simpan') }}">
         @csrf

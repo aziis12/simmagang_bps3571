@@ -42,7 +42,7 @@ class NilaiAkhirController extends Controller
             $pengajuan->user,
             'Nilai akhir sudah tersedia',
             'Pembimbing sudah mengunggah penilaian magangmu.',
-            route('mahasiswa.pengajuan.index', [], false),
+            route('mahasiswa.penilaian', [], false),
             true
         );
 

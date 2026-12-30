@@ -35,7 +35,7 @@
             @foreach (array_reverse($p->daftarBulan()) as $teks)
                 @php($bulan = \Carbon\Carbon::createFromFormat('!Y-m', $teks))
                 @php($n = $p->penilaian->firstWhere('bulan', $teks))
-                <a href="{{ route('pembimbing.peserta', [$p, 'bulan' => $teks]) }}" class="mt-2 flex items-center justify-between gap-2 border-t border-garis pt-2 text-sm">
+                <a href="{{ route('pembimbing.penilaian.detail', [$p, 'bulan' => $teks]) }}" class="mt-2 flex items-center justify-between gap-2 border-t border-garis pt-2 text-sm">
                     <span>{{ $bulan->locale('id')->translatedFormat('F Y') }}</span>
                     @if ($n)
                         <x-status jenis="disetujui">Nilai {{ $n->nilai }}</x-status>

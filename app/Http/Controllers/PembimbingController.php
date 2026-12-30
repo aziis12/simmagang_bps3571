@@ -56,6 +56,33 @@ class PembimbingController extends Controller
         return view('pembimbing.daftar', compact('pembimbing', 'daftar'));
     }
 
+    /** Daftar penilaian semua anak didik dalam satu bulan. */
+    public function penilaian(Request $request)
+    {
+        $pembimbing = $this->terpilih();
+
+        if (! $pembimbing) {
+            return redirect()->route('pembimbing.dashboard');
+        }
+
+        $request->validate(['bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/']]);
+
+        $teks = $request->query('bulan') ?: today()->format('Y-m');
+        $bulan = Carbon::createFromFormat('!Y-m', $teks);
+
+        $daftar = $this->anakDidik($pembimbing)
+            ->filter(fn ($item) => in_array($teks, $item->daftarBulan()))
+            ->values();
+
+        return view('pembimbing.penilaian', compact('bulan', 'daftar'));
+    }
+
+    /** Form nilai satu peserta. */
+    public function penilaianDetail(Request $request, Pengajuan $pengajuan)
+    {
+        return view('pembimbing.penilaian-detail', $this->dataPeserta($request, $pengajuan));
+    }
+
     public function pilih(Request $request)
     {
         $data = $request->validate(
@@ -75,26 +102,10 @@ class PembimbingController extends Controller
         return redirect()->route('pembimbing.dashboard');
     }
 
+    /** Logbook satu peserta. */
     public function show(Request $request, Pengajuan $pengajuan)
     {
-        $this->cekBimbingan($pengajuan);
-        $request->validate(['bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/']]);
-
-        $pilihan = $pengajuan->daftarBulan();
-        $teks = in_array($request->query('bulan'), $pilihan) ? $request->query('bulan') : end($pilihan);
-        $bulan = Carbon::createFromFormat('!Y-m', $teks);
-
-        $pengajuan->load(['user.profil', 'absensi', 'logbook.pegawai', 'penilaian']);
-
-        return view('pembimbing.peserta', [
-            'pengajuan' => $pengajuan,
-            'bulan' => $bulan,
-            'pilihan' => $pilihan,
-            'ringkasan' => $pengajuan->ringkasanLogbook($bulan),
-            'logbook' => $pengajuan->logbookBulan($bulan)->groupBy(fn ($i) => $i->tanggal->toDateString()),
-            'penilaian' => $pengajuan->penilaian->firstWhere('bulan', $teks),
-            'bisaDinilai' => $pengajuan->bisaDinilai($bulan),
-        ]);
+        return view('pembimbing.peserta', $this->dataPeserta($request, $pengajuan));
     }
 
     public function nilai(Request $request, Pengajuan $pengajuan)
@@ -117,8 +128,30 @@ class PembimbingController extends Controller
             'catatan' => $data['catatan'] ?? null,
         ]);
 
-        return redirect()->route('pembimbing.peserta', [$pengajuan, 'bulan' => $data['bulan']])
+        return redirect()->route('pembimbing.penilaian.detail', [$pengajuan, 'bulan' => $data['bulan']])
             ->with('sukses', 'Nilai tersimpan.');
+    }
+
+    private function dataPeserta(Request $request, Pengajuan $pengajuan): array
+    {
+        $this->cekBimbingan($pengajuan);
+        $request->validate(['bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/']]);
+
+        $pilihan = $pengajuan->daftarBulan();
+        $teks = in_array($request->query('bulan'), $pilihan) ? $request->query('bulan') : end($pilihan);
+        $bulan = Carbon::createFromFormat('!Y-m', $teks);
+
+        $pengajuan->load(['user.profil', 'absensi', 'logbook.pegawai', 'penilaian']);
+
+        return [
+            'pengajuan' => $pengajuan,
+            'bulan' => $bulan,
+            'pilihan' => $pilihan,
+            'ringkasan' => $pengajuan->ringkasanLogbook($bulan),
+            'logbook' => $pengajuan->logbookBulan($bulan)->groupBy(fn ($i) => $i->tanggal->toDateString()),
+            'penilaian' => $pengajuan->penilaian->firstWhere('bulan', $teks),
+            'bisaDinilai' => $pengajuan->bisaDinilai($bulan),
+        ];
     }
 
     private function anakDidik(Pegawai $pembimbing)

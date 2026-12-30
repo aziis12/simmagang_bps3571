@@ -28,7 +28,7 @@
             <span class="min-w-0 flex-1">
                 <strong class="block truncate">{{ $item->pengajuan->user->name }}</strong>
                 <small class="block truncate text-abu">{{ $item->pengajuan->user->profil?->universitas }}</small>
-                <small class="text-abu">{{ $r['terisi'] }}/{{ $r['wajib'] }} hari, {{ $r['kegiatan'] }} kegiatan, {{ $item->nilai !== null ? 'nilai '.$item->nilai : 'belum dinilai' }}</small>
+                <small class="text-abu">{{ $r['terisi'] }}/{{ $r['wajib'] }} hari, {{ $r['kegiatan'] }} kegiatan</small>
             </span>
             <span class="shrink-0 rounded-xl px-2.5 py-1 text-center text-xs font-semibold" style="background: {{ $r['warna'] }}; color: {{ $r['teks'] }}">
                 @if ($r['persen'] !== null)

@@ -23,6 +23,8 @@ use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PembimbingController;
+use App\Http\Controllers\Admin\PenilaianController as AdminPenilaian;
+use App\Http\Controllers\Mahasiswa\PenilaianController as MahasiswaPenilaian;
 use App\Http\Controllers\NilaiAkhirController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,7 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/{mahasiswa}', [ChatController::class, 'pesan'])->name('chat.pesan');
     Route::post('/chat/{mahasiswa}', [ChatController::class, 'kirim'])->name('chat.kirim')->middleware('throttle:30,1,chat');
     Route::get('/nilai-akhir/template', [NilaiAkhirController::class, 'template'])->name('nilai-akhir.template');
-Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'unduh'])->name('nilai-akhir.unduh')->whereIn('jenis', ['rubrik', 'hasil']);
+    Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'unduh'])->name('nilai-akhir.unduh')->whereIn('jenis', ['rubrik', 'hasil']);
 
     Route::middleware('role:pembimbing')->prefix('pembimbing')->name('pembimbing.')->group(function () {
         Route::get('/', [PembimbingController::class, 'index'])->name('dashboard');
@@ -71,6 +73,8 @@ Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'un
         Route::get('/peserta', [PembimbingController::class, 'daftar'])->name('peserta.daftar');
         Route::get('/peserta/{pengajuan}', [PembimbingController::class, 'show'])->name('peserta');
         Route::put('/peserta/{pengajuan}/nilai', [PembimbingController::class, 'nilai'])->name('nilai');
+        Route::get('/penilaian', [PembimbingController::class, 'penilaian'])->name('penilaian');
+        Route::get('/penilaian/{pengajuan}', [PembimbingController::class, 'penilaianDetail'])->name('penilaian.detail');
         Route::post('/peserta/{pengajuan}/nilai-akhir', [NilaiAkhirController::class, 'hasil'])->name('hasil');
     });
 
@@ -99,6 +103,8 @@ Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'un
         Route::post('/presensi/pulang', [AbsensiController::class, 'pulang'])->name('absensi.pulang');
         Route::post('/presensi/izin', [AbsensiController::class, 'izin'])->name('absensi.izin');
         Route::post('/presensi/pulang-cepat', [AbsensiController::class, 'pulangCepat'])->name('absensi.pulang-cepat');
+
+        Route::get('/penilaian', [MahasiswaPenilaian::class, 'index'])->name('penilaian');
 
         Route::get('/logbook', [LogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [LogbookController::class, 'simpan'])->name('logbook.simpan');
@@ -136,6 +142,8 @@ Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'un
         Route::put('/pegawai/{pegawai}', [PegawaiController::class, 'ubah'])->name('pegawai.ubah');
         Route::delete('/pegawai/{pegawai}', [PegawaiController::class, 'hapus'])->name('pegawai.hapus');
 
+        Route::get('/penilaian', [AdminPenilaian::class, 'index'])->name('penilaian');
+
         Route::get('/logbook', [AdminLogbook::class, 'index'])->name('logbook');
         Route::get('/logbook/peserta/{pengajuan}', [AdminLogbook::class, 'show'])->name('logbook.peserta');
 
@@ -155,6 +163,5 @@ Route::get('/nilai-akhir/{pengajuan}/{jenis}', [NilaiAkhirController::class, 'un
         Route::post('/kalender', [KalenderController::class, 'simpan'])->name('kalender.simpan');
 
         Route::put('/pengajuan/{pengajuan}/pembimbing', [AdminPengajuan::class, 'pembimbing'])->name('pengajuan.pembimbing');
-        
     });
 });

@@ -3,6 +3,7 @@
 @section('isi')
 @php($magang = auth()->user()->magangAktif())
 @php($dimulai = auth()->user()->magangDimulai())
+@php($diterima = auth()->user()->pengajuan()->where('status', 'diterima')->exists())
 <div data-notif="{{ route('notifikasi.hitung') }}"
     data-pengguna="{{ auth()->id() }}">
     <aside class="fixed inset-y-0 left-0 w-60 border-r border-garis bg-white px-4 py-5 max-md:hidden">
@@ -16,6 +17,9 @@
             @endif
             @if ($dimulai)
                 <x-menu ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu>
+            @endif
+            @if ($diterima)
+                <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu>
             @endif
             <x-menu ke="mahasiswa.profil" ikon="person">Profil</x-menu>
         </nav>
@@ -45,6 +49,9 @@
         @endif
         @if ($dimulai)
             <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu-bawah>
+        @endif
+        @if ($diterima)
+            <x-menu-bawah ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu-bawah>
         @endif
         <x-menu-bawah ke="mahasiswa.profil" ikon="person">Profil</x-menu-bawah>
     </nav>

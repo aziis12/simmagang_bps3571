@@ -17,20 +17,12 @@
             </div>
 
             <p class="mt-2 text-sm text-abu">{{ $p->tanggal_mulai->translatedFormat('d M Y') }} sampai {{ $p->tanggal_selesai->translatedFormat('d M Y') }}</p>
-            <p class="text-sm text-abu">Penilaian akhir: {{ $p->file_nilai_akhir ? 'sudah dikirim' : ($p->file_rubrik ? 'rubrik kampus masuk' : 'belum') }}</p>
 
             @foreach (array_reverse($p->daftarBulan()) as $teks)
                 @php($bulan = \Carbon\Carbon::createFromFormat('!Y-m', $teks))
-                @php($n = $p->penilaian->firstWhere('bulan', $teks))
                 <a href="{{ route('pembimbing.peserta', [$p, 'bulan' => $teks]) }}" class="mt-2 flex items-center justify-between gap-2 border-t border-garis pt-2 text-sm">
-                    <span>{{ $bulan->translatedFormat('F Y') }}</span>
-                    @if ($n)
-                        <x-status jenis="disetujui">Nilai {{ $n->nilai }}</x-status>
-                    @elseif ($p->bisaDinilai($bulan))
-                        <x-status jenis="menunggu">Belum dinilai</x-status>
-                    @else
-                        <x-status jenis="selesai">Sedang berjalan</x-status>
-                    @endif
+                    <span>Logbook {{ $bulan->translatedFormat('F Y') }}</span>
+                    <i class="bi bi-chevron-right text-abu"></i>
                 </a>
             @endforeach
         </x-kartu>

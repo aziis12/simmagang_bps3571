@@ -22,7 +22,6 @@ class LogbookController extends Controller
         $daftar = Pengajuan::pesertaBulan($bulan)->map(fn ($item) => (object) [
             'pengajuan' => $item,
             'ringkasan' => $item->ringkasanLogbook($bulan),
-            'nilai' => $item->penilaian->firstWhere('bulan', $bulan->format('Y-m'))?->nilai,
         ]);
 
         return view('admin.logbook', compact('daftar', 'bulan'));
