@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/presensi/peserta/{pengajuan}', [AdminAbsensi::class, 'show'])->name('absensi.peserta');
         Route::get('/presensi/{absensi}/bukti', [AdminAbsensi::class, 'bukti'])->name('absensi.bukti');
 
+        Route::get('/laporan/rekap/{bulan}', [LaporanController::class, 'rekapBulanan'])->name('laporan.rekap')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/absensi/{bulan}/{pengajuan}', [LaporanController::class, 'absensi'])->name('laporan.absensi')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/logbook/{pengajuan}', [LaporanController::class, 'logbook'])->name('laporan.logbook');
 
