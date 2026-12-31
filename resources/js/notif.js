@@ -2,9 +2,23 @@ import { tampilkanToast, ting } from "./toast";
 
 const panel = document.querySelector("[data-notif]");
 
+document.querySelectorAll("[data-tutup-pengingat]").forEach((tombol) => {
+    tombol.addEventListener("click", () => {
+        tombol.closest("[data-pengingat]").hidden = true;
+    });
+});
+
 if (panel) {
     const kunci = "notif-terakhir-" + panel.dataset.pengguna;
     let terakhir = 0;
+    let pesanDitutup = false;
+
+    document
+        .querySelector("[data-tutup-pesan]")
+        ?.addEventListener("click", () => {
+            pesanDitutup = true;
+            document.querySelector("[data-pesan-masuk]").hidden = true;
+        });
 
     try {
         terakhir = Number(localStorage.getItem(kunci)) || 0;
@@ -25,10 +39,11 @@ if (panel) {
                 const kotakPesan = document.querySelector("[data-pesan-masuk]");
 
                 if (kotakPesan) {
-                    kotakPesan.hidden = !data.pesan;
+                    kotakPesan.hidden = pesanDitutup || !data.pesan;
 
                     if (data.pesan) {
-                        kotakPesan.href = data.pesan.link;
+                        kotakPesan.querySelector("[data-link-pesan]").href =
+                            data.pesan.link;
                         kotakPesan.querySelector(
                             "[data-pesan-teks]",
                         ).textContent = data.pesan.teks;

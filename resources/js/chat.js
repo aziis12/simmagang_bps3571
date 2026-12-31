@@ -90,7 +90,7 @@ if (chat) {
 
     // Tulisan "pesan baru" di atas diklik saat sudah di halaman ini: langsung ke chat.
     document
-        .querySelector("[data-pesan-masuk]")
+        .querySelector("[data-link-pesan]")
         ?.addEventListener("click", (event) => {
             const tujuan = new URL(event.currentTarget.href);
 

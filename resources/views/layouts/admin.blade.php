@@ -76,16 +76,22 @@
             @include('partials.pesan')
 
             @if (request()->routeIs('admin.dashboard') && Hash::check('admin12345', auth()->user()->password))
-                <div class="mb-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
-                    Password admin masih bawaan. <a href="{{ route('password') }}" class="font-semibold text-biru">Ganti sekarang</a>
+                <div data-pengingat class="mb-3 flex items-center gap-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
+                    <span class="min-w-0 flex-1">Password admin masih bawaan. <a href="{{ route('password') }}" class="font-semibold text-biru">Ganti sekarang</a></span>
+                    <button type="button" data-tutup-pengingat aria-label="Tutup pengingat password" class="grid size-8 flex-none place-items-center rounded-lg hover:bg-amber-200">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
             @endif
 
             @if (request()->routeIs('admin.dashboard') && $badge['sertifikat'])
-                <a href="{{ route('admin.sertifikat') }}" class="mb-3 flex items-center gap-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
+                <div data-pengingat class="mb-3 flex items-center gap-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
                     <i class="bi bi-award-fill text-lg"></i>
-                    <span><strong>{{ $badge['sertifikat'] }} peserta</strong> perlu dibuatkan sertifikat. Lihat daftarnya</span>
-                </a>
+                    <a href="{{ route('admin.sertifikat') }}" class="min-w-0 flex-1 hover:underline"><strong>{{ $badge['sertifikat'] }} peserta</strong> perlu dibuatkan sertifikat. Lihat daftarnya</a>
+                    <button type="button" data-tutup-pengingat aria-label="Tutup pengingat sertifikat" class="grid size-8 flex-none place-items-center rounded-lg hover:bg-amber-200">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
             @endif
 
             @yield('konten')

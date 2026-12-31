@@ -47,19 +47,42 @@
                 <p class="mt-2 text-sm whitespace-pre-line wrap-anywhere text-abu">Catatan: {{ $item->penilaian->catatan }}</p>
             @endif
 
-            <div class="mt-2 flex flex-wrap gap-2">
-                <x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', [$p, 'bulan' => $bulan->format('Y-m')])">Lihat logbook</x-tombol>
-                @if ($p->file_rubrik)
-                    @if (strtolower(pathinfo($p->file_rubrik, PATHINFO_EXTENSION)) === 'pdf')
-                        <x-tombol gaya="garis" kecil :href="route('nilai-akhir.pratinjau', [$p, 'rubrik'])" target="_blank">Pratinjau rubrik</x-tombol>
-                    @endif
-                    <x-tombol gaya="garis" kecil :href="route('nilai-akhir.unduh', [$p, 'rubrik'])">Unduh rubrik kampus</x-tombol>
-                @endif
-                @if ($p->file_nilai_akhir)
-                    @if (strtolower(pathinfo($p->file_nilai_akhir, PATHINFO_EXTENSION)) === 'pdf')
-                        <x-tombol gaya="garis" kecil :href="route('nilai-akhir.pratinjau', [$p, 'hasil'])" target="_blank">Pratinjau nilai akhir</x-tombol>
-                    @endif
-                    <x-tombol kecil :href="route('nilai-akhir.unduh', [$p, 'hasil'])">Unduh nilai akhir</x-tombol>
+            <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-garis pt-3">
+                <a href="{{ route('admin.logbook.peserta', [$p, 'bulan' => $bulan->format('Y-m')]) }}"
+                    class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-garis px-3 text-sm font-semibold text-biru hover:bg-biru-muda">
+                    <i class="bi bi-journal-text"></i> Logbook bulan ini
+                </a>
+                @if ($p->file_rubrik || $p->file_nilai_akhir)
+                    <details class="relative">
+                        <summary class="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg border border-garis bg-white px-3 text-sm font-semibold text-teks hover:bg-latar">
+                            <i class="bi bi-folder2-open text-biru"></i> Dokumen penilaian
+                            <i class="bi bi-chevron-down text-xs"></i>
+                        </summary>
+                        <div class="mt-2 grid min-w-64 gap-2 rounded-xl border border-garis bg-white p-3 shadow-lg sm:absolute sm:right-0 sm:z-10">
+                            @if ($p->file_rubrik)
+                                <div class="flex items-center justify-between gap-3 rounded-lg bg-latar px-3 py-2">
+                                    <span class="text-sm font-semibold">Rubrik kampus</span>
+                                    <span class="flex items-center gap-3 text-xs font-semibold">
+                                        @if (strtolower(pathinfo($p->file_rubrik, PATHINFO_EXTENSION)) === 'pdf')
+                                            <a href="{{ route('nilai-akhir.pratinjau', [$p, 'rubrik']) }}" target="_blank" class="text-biru hover:underline">Pratinjau</a>
+                                        @endif
+                                        <a href="{{ route('nilai-akhir.unduh', [$p, 'rubrik']) }}" class="text-biru hover:underline">Unduh</a>
+                                    </span>
+                                </div>
+                            @endif
+                            @if ($p->file_nilai_akhir)
+                                <div class="flex items-center justify-between gap-3 rounded-lg bg-latar px-3 py-2">
+                                    <span class="text-sm font-semibold">Nilai akhir</span>
+                                    <span class="flex items-center gap-3 text-xs font-semibold">
+                                        @if (strtolower(pathinfo($p->file_nilai_akhir, PATHINFO_EXTENSION)) === 'pdf')
+                                            <a href="{{ route('nilai-akhir.pratinjau', [$p, 'hasil']) }}" target="_blank" class="text-biru hover:underline">Pratinjau</a>
+                                        @endif
+                                        <a href="{{ route('nilai-akhir.unduh', [$p, 'hasil']) }}" class="text-biru hover:underline">Unduh</a>
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+                    </details>
                 @endif
             </div>
         </div>

@@ -34,14 +34,14 @@
                         @endif
                     </td>
                     <td class="min-w-52">
-                        <form method="POST" action="{{ route('admin.sertifikat.simpan', $p) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                        <form method="POST" action="{{ route('admin.sertifikat.simpan', $p) }}" enctype="multipart/form-data" class="grid gap-2">
                             @csrf
-                            <label for="sertifikat-{{ $p->id }}" class="relative inline-flex h-9 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-garis bg-white px-3 text-sm font-semibold text-biru hover:bg-biru-muda">
-                                <i class="bi bi-folder2-open"></i>
-                                <span class="nama-berkas truncate">{{ $s?->file ? 'Pilih pengganti' : 'Pilih berkas sertifikat' }}</span>
-                                <input id="sertifikat-{{ $p->id }}" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                            <label for="sertifikat-{{ $p->id }}" class="text-xs font-semibold text-teks">
+                                {{ $s?->file ? 'Pilih berkas pengganti' : 'Pilih berkas sertifikat' }}
                             </label>
-                            <x-tombol kecil>{{ $s?->file ? 'Simpan pengganti' : 'Unggah sertifikat' }}</x-tombol>
+                            <input id="sertifikat-{{ $p->id }}" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required
+                                class="block w-full max-w-full rounded-lg border border-garis bg-white p-1.5 text-xs text-abu file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-biru file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-biru-tua">
+                            <x-tombol kecil>{{ $s?->file ? 'Unggah pengganti' : 'Unggah sertifikat' }}</x-tombol>
                         </form>
                         @if ($s?->file)
                             <details class="relative mt-2">
@@ -67,12 +67,4 @@
         </tbody>
     </x-tabel>
 </x-kartu>
-<script>
-    document.querySelectorAll('input[type="file"][name="file"]').forEach((input) => {
-        input.addEventListener('change', () => {
-            const nama = input.closest('label').querySelector('.nama-berkas');
-            nama.textContent = input.files.length ? input.files[0].name : 'Pilih berkas sertifikat';
-        });
-    });
-</script>
 @endsection
