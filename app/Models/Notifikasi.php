@@ -50,7 +50,10 @@ class Notifikasi extends Model
 
         $pengirim = auth()->user();
 
-        if ($pengirim?->role !== 'mahasiswa') {
+        // Email ke admin datang dari mahasiswa, email ke mahasiswa datang dari admin.
+        $peranPengirim = $user->role === 'admin' ? 'mahasiswa' : 'admin';
+
+        if ($pengirim?->role !== $peranPengirim) {
             $pengirim = null;
         }
 

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Notifikasi;
+use App\Models\Situs;
 use App\Models\User;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -17,13 +18,17 @@ class NotifikasiEmail extends Mailable
     {
         $subjek = $this->notifikasi->judul.' - SIMMAGANG';
 
+        // Email otomatis (misalnya booking hangus): balasan ke admin.
         if (! $this->pengirim) {
-    return new Envelope(
-        replyTo: [new Address(\App\Models\Situs::ambil('email'), 'BPS Kota Kediri')],
-        subject: $subjek,
-    );
-}
+            $emailAdmin = User::where('role', 'admin')->value('email') ?? Situs::ambil('email');
 
+            return new Envelope(
+                replyTo: [new Address($emailAdmin, 'Admin BPS Kota Kediri')],
+                subject: $subjek,
+            );
+        }
+
+        // Ada pengirimnya: balasan ke orang itu.
         return new Envelope(
             from: new Address(config('mail.from.address'), $this->pengirim->name.' via SIMMAGANG'),
             replyTo: [new Address($this->pengirim->email, $this->pengirim->name)],
