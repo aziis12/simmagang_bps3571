@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PesanEmail;
 use App\Models\Notifikasi;
 use App\Models\Pesan;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+use function Illuminate\Support\defer;
 
 class ChatController extends Controller
 {
@@ -61,6 +66,9 @@ class ChatController extends Controller
             $this->beriTahu($request->user(), $mahasiswa);
         }
 
+        // Email dikirim untuk setiap pesan.
+        $this->kirimEmail($request->user(), $mahasiswa, $data['isi']);
+
         return ['ok' => true];
     }
 
@@ -89,6 +97,33 @@ class ChatController extends Controller
             Notifikasi::kirimKeAdmin('Pesan chat baru', $mahasiswa->name.' mengirim pesan.',
                 route('admin.pengajuan.show', $pengajuan, false));
         }
+    }
+
+    private function kirimEmail(User $pengirim, User $mahasiswa, string $isi): void
+    {
+        if ($pengirim->role === 'admin') {
+            $penerima = collect([$mahasiswa]);
+            $dari = 'Admin BPS';
+            $link = route('mahasiswa.pengajuan.index').'#chat';
+        } else {
+            $penerima = User::where('role', 'admin')->get();
+            $dari = $pengirim->name;
+            $pengajuan = $mahasiswa->pengajuan()->latest('id')->first();
+            $link = ($pengajuan
+                ? route('admin.pengajuan.show', $pengajuan)
+                : route('admin.pengajuan.index')).'#chat';
+        }
+
+        // defer: email dikirim setelah pesan tersimpan, supaya chat tidak menunggu.
+        defer(function () use ($penerima, $dari, $isi, $link) {
+            foreach ($penerima as $orang) {
+                try {
+                    Mail::to($orang->email)->send(new PesanEmail($orang->name, $dari, $isi, $link));
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+        });
     }
 
     private function cekAkses(Request $request, User $mahasiswa): void
