@@ -30,7 +30,7 @@ class Pesan extends Model
 
             return $jumlah ? [
                 'teks' => 'Ada '.$jumlah.' pesan baru dari admin',
-                'link' => route('mahasiswa.pengajuan.index', [], false).'#chat',
+                'link' => route('mahasiswa.pengajuan.index').'#chat',
             ] : null;
         }
 
@@ -53,8 +53,8 @@ class Pesan extends Model
             'teks' => 'Ada '.$belum->count().' pesan baru dari '.$mahasiswa->name
                 .($orang > 1 ? ' dan '.($orang - 1).' mahasiswa lain' : ''),
             'link' => $pengajuan
-                ? route('admin.pengajuan.show', $pengajuan, false).'#chat'
-                : route('admin.pengajuan.index', [], false),
+                ? route('admin.pengajuan.show', $pengajuan).'#chat'
+                : route('admin.pengajuan.index'),
         ];
     }
 }

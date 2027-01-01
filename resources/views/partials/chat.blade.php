@@ -1,6 +1,6 @@
 @php($adalahAdmin = auth()->user()->role === 'admin')
 
-<section id="chat" tabindex="-1" data-chat="{{ route('chat.pesan', $mahasiswa, false) }}" aria-label="Chat"
+<section id="chat" tabindex="-1" data-chat="{{ route('chat.pesan', $mahasiswa) }}" aria-label="Chat"
     class="mb-3 flex h-[32rem] scroll-mt-32 flex-col overflow-hidden rounded-2xl border-2 border-biru bg-white shadow-xl focus-within:ring-4 focus-within:ring-biru/25 lg:sticky lg:top-32 lg:mb-0 lg:h-[calc(100dvh-9.5rem)]">
     <header class="flex items-center gap-3 bg-biru px-4 py-3.5 text-white">
         <span class="grid size-11 flex-none place-items-center rounded-full bg-white text-xl text-biru">
