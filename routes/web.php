@@ -145,6 +145,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/absensi/{bulan}/{pengajuan}', [LaporanController::class, 'absensi'])->name('laporan.absensi')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
         Route::get('/laporan/logbook/{pengajuan}', [LaporanController::class, 'logbook'])->name('laporan.logbook');
         Route::get('/laporan/rekap-logbook/{bulan}', [LaporanController::class, 'rekapLogbook'])->name('laporan.rekap-logbook')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
+        Route::get('/laporan/rekap-nilai/{bulan}', [\App\Http\Controllers\Admin\RekapNilaiController::class, 'index'])->name('laporan.rekap-nilai')->where('bulan', '20\d{2}-(?:0[1-9]|1[0-2])');
 
         Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai');
         Route::post('/pegawai', [PegawaiController::class, 'simpan'])->name('pegawai.simpan');

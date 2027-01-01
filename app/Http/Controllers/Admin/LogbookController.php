@@ -88,7 +88,7 @@ class LogbookController extends Controller
             ->sortKeysDesc();
 
         return view('admin.logbook-peserta', compact(
-            'pengajuan', 'harian', 'bulan', 'bulanAwal', 'bulanAkhir', 'ringkasan', 'daftarPegawai', 'pegawai'
+            'pengajuan', 'harian', 'logbook', 'bulan', 'bulanAwal', 'bulanAkhir', 'ringkasan', 'daftarPegawai', 'pegawai'
         ));
     }
 }

@@ -47,28 +47,18 @@
 <x-kartu judul="Daftar kegiatan">
     <x-tabel>
         <thead>
-            <tr><th>Tanggal</th><th>Jam dan kegiatan</th></tr>
+            <tr><th>Tanggal</th><th>Waktu</th><th>Pemberi tugas</th><th>Kegiatan</th></tr>
         </thead>
         <tbody>
-            @forelse ($harian as $isi)
+            @forelse ($harian->flatten(1) as $item)
                 <tr>
-                    <td class="whitespace-nowrap"><strong>{{ $isi->first()->tanggal->translatedFormat('D, d M Y') }}</strong></td>
-                    <td>
-                        <div class="w-full divide-y divide-garis text-left">
-                            @foreach ($isi as $item)
-                                <div class="flex flex-col gap-1 py-2 first:pt-0 last:pb-0 md:flex-row md:gap-4">
-                                    <div class="flex-none md:w-40">
-                                        <strong class="block">{{ $item->rentangJam() }}</strong>
-                                        <small class="text-abu">{{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</small>
-                                    </div>
-                                    <p class="min-w-0 flex-1 whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-                                </div>
-                            @endforeach
-                        </div>
-                    </td>
+                    <td><strong>{{ $item->tanggal->translatedFormat('D, d M Y') }}</strong></td>
+                    <td>{{ $item->rentangJam() }}</td>
+                    <td>{{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</td>
+                    <td><div class="whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</div></td>
                 </tr>
             @empty
-                <tr><td colspan="2">Tidak ada logbook pada filter ini.</td></tr>
+                <tr><td colspan="4">Tidak ada logbook pada filter ini.</td></tr>
             @endforelse
         </tbody>
     </x-tabel>
