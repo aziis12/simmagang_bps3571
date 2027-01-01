@@ -1,18 +1,23 @@
 @extends('layouts.admin')
 
 @section('judul', 'Kuesioner')
-@section('subjudul', 'Pertanyaan dan pilihan jawaban')
+@section('subjudul', 'Evaluasi pelaksanaan magang')
 
 @section('konten')
 @php
     $soal = old('soal', $daftar->map(fn ($p) => [
         'id' => $p->id,
+        'aspek' => $p->aspek,
         'teks' => $p->teks,
         'jenis' => $p->jenis,
-        'opsi' => implode("\n", $p->opsi),
         'aktif' => $p->aktif,
     ])->all());
 @endphp
+
+<div class="mb-3 flex flex-wrap gap-2">
+    <x-saring :href="route('admin.kuesioner')" :aktif="true">Pertanyaan</x-saring>
+    <x-saring :href="route('admin.kuesioner', ['lihat' => 'jawaban'])">Hasil jawaban</x-saring>
+</div>
 
 <form method="POST" action="{{ route('admin.kuesioner.simpan') }}">
     @csrf
@@ -23,7 +28,13 @@
         @endforeach
     </div>
 
-    <p class="mb-2 text-xs text-abu">Pertanyaan yang sudah dijawab tidak benar-benar terhapus, hanya menjadi nonaktif.</p>
+    <datalist id="daftar-aspek">
+        @foreach ($daftar->pluck('aspek')->unique() as $aspek)
+            <option value="{{ $aspek }}"></option>
+        @endforeach
+    </datalist>
+
+    <p class="mb-2 text-xs text-abu">Pertanyaan yang sudah dijawab hanya menjadi nonaktif saat dihapus, dan bentuk jawabannya tidak bisa diubah.</p>
     <div class="mb-4 flex flex-wrap gap-2">
         <x-tombol type="button" gaya="garis" id="tambah">Tambah pertanyaan</x-tombol>
         <x-tombol>Simpan semua pertanyaan</x-tombol>
@@ -33,22 +44,6 @@
 <template id="cetakan">
     @include('admin.kuesioner-soal', ['i' => '__i__', 's' => ['aktif' => true]])
 </template>
-
-<details class="rounded-2xl border border-garis bg-white p-4">
-    <summary class="cursor-pointer font-bold">Lihat hasil jawaban (tanpa nama mahasiswa)</summary>
-
-    @foreach ($daftar as $item)
-        <div class="mt-3 border-t border-garis pt-3 text-sm">
-            <strong class="block wrap-anywhere">{{ $item->teks }}</strong>
-            @foreach ($item->opsi as $opsi)
-                <p class="flex justify-between gap-3">
-                    <span class="wrap-anywhere">{{ $opsi }}</span>
-                    <strong>{{ $item->jawaban->where('isian', $opsi)->count() }}</strong>
-                </p>
-            @endforeach
-        </div>
-    @endforeach
-</details>
 
 <script>
     (() => {

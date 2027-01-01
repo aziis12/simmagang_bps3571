@@ -9,7 +9,6 @@ use App\Models\Sertifikat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class SertifikatController extends Controller
 {
@@ -40,7 +39,11 @@ class SertifikatController extends Controller
         $aturan = $nama = [];
 
         foreach ($pertanyaan as $p) {
-            $aturan['jawab.'.$p->id] = ['required', Rule::in($p->opsi)];
+            $aturan['jawab.'.$p->id] = match ($p->jenis) {
+                'skala' => ['required', 'integer', 'between:1,5'],
+                'ya_tidak' => ['required', 'in:Ya,Tidak'],
+                default => ['required', 'string', 'max:1000'],
+            };
             $nama['jawab.'.$p->id] = 'jawaban "'.$p->teks.'"';
         }
 
@@ -50,7 +53,9 @@ class SertifikatController extends Controller
             foreach ($pertanyaan as $p) {
                 Jawaban::updateOrCreate(
                     ['pengajuan_id' => $pengajuan->id, 'pertanyaan_id' => $p->id],
-                    ['isian' => $data['jawab'][$p->id]]
+                    $p->jenis === 'skala'
+                        ? ['nilai' => $data['jawab'][$p->id], 'isian' => null]
+                        : ['nilai' => null, 'isian' => $data['jawab'][$p->id]]
                 );
             }
 
@@ -75,7 +80,7 @@ class SertifikatController extends Controller
 
     private function pertanyaanAktif()
     {
-        return Pertanyaan::where('aktif', true)->whereNotNull('opsi')->orderBy('id')->get();
+        return Pertanyaan::where('aktif', true)->whereNotNull('aspek')->orderBy('id')->get();
     }
 
     private function pengajuan(Request $request)

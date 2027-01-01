@@ -10,11 +10,13 @@ class Pertanyaan extends Model
 
     protected $guarded = ['id'];
 
-    public const JENIS = ['radio' => 'Radio button', 'dropdown' => 'Dropdown'];
+    public const JENIS = ['skala' => 'Skala 1-5', 'uraian' => 'Isian uraian', 'ya_tidak' => 'Ya / Tidak'];
+
+    public const SKALA = [1 => 'Sangat kurang', 2 => 'Kurang', 3 => 'Cukup', 4 => 'Baik', 5 => 'Sangat baik'];
 
     protected function casts(): array
     {
-        return ['aktif' => 'boolean', 'opsi' => 'array'];
+        return ['aktif' => 'boolean'];
     }
 
     public function jawaban()

@@ -10,6 +10,8 @@
     @endforeach
 </div>
 
+<x-cari />
+
 <p class="mb-2 text-xs text-abu">PDF, JPG, atau PNG · Maksimal 2 MB</p>
 
 <x-kartu>
@@ -20,7 +22,7 @@
         <tbody>
             @forelse ($daftar as $p)
                 @php($s = $sertifikat->get($p->id))
-                <tr>
+                <tr data-cari="{{ $p->user->name }} {{ $p->user->profil?->universitas }}">
                     <td><strong>{{ $p->user->name }}</strong><br><small class="text-abu">{{ $p->user->profil?->universitas }}</small></td>
                     <td>{{ $p->tanggal_selesai->translatedFormat('d M Y') }}</td>
                     <td>{{ $s?->kuesioner_pada ? 'Sudah diisi' : 'Belum diisi' }}</td>

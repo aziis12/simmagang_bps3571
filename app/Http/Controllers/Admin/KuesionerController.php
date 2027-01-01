@@ -3,18 +3,30 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Jawaban;
+use App\Models\Pengajuan;
 use App\Models\Pertanyaan;
+use App\Models\Sertifikat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class KuesionerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $daftar = Pertanyaan::with('jawaban')->whereNotNull('opsi')->orderBy('id')->get();
+        $daftar = Pertanyaan::whereNotNull('aspek')->orderBy('id')->get();
 
-        return view('admin.kuesioner', compact('daftar'));
+        if ($request->query('lihat') !== 'jawaban') {
+            return view('admin.kuesioner', compact('daftar'));
+        }
+
+        $jawaban = Jawaban::whereIn('pertanyaan_id', $daftar->pluck('id'))->get();
+        $peserta = Pengajuan::with('user.profil')->whereIn('id', $jawaban->pluck('pengajuan_id'))->get();
+        $tanggal = Sertifikat::pluck('kuesioner_pada', 'pengajuan_id');
+        $dipilih = $peserta->firstWhere('id', (int) $request->query('peserta'));
+
+        return view('admin.kuesioner-jawaban', compact('daftar', 'jawaban', 'peserta', 'tanggal', 'dipilih'));
     }
 
     public function simpan(Request $request)
@@ -22,50 +34,36 @@ class KuesionerController extends Controller
         $data = $request->validate([
             'soal' => 'nullable|array|max:100',
             'soal.*.id' => 'nullable|integer',
-            'soal.*.jenis' => 'required|in:radio,dropdown',
+            'soal.*.aspek' => 'required|string|max:100',
+            'soal.*.jenis' => ['required', Rule::in(array_keys(Pertanyaan::JENIS))],
             'soal.*.teks' => 'required|string|max:255',
-            'soal.*.opsi' => 'required|string|max:2000',
             'soal.*.aktif' => 'nullable|boolean',
         ], [
+            'soal.*.aspek.required' => 'Ada aspek evaluasi yang masih kosong.',
             'soal.*.teks.required' => 'Ada pertanyaan yang masih kosong.',
-            'soal.*.opsi.required' => 'Ada pilihan jawaban yang masih kosong.',
         ]);
 
-        $daftar = [];
-
-        foreach ($data['soal'] ?? [] as $soal) {
-            $soal['opsi'] = collect(preg_split('/\r\n|\r|\n/', $soal['opsi']))
-                ->map(fn ($teks) => trim($teks))
-                ->filter(fn ($teks) => $teks !== '')
-                ->unique()
-                ->values()
-                ->all();
-
-            if (count($soal['opsi']) < 2) {
-                throw ValidationException::withMessages([
-                    'soal' => 'Setiap pertanyaan minimal punya 2 pilihan jawaban.',
-                ]);
-            }
-
-            $daftar[] = $soal;
-        }
-
-        DB::transaction(function () use ($daftar) {
+        DB::transaction(function () use ($data) {
             $disimpan = [];
 
-            foreach ($daftar as $soal) {
+            foreach ($data['soal'] ?? [] as $soal) {
                 $item = Pertanyaan::findOrNew($soal['id'] ?? null);
+                $item->aspek = $soal['aspek'];
                 $item->teks = $soal['teks'];
-                $item->jenis = $soal['jenis'];
-                $item->opsi = $soal['opsi'];
                 $item->aktif = ! empty($soal['aktif']);
+
+                // Bentuk jawaban tidak boleh berubah kalau sudah ada yang menjawab.
+                if (! $item->exists || ! $item->jawaban()->exists()) {
+                    $item->jenis = $soal['jenis'];
+                }
+
                 $item->save();
 
                 $disimpan[] = $item->id;
             }
 
             // Yang dihapus dari daftar: kalau sudah dijawab hanya dinonaktifkan.
-            foreach (Pertanyaan::whereNotNull('opsi')->whereNotIn('id', $disimpan)->get() as $item) {
+            foreach (Pertanyaan::whereNotNull('aspek')->whereNotIn('id', $disimpan)->get() as $item) {
                 $item->jawaban()->exists() ? $item->update(['aktif' => false]) : $item->delete();
             }
         });

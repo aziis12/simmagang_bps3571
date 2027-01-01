@@ -11,3 +11,4 @@ import "./angka";
 import "./tabel";
 import "./chat";
 import "./peta";
+import "./pilihan";

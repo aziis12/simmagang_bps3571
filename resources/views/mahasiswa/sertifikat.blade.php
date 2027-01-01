@@ -23,32 +23,55 @@
 @elseif ($pertanyaan->isEmpty())
     <x-catatan>Kuesioner belum disiapkan admin.</x-catatan>
 @else
-    <x-catatan>Isi kuesioner ini dulu untuk mengunduh sertifikat. Admin melihat jawabanmu tanpa nama.</x-catatan>
+    <x-catatan>
+        Isi evaluasi pelaksanaan magang ini dulu untuk mengunduh sertifikat. Admin melihat jawabanmu beserta namamu.
+        Isi jawaban tidak memengaruhi sertifikat.
+    </x-catatan>
+
+    <p class="mb-3 text-xs text-abu">
+        Skala:
+        @foreach (\App\Models\Pertanyaan::SKALA as $angka => $label)
+            <span class="mr-2 inline-block">{{ $angka }} = {{ $label }}</span>
+        @endforeach
+    </p>
 
     <form method="POST" action="{{ route('mahasiswa.sertifikat.kuesioner') }}">
         @csrf
-        @foreach ($pertanyaan as $p)
-            <x-kartu>
-                @if ($p->jenis === 'dropdown')
-                    <x-select :label="$loop->iteration.'. '.$p->teks" name="jawab[{{ $p->id }}]" required>
-                        <option value="">Pilih jawaban</option>
-                        @foreach ($p->opsi as $opsi)
-                            <option value="{{ $opsi }}" @selected(old('jawab.'.$p->id) === $opsi)>{{ $opsi }}</option>
-                        @endforeach
-                    </x-select>
-                @else
-                    <fieldset>
-                        <legend class="mb-2 text-sm font-semibold">{{ $loop->iteration }}. {{ $p->teks }}</legend>
-                        @foreach ($p->opsi as $opsi)
-                            <label class="flex min-h-9 items-center gap-2 text-sm">
-                                <input type="radio" name="jawab[{{ $p->id }}]" value="{{ $opsi }}" class="size-4 accent-biru" required @checked(old('jawab.'.$p->id) === $opsi)>
-                                {{ $opsi }}
-                            </label>
-                        @endforeach
+
+        @foreach ($pertanyaan->groupBy('aspek') as $aspek => $isi)
+            <x-kartu :judul="$aspek">
+                @foreach ($isi as $p)
+                    <fieldset class="border-b border-garis py-3 last:border-0">
+                        <legend class="sr-only">{{ $p->teks }}</legend>
+                        <p class="mb-2 text-sm font-semibold">{{ $loop->iteration }}. {{ $p->teks }}</p>
+
+                        @if ($p->jenis === 'skala')
+                            <div class="grid max-w-sm grid-cols-5 gap-2">
+                                @foreach (\App\Models\Pertanyaan::SKALA as $angka => $label)
+                                    <label title="{{ $label }}" class="grid min-h-11 cursor-pointer place-items-center rounded-xl border border-garis font-semibold has-checked:border-biru has-checked:bg-biru has-checked:text-white">
+                                        <input type="radio" name="jawab[{{ $p->id }}]" value="{{ $angka }}" class="sr-only" required @checked(old('jawab.'.$p->id) == $angka)>
+                                        {{ $angka }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        @elseif ($p->jenis === 'ya_tidak')
+                            <div class="grid max-w-sm grid-cols-2 gap-2">
+                                @foreach (['Ya', 'Tidak'] as $opsi)
+                                    <label class="grid min-h-11 cursor-pointer place-items-center rounded-xl border border-garis font-semibold has-checked:border-biru has-checked:bg-biru has-checked:text-white">
+                                        <input type="radio" name="jawab[{{ $p->id }}]" value="{{ $opsi }}" class="sr-only" required @checked(old('jawab.'.$p->id) === $opsi)>
+                                        {{ $opsi }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        @else
+                            <textarea name="jawab[{{ $p->id }}]" rows="4" maxlength="1000" required aria-label="{{ $p->teks }}"
+                                class="block w-full rounded-xl border border-garis bg-white px-3.5 py-2.5 text-base focus:border-biru focus:outline-3 focus:outline-biru-muda">{{ old('jawab.'.$p->id) }}</textarea>
+                        @endif
                     </fieldset>
-                @endif
+                @endforeach
             </x-kartu>
         @endforeach
+
         <x-tombol class="w-full md:w-auto">Kirim kuesioner</x-tombol>
     </form>
 @endif

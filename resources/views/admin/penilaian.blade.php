@@ -20,11 +20,14 @@
 
 <p class="mb-2 text-xs text-abu">Berkas PDF dapat dipratinjau di browser. Berkas Word tersedia melalui tombol unduh.</p>
 
+<x-cari teks="Cari nama, kampus, atau pembimbing" />
+
 <x-kartu judul="Semua peserta">
     @forelse ($daftar as $item)
         @php($p = $item->pengajuan)
         @php($r = $item->ringkasan)
-        <div class="border-t border-garis py-3 first:border-0 first:pt-0 last:pb-0">
+        <div class="border-t border-garis py-3 first:border-0 first:pt-0 last:pb-0"
+            data-cari="{{ $p->user->name }} {{ $p->user->profil?->universitas }} {{ $p->pembimbing?->nama }}">
             <div class="flex items-center gap-3">
                 <x-avatar :user="$p->user" ukuran="size-11" />
                 <div class="min-w-0 flex-1">
