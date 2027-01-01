@@ -12,7 +12,7 @@
                 <td>
                     @foreach ($isi as $item)
                         <div style="margin-bottom: 4px">
-                            <strong>{{ $item->rentangJam() }}</strong> ({{ $item->pegawai?->nama ?? '-' }})<br>
+                            <strong>{{ $item->rentangJam() }}</strong> ({{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }})<br>
                             {!! nl2br(e($item->kegiatan)) !!}
                         </div>
                     @endforeach

@@ -27,6 +27,9 @@
             @foreach ($daftarPegawai as $orang)
                 <option value="{{ $orang->id }}" @selected($pegawai === $orang->id)>{{ $orang->nama }}</option>
             @endforeach
+            @if ($logbook->contains(fn ($item) => $item->pegawai_id === null))
+                <option value="-1" @selected($pegawai === -1)>Tidak Ada / Lainnya</option>
+            @endif
             </select>
         </label>
         <x-tombol kecil>Terapkan</x-tombol>
@@ -53,7 +56,7 @@
                                 <div class="flex flex-col gap-1 py-2 first:pt-0 last:pb-0 md:flex-row md:gap-4">
                                     <div class="flex-none md:w-40">
                                         <strong class="block">{{ $item->rentangJam() }}</strong>
-                                        <small class="text-abu">{{ $item->pegawai?->nama ?? '-' }}</small>
+                                        <small class="text-abu">{{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</small>
                                     </div>
                                     <p class="min-w-0 flex-1 whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
                                 </div>

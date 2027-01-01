@@ -8,13 +8,12 @@
     $pemberi = (int) request()->query('pemberi');
     $daftarPemberi = $daftar->pluck('pegawai')->filter()->unique('id')->sortBy('nama');
     $tersaring = $daftar
-        ->filter(fn ($item) => ! $pemberi || (int) $item->pegawai_id === $pemberi);
+        ->filter(fn ($item) => ! $pemberi
+            || ($pemberi === -1 ? $item->pegawai_id === null : (int) $item->pegawai_id === $pemberi));
 @endphp
 
 @if ($halangan)
     <x-catatan>{{ $halangan }}</x-catatan>
-@elseif ($pegawai->isEmpty())
-    <x-catatan>Daftar pegawai pemberi tugas belum diisi admin. Hubungi admin dulu.</x-catatan>
 @else
     <details class="mb-3" @if ($diubah || $errors->any()) open @endif>
         <summary class="tombol inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border-2 border-biru bg-biru px-5 py-2 font-semibold text-white">
@@ -47,6 +46,11 @@
                     @foreach ($pegawai as $orang)
                         <option value="{{ $orang->id }}" @selected((int) old('pegawai_id', $diubah?->pegawai_id) === $orang->id)>{{ $orang->nama }}</option>
                     @endforeach
+                    <option value="{{ \App\Models\Logbook::LAINNYA }}"
+                        @selected(old('pegawai_id') === \App\Models\Logbook::LAINNYA
+                            || ($diubah && $diubah->pegawai_id === null && ! old('pegawai_id')))>
+                        Tidak Ada / Lainnya
+                    </option>
                 </x-select>
 
                 <x-textarea label="Kegiatan" name="kegiatan" rows="3" minlength="5" maxlength="2000" required>{{ old('kegiatan', $diubah?->kegiatan) }}</x-textarea>
@@ -82,6 +86,9 @@
             @foreach ($daftarPemberi as $orang)
                 <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
             @endforeach
+            @if ($daftar->contains(fn ($item) => $item->pegawai_id === null))
+                <option value="-1" @selected($pemberi === -1)>Tidak Ada / Lainnya</option>
+            @endif
             </select>
         </label>
         <x-tombol kecil>Terapkan</x-tombol>
@@ -107,7 +114,7 @@
                 <tr>
                     <td><strong>{{ $item->tanggal->translatedFormat('D, d M Y') }}</strong></td>
                     <td>{{ $item->rentangJam() }}</td>
-                    <td>{{ $item->pegawai?->nama ?? '-' }}</td>
+                    <td>{{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</td>
                     <td><div class="whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</div></td>
                     <td>
                         @if ($halangan)

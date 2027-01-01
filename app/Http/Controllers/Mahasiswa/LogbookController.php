@@ -102,14 +102,18 @@ class LogbookController extends Controller
     {
         $awal = $pengajuan->tanggal_mulai->toDateString();
         $akhir = $pengajuan->tanggal_selesai->copy()->min(today())->toDateString();
+        $pilihanPegawai = Pegawai::where('aktif', true)
+            ->when($logbook?->pegawai_id, fn ($query, $id) => $query->orWhere('id', $id))
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->push(Logbook::LAINNYA)
+            ->all();
 
         $data = $request->validate([
             'tanggal' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$awal, 'before_or_equal:'.$akhir],
             'jam_mulai' => 'required|date_format:H:i',
             'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
-            'pegawai_id' => ['required', Rule::exists('pegawai', 'id')->where(function ($query) use ($logbook) {
-                $query->where('aktif', true)->orWhere('id', $logbook?->pegawai_id);
-            })],
+            'pegawai_id' => ['required', Rule::in($pilihanPegawai)],
             'kegiatan' => 'required|string|min:5|max:2000',
         ], [
             'tanggal.after_or_equal' => 'Tanggal tidak boleh sebelum magang dimulai.',
@@ -121,6 +125,10 @@ class LogbookController extends Controller
             'jam_selesai' => 'jam selesai',
             'pegawai_id' => 'pemberi tugas',
         ]);
+
+        $data['pegawai_id'] = $data['pegawai_id'] === Logbook::LAINNYA
+            ? null
+            : (int) $data['pegawai_id'];
 
         $this->periksaTanggal($pengajuan, Carbon::createFromFormat('!Y-m-d', $data['tanggal']));
 

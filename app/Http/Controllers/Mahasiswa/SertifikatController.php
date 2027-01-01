@@ -17,7 +17,7 @@ class SertifikatController extends Controller
     {
         $pengajuan = $this->pengajuan($request);
         $sertifikat = Sertifikat::where('pengajuan_id', $pengajuan->id)->first();
-        $waktunya = Sertifikat::waktunya($pengajuan);
+        $waktunya = Sertifikat::waktunya($pengajuan, $sertifikat);
         $pertanyaan = $this->pertanyaanAktif();
 
         return view('mahasiswa.sertifikat', compact('pengajuan', 'sertifikat', 'waktunya', 'pertanyaan'));
@@ -26,11 +26,11 @@ class SertifikatController extends Controller
     public function kuesioner(Request $request)
     {
         $pengajuan = $this->pengajuan($request);
+        $sertifikat = Sertifikat::where('pengajuan_id', $pengajuan->id)->first();
 
-        abort_unless(Sertifikat::waktunya($pengajuan), 403, 'Kuesioner belum dibuka.');
+        abort_unless(Sertifikat::waktunya($pengajuan, $sertifikat), 403, 'Kuesioner belum dibuka.');
 
-        $sertifikat = Sertifikat::firstOrCreate(['pengajuan_id' => $pengajuan->id]);
-
+        $sertifikat ??= Sertifikat::firstOrCreate(['pengajuan_id' => $pengajuan->id]);
         abort_if($sertifikat->kuesioner_pada, 403, 'Kuesioner sudah kamu isi.');
 
         $pertanyaan = $this->pertanyaanAktif();
@@ -65,7 +65,7 @@ class SertifikatController extends Controller
         $pengajuan = $this->pengajuan($request);
         $sertifikat = Sertifikat::where('pengajuan_id', $pengajuan->id)->first();
 
-        abort_unless(Sertifikat::waktunya($pengajuan) && $sertifikat?->kuesioner_pada, 403, 'Sertifikat belum bisa diunduh.');
+        abort_unless(Sertifikat::waktunya($pengajuan, $sertifikat) && $sertifikat?->kuesioner_pada, 403, 'Sertifikat belum bisa diunduh.');
         abort_unless($sertifikat->file && Storage::disk('local')->exists($sertifikat->file), 404);
 
         $nama = trim(preg_replace('/[^\pL\pN ]+/u', ' ', $request->user()->name));

@@ -82,7 +82,8 @@ class LogbookController extends Controller
             ->when($request->query('sampai'), fn ($isi, $tanggal) => $isi->filter(
                 fn ($item) => $item->tanggal->toDateString() <= $tanggal
             ))
-            ->when($pegawai, fn ($isi) => $isi->where('pegawai_id', $pegawai))
+            ->when($pegawai === -1, fn ($isi) => $isi->whereNull('pegawai_id'))
+            ->when($pegawai > 0, fn ($isi) => $isi->where('pegawai_id', $pegawai))
             ->groupBy(fn ($item) => $item->tanggal->toDateString())
             ->sortKeysDesc();
 

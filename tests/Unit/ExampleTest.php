@@ -2,15 +2,41 @@
 
 namespace Tests\Unit;
 
+use App\Models\Pengajuan;
+use App\Models\Sertifikat;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_that_true_is_true(): void
+    protected function tearDown(): void
     {
-        $this->assertTrue(true);
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_kuesioner_can_open_when_certificate_is_uploaded_before_window(): void
+    {
+        Carbon::setTestNow('2026-12-31');
+
+        $pengajuan = new Pengajuan([
+            'tanggal_selesai' => '2027-01-31',
+        ]);
+        $sertifikat = new Sertifikat([
+            'file' => 'sertifikat/peserta.pdf',
+        ]);
+
+        $this->assertTrue(Sertifikat::waktunya($pengajuan, $sertifikat));
+    }
+
+    public function test_kuesioner_remains_closed_before_window_without_certificate(): void
+    {
+        Carbon::setTestNow('2026-12-31');
+
+        $pengajuan = new Pengajuan([
+            'tanggal_selesai' => '2027-01-31',
+        ]);
+
+        $this->assertFalse(Sertifikat::waktunya($pengajuan));
     }
 }

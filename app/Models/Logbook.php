@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Logbook extends Model
 {
+    public const LAINNYA = 'lainnya';
+
     protected $table = 'logbook';
 
     protected $guarded = ['id'];

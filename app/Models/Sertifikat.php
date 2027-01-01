@@ -17,8 +17,12 @@ class Sertifikat extends Model
         return ['diingatkan_pada' => 'datetime', 'kuesioner_pada' => 'datetime'];
     }
 
-    public static function waktunya(Pengajuan $pengajuan): bool
+    public static function waktunya(Pengajuan $pengajuan, ?self $sertifikat = null): bool
     {
+        if ($sertifikat?->file) {
+            return true;
+        }
+
         return today()->gte($pengajuan->tanggal_selesai->copy()->subDays(self::HARI));
     }
 

@@ -28,7 +28,7 @@
         <strong class="text-sm">{{ $isi->first()->tanggal->locale('id')->translatedFormat('D, d M Y') }}</strong>
         @foreach ($isi as $item)
             <div class="mt-2 border-l-4 border-biru-muda pl-3">
-                <p class="text-xs font-semibold text-abu">{{ $item->rentangJam() }} · Pemberi tugas: {{ $item->pegawai?->nama ?? '-' }}</p>
+                <p class="text-xs font-semibold text-abu">{{ $item->rentangJam() }} · Pemberi tugas: {{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</p>
                 <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
             </div>
         @endforeach
