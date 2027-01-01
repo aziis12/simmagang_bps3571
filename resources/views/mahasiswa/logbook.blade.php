@@ -67,35 +67,38 @@
 @endif
 
 <x-kartu :judul="'Daftar logbook ('.$tersaring->count().')'">
-    <form method="GET" class="mb-3 flex flex-wrap items-end gap-2 rounded-xl bg-latar p-3">
-        <label class="grid gap-1 text-xs font-medium text-abu">Bulan
-            <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan"
-                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
-        </label>
-        <label class="grid gap-1 text-xs font-medium text-abu">Dari
-            <input type="date" name="dari" value="{{ $dari }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal mulai"
-                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
-        </label>
-        <label class="grid gap-1 text-xs font-medium text-abu">Sampai
-            <input type="date" name="sampai" value="{{ $sampai }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal akhir"
-                class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
-        </label>
-        <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-abu">Pemberi tugas
-            <select name="pemberi" aria-label="Pemberi tugas" class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
-            <option value="">Semua pemberi tugas</option>
-            @foreach ($daftarPemberi as $orang)
-                <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
-            @endforeach
-            @if ($daftar->contains(fn ($item) => $item->pegawai_id === null))
-                <option value="-1" @selected($pemberi === -1)>Tidak Ada / Lainnya</option>
+    <div class="mb-3 rounded-xl border border-garis bg-latar p-3">
+        <p class="mb-2 text-sm font-semibold">Filter daftar logbook</p>
+        <form method="GET" class="flex flex-wrap items-end gap-2">
+            <label class="grid gap-1 text-xs font-medium text-abu">Bulan
+                <input type="month" name="bulan" value="{{ $bulan->format('Y-m') }}" min="{{ $bulanAwal->format('Y-m') }}" max="{{ $bulanAkhir->format('Y-m') }}" aria-label="Bulan"
+                    class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+            </label>
+            <label class="grid gap-1 text-xs font-medium text-abu">Dari
+                <input type="date" name="dari" value="{{ $dari }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal mulai"
+                    class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+            </label>
+            <label class="grid gap-1 text-xs font-medium text-abu">Sampai
+                <input type="date" name="sampai" value="{{ $sampai }}" min="{{ $bulanAwal->format('Y-m-d') }}" max="{{ $tanggalAkhir }}" aria-label="Tanggal akhir"
+                    class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+            </label>
+            <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-abu">Saring pemberi tugas
+                <select name="pemberi" aria-label="Saring pemberi tugas" class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
+                <option value="">Semua pemberi tugas</option>
+                @foreach ($daftarPemberi as $orang)
+                    <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
+                @endforeach
+                @if ($daftar->contains(fn ($item) => $item->pegawai_id === null))
+                    <option value="-1" @selected($pemberi === -1)>Tidak Ada / Lainnya</option>
+                @endif
+                </select>
+            </label>
+            <x-tombol kecil>Terapkan filter</x-tombol>
+            @if ($dari || $sampai || $pemberi || request()->query('bulan'))
+                <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook')">Reset filter</x-tombol>
             @endif
-            </select>
-        </label>
-        <x-tombol kecil>Terapkan</x-tombol>
-        @if ($dari || $sampai || $pemberi || request()->query('bulan'))
-            <x-tombol gaya="garis" kecil :href="route('mahasiswa.logbook')">Reset</x-tombol>
-        @endif
-    </form>
+        </form>
+    </div>
 
     <p class="mb-2 text-xs text-abu">Rekap bulanan {{ $bulan->locale('id')->translatedFormat('F Y') }}.</p>
     <div class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
