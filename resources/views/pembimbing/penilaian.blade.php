@@ -20,9 +20,19 @@
 @endpush
 
 @section('konten')
+@if (in_array($mode ?? 'pembimbing', ['admin', 'pembimbing']))
+    <div class="mb-3 flex flex-wrap gap-2">
+        <x-saring :href="route($routePenilaian, $periode ? ['periode' => $periode->id] : [])" :aktif="! ($arsip ?? false)">Peserta berjalan</x-saring>
+        <x-saring :href="route($routePenilaian, array_filter(['periode' => $periode?->id, 'arsip' => 1]))" :aktif="$arsip ?? false">Sudah selesai magang</x-saring>
+    </div>
+@endif
+
 <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     @if (($mode ?? 'pembimbing') !== 'mahasiswa')
         <form method="GET" action="{{ route($routePenilaian ?? 'pembimbing.penilaian') }}" class="flex flex-wrap items-end gap-2">
+            @if ($arsip ?? false)
+                <input type="hidden" name="arsip" value="1">
+            @endif
             <x-select label="Periode Magang" name="periode" class="w-64">
                 @foreach ($periodePilihan as $opsi)
                     <option value="{{ $opsi->id }}" @selected($opsi->id === $periode?->id)>{{ $opsi->nama }}</option>
@@ -55,8 +65,10 @@
             @endif
         </p>
         <p>
-            @if (($mode ?? 'pembimbing') === 'pembimbing')
+            @if (($mode ?? 'pembimbing') === 'pembimbing' && ! ($arsip ?? false))
                 Klik nilai untuk mengisi, Enter untuk menyimpan, kosongkan lalu Enter untuk menghapus.
+            @elseif (($mode ?? 'pembimbing') === 'pembimbing')
+                Arsip peserta selesai magang · hanya dapat dilihat.
             @else
                 Rekap hanya dapat dilihat. Klik nama mahasiswa untuk membuka logbook.
             @endif
@@ -98,6 +110,9 @@
                             @endif
                             @if ($baris['universitas'])
                                 <small class="block text-xs font-normal text-abu">{{ $baris['universitas'] }}</small>
+                            @endif
+                            @if ($baris['pengajuan']->selesai())
+                                <small class="block text-xs font-normal text-abu">Selesai magang</small>
                             @endif
                         </th>
                         <td class="whitespace-nowrap border-b border-garis px-3 py-3 text-left text-xs text-abu">

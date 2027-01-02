@@ -17,17 +17,23 @@ class AbsensiController extends Controller
             'tanggal' => 'nullable|date',
             'lihat' => 'nullable|in:semua,sudah,belum,izin,terlambat',
             'cari' => 'nullable|string|max:100',
+            'arsip' => 'nullable|boolean',
         ]);
 
         $tanggal = ($request->date('tanggal') ?? today())->startOfDay();
         $lihat = $request->query('lihat') ?: 'semua';
         $cari = trim((string) $request->query('cari'));
+        $arsip = $request->boolean('arsip');
         $hariKerja = Absensi::hariKerja($tanggal);
 
         $baris = Pengajuan::with(['user.profil', 'absensi' => fn ($q) => $q->whereDate('tanggal', $tanggal)])
             ->where('status', 'diterima')
-            ->whereDate('tanggal_mulai', '<=', $tanggal)
-            ->whereDate('tanggal_selesai', '>=', $tanggal)
+            ->when(
+                $arsip,
+                fn ($query) => $query->whereDate('tanggal_selesai', '<', today()),
+                fn ($query) => $query->whereDate('tanggal_mulai', '<=', $tanggal)
+                    ->whereDate('tanggal_selesai', '>=', $tanggal)
+            )
             ->get()
             ->sortBy(fn ($item) => $item->user->name)
             ->values()
@@ -49,7 +55,7 @@ class AbsensiController extends Controller
         ];
 
         $jumlah = collect($filter)->map(fn ($saring) => $baris->filter($saring)->count())->all();
-        $daftar = isset($filter[$lihat]) ? $baris->filter($filter[$lihat]) : $baris;
+        $daftar = ! $arsip && isset($filter[$lihat]) ? $baris->filter($filter[$lihat]) : $baris;
 
         if ($cari !== '') {
             $daftar = $daftar->filter(fn ($b) => str_contains(
@@ -58,7 +64,7 @@ class AbsensiController extends Controller
             ));
         }
 
-        return view('admin.absensi', compact('tanggal', 'lihat', 'cari', 'daftar', 'jumlah'));
+        return view('admin.absensi', compact('tanggal', 'lihat', 'cari', 'daftar', 'jumlah', 'arsip'));
     }
 
     public function show(Request $request, Pengajuan $pengajuan)

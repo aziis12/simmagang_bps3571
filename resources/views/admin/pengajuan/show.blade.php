@@ -84,12 +84,14 @@
     @elseif ($pengajuan->status === 'diterima')
         <p class="text-sm text-abu">{{ $pengajuan->selesai() ? 'Magang sudah selesai.' : 'Pengajuan ini sudah diterima.' }}</p>
         <p class="mt-2 text-sm text-abu">Pembimbing: <strong class="text-teks">{{ $pengajuan->nama_pembimbing }}</strong></p>
+        @unless ($pengajuan->selesai())
         <form method="POST" action="{{ route('admin.pengajuan.pembimbing', $pengajuan) }}" class="mt-3">
-    @csrf
-    @method('PUT')
-    @include('admin.pengajuan.pilih-pembimbing')
-    <x-tombol kecil gaya="garis">Simpan pembimbing</x-tombol>
-</form>
+            @csrf
+            @method('PUT')
+            @include('admin.pengajuan.pilih-pembimbing')
+            <x-tombol kecil gaya="garis">Simpan pembimbing</x-tombol>
+        </form>
+        @endunless
     @elseif ($pengajuan->status === 'ditolak')
         <p class="text-sm text-abu">Pengajuan ini sudah ditolak.</p>
         <x-catatan :merah="true"><strong>Catatan:</strong> {{ $pengajuan->catatan_admin }}</x-catatan>

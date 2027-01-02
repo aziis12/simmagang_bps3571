@@ -4,6 +4,11 @@
 @section('subjudul', 'Klik nama untuk melihat logbook')
 
 @section('konten')
+<div class="mb-3 flex flex-wrap gap-2">
+    <x-saring :href="route('pembimbing.peserta.daftar')" :aktif="! $arsip">Peserta berjalan</x-saring>
+    <x-saring :href="route('pembimbing.peserta.daftar', ['arsip' => 1])" :aktif="$arsip">Sudah selesai magang</x-saring>
+</div>
+
 <div class="divide-y divide-garis rounded-2xl border border-garis bg-white">
     @forelse ($daftar as $p)
         <a href="{{ route('pembimbing.peserta', $p) }}" class="flex items-center gap-3 p-4">

@@ -28,11 +28,12 @@ class PembimbingController extends Controller
         }
 
         $daftar = $this->anakDidik($pembimbing);
+        $aktif = $daftar->reject(fn ($item) => $item->selesai())->values();
 
-        return view('pembimbing.dashboard', compact('pembimbing', 'daftar'));
+        return view('pembimbing.dashboard', compact('pembimbing', 'daftar', 'aktif'));
     }
 
-    public function daftar()
+    public function daftar(Request $request)
     {
         $pembimbing = $this->terpilih();
 
@@ -40,9 +41,13 @@ class PembimbingController extends Controller
             return redirect()->route('pembimbing.dashboard');
         }
 
-        $daftar = $this->anakDidik($pembimbing);
+        $request->validate(['arsip' => ['nullable', 'boolean']]);
+        $arsip = $request->boolean('arsip');
+        $daftar = $this->anakDidik($pembimbing)
+            ->filter(fn ($item) => $item->selesai() === $arsip)
+            ->values();
 
-        return view('pembimbing.daftar', compact('pembimbing', 'daftar'));
+        return view('pembimbing.daftar', compact('pembimbing', 'daftar', 'arsip'));
     }
 
     /** Rekap penilaian seluruh anak didik dalam satu periode magang. */
@@ -54,10 +59,14 @@ class PembimbingController extends Controller
             return redirect()->route('pembimbing.dashboard');
         }
 
+        $request->validate(['arsip' => ['nullable', 'boolean']]);
+        $arsip = $request->boolean('arsip');
         $anakDidik = $pembimbing->bimbingan()
             ->with(['user.profil', 'penilaian', 'periode'])
             ->where('status', 'diterima')
-            ->get();
+            ->get()
+            ->filter(fn ($item) => $item->selesai() === $arsip)
+            ->values();
         $periodePilihan = $anakDidik->pluck('periode')->filter()->unique('id')->sortByDesc('id')->values();
         $request->validate(['periode' => ['nullable', 'integer']]);
 
@@ -99,9 +108,10 @@ class PembimbingController extends Controller
             'bulanList' => $bulanList,
             'peserta' => $peserta,
             'mode' => 'pembimbing',
-            'bacaSaja' => false,
+            'bacaSaja' => $arsip,
             'bisaUnduh' => true,
             'routePenilaian' => 'pembimbing.penilaian',
+            'arsip' => $arsip,
         ]);
     }
 
@@ -126,7 +136,7 @@ class PembimbingController extends Controller
         return redirect($url);
     }
 
-    public function nilaiAkhirDaftar()
+    public function nilaiAkhirDaftar(Request $request)
     {
         $pembimbing = $this->terpilih();
 
@@ -134,9 +144,14 @@ class PembimbingController extends Controller
             return redirect()->route('pembimbing.dashboard');
         }
 
-        $daftar = $this->anakDidik($pembimbing)->sortBy(fn ($item) => $item->user->name)->values();
+        $request->validate(['arsip' => ['nullable', 'boolean']]);
+        $arsip = $request->boolean('arsip');
+        $daftar = $this->anakDidik($pembimbing)
+            ->filter(fn ($item) => $item->selesai() === $arsip)
+            ->sortBy(fn ($item) => $item->user->name)
+            ->values();
 
-        return view('pembimbing.nilai-akhir', compact('daftar'));
+        return view('pembimbing.nilai-akhir', compact('daftar', 'arsip'));
     }
 
     public function nilaiAkhir(Pengajuan $pengajuan)
@@ -145,7 +160,10 @@ class PembimbingController extends Controller
 
         $pengajuan->load(['user.profil']);
 
-        return view('pembimbing.nilai-akhir-peserta', compact('pengajuan'));
+        return view('pembimbing.nilai-akhir-peserta', [
+            'pengajuan' => $pengajuan,
+            'bacaSaja' => $pengajuan->selesai(),
+        ]);
     }
 
     public function pilih(Request $request)
@@ -176,6 +194,7 @@ class PembimbingController extends Controller
     public function nilai(Request $request, Pengajuan $pengajuan)
     {
         $this->cekBimbingan($pengajuan);
+        abort_if($pengajuan->selesai(), 403, 'Arsip peserta selesai magang bersifat hanya-baca.');
 
         $dataBulan = $request->validate([
             'bulan' => ['required', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
@@ -209,6 +228,7 @@ class PembimbingController extends Controller
     public function hapusNilai(Request $request, Pengajuan $pengajuan)
     {
         $this->cekBimbingan($pengajuan);
+        abort_if($pengajuan->selesai(), 403, 'Arsip peserta selesai magang bersifat hanya-baca.');
 
         $data = $request->validate([
             'bulan' => ['required', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
@@ -231,7 +251,10 @@ class PembimbingController extends Controller
     private function dataPeserta(Request $request, Pengajuan $pengajuan): array
     {
         $this->cekBimbingan($pengajuan);
-        $request->validate(['bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/']]);
+        $request->validate([
+            'bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/'],
+            'lihat' => ['nullable', 'in:logbook,presensi'],
+        ]);
 
         $pilihan = $this->bulanPeriode($pengajuan);
         $bulanIni = today()->format('Y-m');
@@ -239,6 +262,7 @@ class PembimbingController extends Controller
             ? $request->query('bulan')
             : (in_array($bulanIni, $pilihan) ? $bulanIni : end($pilihan));
         $bulan = Carbon::createFromFormat('!Y-m', $teks);
+        $lihat = $request->query('lihat', 'logbook');
 
         $pengajuan->load(['user.profil', 'absensi', 'logbook.pegawai', 'penilaian']);
 
@@ -248,8 +272,10 @@ class PembimbingController extends Controller
             'pilihan' => $pilihan,
             'ringkasan' => $pengajuan->ringkasanLogbook($bulan),
             'logbook' => $pengajuan->logbookBulan($bulan)->groupBy(fn ($i) => $i->tanggal->toDateString()),
+            'presensi' => collect($pengajuan->rekapBulan($bulan))->reverse()->values(),
             'penilaian' => $pengajuan->penilaian->firstWhere('bulan', $teks),
             'bisaDinilai' => $pengajuan->bisaDinilai($bulan),
+            'lihat' => $lihat,
         ];
     }
 

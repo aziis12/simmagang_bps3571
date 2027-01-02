@@ -1,11 +1,17 @@
 @extends('layouts.admin')
 
 @section('judul', 'Logbook')
-@section('subjudul', 'Rekap '.$bulan->translatedFormat('F Y'))
+@section('subjudul', $arsip ? 'Arsip peserta yang selesai magang' : 'Rekap '.$bulan->translatedFormat('F Y'))
 
 @section('konten')
 @php($kotak = 'h-10 rounded-lg border border-garis bg-white px-3 text-sm')
 
+<div class="mb-3 flex flex-wrap gap-2">
+    <x-saring :href="route('admin.logbook', ['bulan' => $bulan->format('Y-m')])" :aktif="! $arsip">Logbook per bulan</x-saring>
+    <x-saring :href="route('admin.logbook', ['arsip' => 1, 'cari' => $cari])" :aktif="$arsip">Sudah selesai magang</x-saring>
+</div>
+
+@if (! $arsip)
 <x-kartu>
     <form method="GET" class="flex flex-wrap items-end gap-2 rounded-xl bg-latar p-3">
         <label class="grid gap-1 text-xs font-medium text-abu">Bulan
@@ -64,4 +70,25 @@
         </tbody>
     </x-tabel>
 </x-kartu>
+@else
+<x-kartu>
+    <x-cari teks="Cari nama atau kampus" />
+    <x-tabel>
+        <thead>
+            <tr><th>Nama</th><th>Masa magang</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            @forelse ($daftar as $pengajuan)
+                <tr data-cari="{{ $pengajuan->user->name }} {{ $pengajuan->user->profil?->universitas }}">
+                    <td><strong>{{ $pengajuan->user->name }}</strong><br><small class="text-abu">{{ $pengajuan->user->profil?->universitas }}</small></td>
+                    <td>{{ $pengajuan->tanggal_mulai->translatedFormat('d M Y') }} – {{ $pengajuan->tanggal_selesai->translatedFormat('d M Y') }}</td>
+                    <td><x-tombol gaya="garis" kecil :href="route('admin.logbook.peserta', [$pengajuan, 'bulan' => $pengajuan->tanggal_selesai->format('Y-m')])">Lihat riwayat</x-tombol></td>
+                </tr>
+            @empty
+                <tr><td colspan="3">Belum ada peserta yang selesai magang.</td></tr>
+            @endforelse
+        </tbody>
+    </x-tabel>
+</x-kartu>
+@endif
 @endsection

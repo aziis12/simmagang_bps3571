@@ -13,11 +13,18 @@ class PenilaianController extends Controller
 {
     public function index(Request $request)
     {
-        $request->validate(['periode' => ['nullable', 'integer']]);
+        $request->validate([
+            'periode' => ['nullable', 'integer'],
+            'arsip' => ['nullable', 'boolean'],
+        ]);
+        $arsip = $request->boolean('arsip');
 
         $daftarPengajuan = Pengajuan::with(['user.profil', 'penilaian', 'periode'])
             ->where('status', 'diterima')
             ->get();
+        $daftarPengajuan = $daftarPengajuan
+            ->filter(fn ($item) => $item->selesai() === $arsip)
+            ->values();
         $periodePilihan = $daftarPengajuan
             ->pluck('periode')
             ->filter()
@@ -68,6 +75,7 @@ class PenilaianController extends Controller
             'bacaSaja' => true,
             'bisaUnduh' => true,
             'routePenilaian' => 'admin.penilaian',
+            'arsip' => $arsip,
         ]);
     }
 }

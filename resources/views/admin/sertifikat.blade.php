@@ -5,7 +5,7 @@
 
 @section('konten')
 <div class="mb-3 flex flex-wrap gap-2">
-    @foreach (['perlu' => 'Perlu dibuat ('.$perlu->count().')', 'sudah' => 'Sudah diunggah', 'semua' => 'Semua peserta'] as $kunci => $label)
+    @foreach (['perlu' => 'Perlu dibuat ('.$perlu->count().')', 'sudah' => 'Sudah diunggah', 'semua' => 'Semua peserta', 'selesai' => 'Sudah selesai magang'] as $kunci => $label)
         <x-saring :href="route('admin.sertifikat', ['lihat' => $kunci])" :aktif="$lihat === $kunci">{{ $label }}</x-saring>
     @endforeach
 </div>
@@ -36,6 +36,16 @@
                         @endif
                     </td>
                     <td class="min-w-52">
+                        @if ($lihat === 'selesai')
+                            @if ($s?->file)
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="{{ route('admin.sertifikat.pratinjau', $p) }}" target="_blank" class="text-xs font-semibold text-biru hover:underline">Pratinjau</a>
+                                    <a href="{{ route('admin.sertifikat.unduh', $p) }}" class="text-xs font-semibold text-biru hover:underline">Unduh</a>
+                                </div>
+                            @else
+                                <span class="text-xs text-abu">Belum ada sertifikat.</span>
+                            @endif
+                        @else
                         <form method="POST" action="{{ route('admin.sertifikat.simpan', $p) }}" enctype="multipart/form-data" class="grid gap-2">
                             @csrf
                             <label for="sertifikat-{{ $p->id }}" class="text-xs font-semibold text-teks">
@@ -60,6 +70,7 @@
                                     </form>
                                 </div>
                             </details>
+                        @endif
                         @endif
                     </td>
                 </tr>

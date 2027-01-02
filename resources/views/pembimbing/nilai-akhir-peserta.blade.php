@@ -4,7 +4,7 @@
 @section('subjudul', $pengajuan->user->name)
 
 @section('konten')
-<a href="{{ route('pembimbing.nilai-akhir') }}" class="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-biru">
+<a href="{{ route('pembimbing.nilai-akhir', ['arsip' => $bacaSaja ? 1 : null]) }}" class="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-biru">
     <i class="bi bi-arrow-left"></i> Kembali ke daftar nilai akhir
 </a>
 
@@ -17,6 +17,6 @@
 </div>
 
 <div class="max-w-2xl">
-    @include('partials.nilai.pembimbing')
+    @include('partials.nilai.pembimbing', ['bacaSaja' => $bacaSaja])
 </div>
 @endsection

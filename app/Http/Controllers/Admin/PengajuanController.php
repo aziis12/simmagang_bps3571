@@ -164,6 +164,7 @@ class PengajuanController extends Controller
     public function pembimbing(Request $request, Pengajuan $pengajuan)
     {
         abort_unless($pengajuan->status === 'diterima', 403);
+        abort_if($pengajuan->selesai(), 403, 'Arsip peserta selesai magang bersifat hanya-baca.');
 
         $data = $request->validate(
             ['pembimbing_id' => ['required', Rule::exists('pegawai', 'id')->where('aktif', true)]],

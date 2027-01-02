@@ -12,6 +12,8 @@ class PenilaianAkhirController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['arsip' => ['nullable', 'boolean']]);
+        $arsip = $request->boolean('arsip');
         $periodePilihan = PeriodeMagang::whereHas('pengajuan', fn ($query) => $query->where('status', 'diterima'))
             ->orderByDesc('id')
             ->get();
@@ -26,6 +28,11 @@ class PenilaianAkhirController extends Controller
 
         $daftar = Pengajuan::with(['user.profil', 'pembimbing', 'periode'])
             ->where('status', 'diterima')
+            ->when(
+                $arsip,
+                fn ($query) => $query->whereDate('tanggal_selesai', '<', today()),
+                fn ($query) => $query->whereDate('tanggal_selesai', '>=', today())
+            )
             ->when($periodeId !== 'semua', fn ($query) => $query->where('periode_magang_id', $periodeId))
             ->orderByDesc('tanggal_selesai')
             ->get();
@@ -37,6 +44,7 @@ class PenilaianAkhirController extends Controller
             'periodeId' => $periodeId,
             'jumlahTersedia' => $tersedia,
             'jumlahBelum' => $daftar->count() - $tersedia,
+            'arsip' => $arsip,
         ]);
     }
 }

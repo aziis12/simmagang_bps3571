@@ -33,6 +33,7 @@ class NilaiAkhirController extends Controller
     public function hasil(Request $request, Pengajuan $pengajuan)
     {
         $this->cekPembimbing($pengajuan);
+        abort_if($pengajuan->selesai(), 403, 'Arsip peserta selesai magang bersifat hanya-baca.');
 
         $request->validate(['file_nilai_akhir' => self::ATURAN], [], ['file_nilai_akhir' => 'file penilaian']);
 

@@ -4,7 +4,15 @@
 @section('subjudul', 'Dokumen penilaian akhir mahasiswa berdasarkan periode magang')
 
 @section('konten')
+<div class="mb-3 flex flex-wrap gap-2">
+    <x-saring :href="route('admin.penilaian-akhir', ['periode' => $periodeId])" :aktif="! $arsip">Belum selesai magang</x-saring>
+    <x-saring :href="route('admin.penilaian-akhir', ['arsip' => 1, 'periode' => $periodeId])" :aktif="$arsip">Sudah selesai magang</x-saring>
+</div>
+
 <form method="GET" action="{{ route('admin.penilaian-akhir') }}" class="mb-4 flex flex-wrap items-end gap-2 rounded-2xl border border-garis bg-white p-3">
+    @if ($arsip)
+        <input type="hidden" name="arsip" value="1">
+    @endif
     <x-select label="Periode Magang" name="periode" class="w-72">
         <option value="semua" @selected($periodeId === 'semua')>Semua periode</option>
         @foreach ($periodePilihan as $opsi)
@@ -38,7 +46,7 @@
                 @php($adaNilaiAkhir = (bool) $pengajuan->file_nilai_akhir)
                 <tr data-cari="{{ $pengajuan->user->name }} {{ $pengajuan->user->profil?->universitas }} {{ $pengajuan->pembimbing?->nama }} {{ $pengajuan->periode?->nama }}">
                     <td data-label="Mahasiswa">
-                        <a href="{{ route('admin.logbook.peserta', $pengajuan) }}" class="font-semibold text-biru hover:underline">{{ $pengajuan->user->name }}</a>
+                        <a href="{{ route('admin.logbook.peserta', [$pengajuan, 'bulan' => $pengajuan->tanggal_selesai->format('Y-m')]) }}" class="font-semibold text-biru hover:underline">{{ $pengajuan->user->name }}</a>
                         <small class="block text-abu">{{ $pengajuan->user->profil?->universitas }}</small>
                     </td>
                     <td data-label="Periode dan masa magang">

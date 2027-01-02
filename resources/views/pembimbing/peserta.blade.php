@@ -1,11 +1,39 @@
 @extends('layouts.pembimbing')
 
-@section('judul', 'Logbook')
+@section('judul', $lihat === 'presensi' ? 'Presensi' : 'Logbook')
 @section('subjudul', $bulan->locale('id')->translatedFormat('F Y'))
 
 @section('konten')
 @include('pembimbing.kepala')
 
+@if ($lihat === 'presensi')
+<div class="overflow-hidden rounded-2xl border border-garis bg-white">
+    <table class="w-full border-collapse text-left text-sm">
+        <thead class="bg-biru text-white">
+            <tr>
+                <th class="px-3 py-3 md:px-4">Tanggal</th>
+                <th class="px-3 py-3 md:px-4">Status</th>
+                <th class="px-3 py-3 md:px-4">Masuk</th>
+                <th class="px-3 py-3 md:px-4">Pulang</th>
+                <th class="px-3 py-3 md:px-4">Catatan</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($presensi as $baris)
+                <tr class="border-b border-garis">
+                    <td class="whitespace-nowrap px-3 py-3 md:px-4">{{ $baris['tanggal']->locale('id')->translatedFormat('d M Y') }}</td>
+                    <td class="px-3 py-3 md:px-4"><x-status :jenis="$baris['status']" /></td>
+                    <td class="px-3 py-3 md:px-4">{{ $baris['absen']?->jam_masuk ? substr($baris['absen']->jam_masuk, 0, 5) : '-' }}</td>
+                    <td class="px-3 py-3 md:px-4">{{ $baris['absen']?->jam_pulang ? substr($baris['absen']->jam_pulang, 0, 5) : '-' }}</td>
+                    <td class="px-3 py-3 md:px-4">{{ $baris['absen']?->keterangan ?? $baris['absen']?->pulang_cepat ?? '-' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="5" class="p-6 text-center text-abu">Tidak ada data presensi pada bulan ini.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+@else
 <div class="mb-3 grid grid-cols-3 gap-2">
     <x-statistik gaya="ubin" label="Jam kerja" :angka="$ringkasan['jam']" />
     <x-statistik gaya="ubin" label="Hari terisi" :angka="$ringkasan['terisi'].'/'.$ringkasan['wajib']" />
@@ -47,4 +75,5 @@
         </tbody>
     </table>
 </div>
+@endif
 @endsection

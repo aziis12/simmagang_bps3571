@@ -17,6 +17,7 @@ class LogbookController extends Controller
             'tingkat' => 'nullable|in:Rajin,Cukup,Kurang,Belum dinilai',
             'dari' => 'nullable|date',
             'sampai' => 'nullable|date|after_or_equal:dari',
+            'arsip' => 'nullable|boolean',
         ]);
 
         $bulan = $request->query('bulan')
@@ -26,21 +27,35 @@ class LogbookController extends Controller
         $tingkat = (string) $request->query('tingkat');
         $dari = $request->query('dari');
         $sampai = $request->query('sampai');
+        $arsip = $request->boolean('arsip');
 
-        $daftar = Pengajuan::pesertaBulan($bulan)
-            ->map(fn ($item) => (object) [
-                'pengajuan' => $item,
-                'ringkasan' => $item->ringkasanLogbook($bulan),
-            ])
-            ->filter(fn ($d) => (! $dari && ! $sampai || $d->pengajuan->logbookBulan($bulan)->contains(
-                fn ($item) => (! $dari || $item->tanggal->toDateString() >= $dari)
-                    && (! $sampai || $item->tanggal->toDateString() <= $sampai)
-            )) && ($cari === '' || str_contains(
-                mb_strtolower($d->pengajuan->user->name.' '.$d->pengajuan->user->profil?->universitas),
-                mb_strtolower($cari)
-            )) && ($tingkat === '' || $d->ringkasan['label'] === $tingkat));
+        if ($arsip) {
+            $daftar = Pengajuan::with('user.profil')
+                ->where('status', 'diterima')
+                ->whereDate('tanggal_selesai', '<', today())
+                ->get()
+                ->sortBy(fn ($item) => $item->user->name)
+                ->filter(fn ($item) => $cari === '' || str_contains(
+                    mb_strtolower($item->user->name.' '.$item->user->profil?->universitas),
+                    mb_strtolower($cari)
+                ))
+                ->values();
+        } else {
+            $daftar = Pengajuan::pesertaBulan($bulan)
+                ->map(fn ($item) => (object) [
+                    'pengajuan' => $item,
+                    'ringkasan' => $item->ringkasanLogbook($bulan),
+                ])
+                ->filter(fn ($d) => (! $dari && ! $sampai || $d->pengajuan->logbookBulan($bulan)->contains(
+                    fn ($item) => (! $dari || $item->tanggal->toDateString() >= $dari)
+                        && (! $sampai || $item->tanggal->toDateString() <= $sampai)
+                )) && ($cari === '' || str_contains(
+                    mb_strtolower($d->pengajuan->user->name.' '.$d->pengajuan->user->profil?->universitas),
+                    mb_strtolower($cari)
+                )) && ($tingkat === '' || $d->ringkasan['label'] === $tingkat));
+        }
 
-        return view('admin.logbook', compact('daftar', 'bulan', 'cari', 'tingkat', 'dari', 'sampai'));
+        return view('admin.logbook', compact('daftar', 'bulan', 'cari', 'tingkat', 'dari', 'sampai', 'arsip'));
     }
 
     public function show(Request $request, Pengajuan $pengajuan)

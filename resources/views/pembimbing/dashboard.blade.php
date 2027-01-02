@@ -22,7 +22,7 @@
         @endif
     </x-kartu>
 @else
-    @php($perlu = $daftar->sum(fn ($p) => count($p->belum)))
+    @php($perlu = $aktif->sum(fn ($p) => count($p->belum)))
 
     <div>
         <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-biru-tua p-5 text-white">
@@ -45,7 +45,7 @@
 
         <h3 class="mb-2 font-bold">Perlu dinilai</h3>
         <div class="divide-y divide-garis rounded-2xl border border-garis bg-white">
-            @forelse ($daftar->filter(fn ($p) => $p->belum) as $p)
+            @forelse ($aktif->filter(fn ($p) => $p->belum) as $p)
                 @foreach ($p->belum as $teks)
                     <div class="flex items-center gap-3 p-4">
                         <x-avatar :user="$p->user" />

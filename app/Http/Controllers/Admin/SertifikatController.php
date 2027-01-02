@@ -13,7 +13,7 @@ class SertifikatController extends Controller
 {
     public function index(Request $request)
     {
-        $lihat = in_array($request->query('lihat'), ['sudah', 'semua']) ? $request->query('lihat') : 'perlu';
+        $lihat = in_array($request->query('lihat'), ['sudah', 'semua', 'selesai']) ? $request->query('lihat') : 'perlu';
 
         $sertifikat = Sertifikat::all()->keyBy('pengajuan_id');
         $perlu = Sertifikat::perluDibuat()->pluck('id');
@@ -25,6 +25,7 @@ class SertifikatController extends Controller
             ->filter(fn ($p) => match ($lihat) {
                 'perlu' => $perlu->contains($p->id),
                 'sudah' => (bool) $sertifikat->get($p->id)?->file,
+                'selesai' => $p->selesai(),
                 default => true,
             });
 

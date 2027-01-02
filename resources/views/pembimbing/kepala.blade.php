@@ -11,8 +11,13 @@
 </div>
 
 <div class="mb-3 flex flex-wrap gap-2">
+    <x-saring :href="route(request()->route()->getName(), [$pengajuan, 'bulan' => $bulan->format('Y-m'), 'lihat' => 'logbook'])" :aktif="$lihat === 'logbook'">Logbook</x-saring>
+    <x-saring :href="route(request()->route()->getName(), [$pengajuan, 'bulan' => $bulan->format('Y-m'), 'lihat' => 'presensi'])" :aktif="$lihat === 'presensi'">Presensi</x-saring>
+</div>
+
+<div class="mb-3 flex flex-wrap gap-2">
     @foreach ($pilihan as $teks)
-        <x-saring :href="route(request()->route()->getName(), [$pengajuan, 'bulan' => $teks])" :aktif="$bulan->format('Y-m') === $teks">
+        <x-saring :href="route(request()->route()->getName(), [$pengajuan, 'bulan' => $teks, 'lihat' => $lihat])" :aktif="$bulan->format('Y-m') === $teks">
             {{ \Carbon\Carbon::createFromFormat('!Y-m', $teks)->locale('id')->translatedFormat('M Y') }}
         </x-saring>
     @endforeach
