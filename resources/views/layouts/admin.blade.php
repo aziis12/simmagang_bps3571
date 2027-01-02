@@ -11,7 +11,7 @@
         ]],
         ['Presensi', 'geo-alt', 'admin.absensi', 'admin.absensi*'],
         ['Logbook', 'journal-text', 'admin.logbook', 'admin.logbook*'],
-        ['Penilaian', 'star', 'admin.penilaian', 'admin.penilaian'],
+        ['Penilaian Logbook', 'star', 'admin.penilaian', 'admin.penilaian'],
         ['Penilaian akhir', 'award', 'admin.penilaian-akhir', 'admin.penilaian-akhir*'],
         ['Sertifikat', 'award', [
             ['Sertifikat', 'admin.sertifikat', 'admin.sertifikat*', 'sertifikat'],
@@ -110,7 +110,7 @@
                     @foreach ($m[2] as $s)
                         <a href="{{ route($s[1]) }}" class="{{ $dasar }} {{ $gaya(request()->routeIs($s[2])) }}">{{ $s[0] }}</a>
                     @endforeach
-                @elseif (in_array($m[0], ['Penilaian', 'Penilaian akhir', 'Kalender']))
+                @elseif (in_array($m[0], ['Penilaian Logbook', 'Penilaian akhir', 'Kalender']))
                     <a href="{{ route($m[2]) }}" class="{{ $dasar }} {{ $gaya(request()->routeIs($m[3])) }}">{{ $m[0] }}</a>
                 @endif
             @endforeach

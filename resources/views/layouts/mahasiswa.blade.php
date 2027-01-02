@@ -19,7 +19,7 @@
                 <x-menu ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu>
             @endif
             @if ($diterima)
-                <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu>
+                <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian Logbook</x-menu>
                 <x-menu ke="mahasiswa.penilaian-akhir" ikon="award">Penilaian akhir</x-menu>
                 <x-menu ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu>
             @endif
@@ -54,7 +54,7 @@
             <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu-bawah>
         @endif
         @if ($diterima)
-            <x-menu-bawah ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu-bawah>
+            <x-menu-bawah ke="mahasiswa.penilaian" ikon="star">Penilaian Logbook</x-menu-bawah>
             <x-menu-bawah ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu-bawah>
         @else
             <x-menu-bawah ke="mahasiswa.profil" ikon="person">Profil</x-menu-bawah>

@@ -36,11 +36,11 @@
             <x-input label="Email" type="email" value="{{ $user->email }}" class="text-abu" disabled />
             <x-input label="Nama universitas/Sekolah" type="text" name="universitas" value="{{ old('universitas', $profil?->universitas) }}" required />
             <x-input label="Jurusan" type="text" name="jurusan" value="{{ old('jurusan', $profil?->jurusan) }}" required />
-            <x-input label="Semester (boleh kosong)" type="number" name="semester" value="{{ old('semester', $profil?->semester) }}" min="1" max="14" />
+            <x-input label="Semester (opsional)" type="number" name="semester" value="{{ old('semester', $profil?->semester) }}" min="1" max="14" />
             <x-input label="Nomor HP atau WhatsApp" type="tel" name="no_hp" value="{{ old('no_hp', $profil?->no_hp) }}" placeholder="Contoh: 081234567890" required />
         </div>
 
-        <x-input label="Alamat (boleh kosong)" type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}" />
+        <x-input label="Alamat (opsional)" type="text" name="alamat" value="{{ old('alamat', $profil?->alamat) }}" />
     </x-kartu>
 
     <x-kartu judul="2. Jadwal magang">

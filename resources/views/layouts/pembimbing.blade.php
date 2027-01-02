@@ -10,7 +10,7 @@
             <x-menu ke="pembimbing.dashboard" ikon="house-door">Beranda</x-menu>
             @if ($dipilih)
                 <x-menu ke="pembimbing.peserta.daftar" aktif="pembimbing.peserta*" ikon="people">Peserta</x-menu>
-                <x-menu ke="pembimbing.penilaian" aktif="pembimbing.penilaian*" ikon="star">Penilaian</x-menu>
+                <x-menu ke="pembimbing.penilaian" aktif="pembimbing.penilaian*" ikon="star">Penilaian Logbook</x-menu>
                 <x-menu ke="pembimbing.nilai-akhir" aktif="pembimbing.nilai-akhir*" ikon="award">Nilai akhir</x-menu>
             @endif
         </nav>
@@ -35,7 +35,7 @@
         <x-menu-bawah ke="pembimbing.dashboard" ikon="house-door">Beranda</x-menu-bawah>
         @if ($dipilih)
             <x-menu-bawah ke="pembimbing.peserta.daftar" aktif="pembimbing.peserta*" ikon="people">Peserta</x-menu-bawah>
-            <x-menu-bawah ke="pembimbing.penilaian" aktif="pembimbing.penilaian*" ikon="star">Penilaian</x-menu-bawah>
+            <x-menu-bawah ke="pembimbing.penilaian" aktif="pembimbing.penilaian*" ikon="star">Penilaian Logbook</x-menu-bawah>
             <x-menu-bawah ke="pembimbing.nilai-akhir" aktif="pembimbing.nilai-akhir*" ikon="award">Nilai akhir</x-menu-bawah>
         @endif
     </nav>

@@ -75,9 +75,9 @@
 
                 <x-berkas label="{{ $item->file_surat ? 'Surat pengantar baru (kalau diminta ganti)' : 'Surat pengantar (wajib)' }}"
                     bantuan="PDF, paling besar 2 MB." name="file_surat" accept=".pdf,application/pdf" />
-                <x-berkas label="Proposal (boleh kosong)" bantuan="PDF, paling besar 2 MB."
+                <x-berkas label="Proposal (opsional)" bantuan="PDF, paling besar 2 MB."
                     name="file_proposal" accept=".pdf,application/pdf" />
-                <x-textarea label="Rencana mini projek (boleh kosong)" bantuan="Apa yang ingin kamu kerjakan selama magang? Cukup beberapa kalimat."
+                <x-textarea label="Rencana mini projek (opsional)" bantuan="Apa yang ingin kamu kerjakan selama magang? Cukup beberapa kalimat."
                     name="deskripsi_projek" rows="4" maxlength="2000">{{ old('deskripsi_projek', $item->deskripsi_projek) }}</x-textarea>
 
                 <x-tombol>Kirim berkas</x-tombol>
