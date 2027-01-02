@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pegawai;
 use App\Models\Pengajuan;
+use App\Services\RekapPenilaianMagang;
 use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
@@ -77,52 +78,7 @@ class PembimbingController extends Controller
             ->sortBy(fn ($item) => $item->user->name)
             ->values();
 
-        $bulanList = collect();
-
-        if ($pesertaPengajuan->isNotEmpty()) {
-            $awal = $pesertaPengajuan->min('tanggal_mulai')->copy()->startOfMonth();
-            $akhir = $pesertaPengajuan->max('tanggal_selesai')->copy()->startOfMonth();
-
-            for ($tanggal = $awal->copy(); $tanggal->lte($akhir); $tanggal->addMonth()) {
-                $bulanList->push([
-                    'teks' => $tanggal->format('Y-m'),
-                    'nama' => $tanggal->copy()->locale('id')->translatedFormat('M Y'),
-                    'tanggal' => $tanggal->copy(),
-                ]);
-            }
-        }
-
-        $peserta = $pesertaPengajuan
-            ->map(function (Pengajuan $pengajuan) use ($bulanList) {
-                $bulanPeserta = [];
-
-                foreach ($bulanList as $periodeBulan) {
-                    $bulan = $periodeBulan['tanggal'];
-                    $dalamPeriode = $pengajuan->tanggal_mulai->lte($bulan->copy()->endOfMonth())
-                        && $pengajuan->tanggal_selesai->gte($bulan);
-                    $penilaian = $pengajuan->penilaian->firstWhere('bulan', $periodeBulan['teks']);
-
-                    $bulanPeserta[$periodeBulan['teks']] = [
-                        'nilai' => $dalamPeriode ? $penilaian?->nilai : null,
-                        'status' => ! $dalamPeriode
-                            ? 'di_luar_periode'
-                            : ($pengajuan->tanggal_mulai->gt(today())
-                                ? 'belum_mulai'
-                                : ($penilaian ? 'dinilai' : ($pengajuan->bisaDinilai($bulan) ? 'belum' : 'mendatang'))),
-                    ];
-                }
-
-                return [
-                    'pengajuan' => $pengajuan,
-                    'nama' => $pengajuan->user->name,
-                    'universitas' => $pengajuan->user->profil?->universitas,
-                    'mulai' => $pengajuan->tanggal_mulai,
-                    'selesai' => $pengajuan->tanggal_selesai,
-                    'bulan' => $bulanPeserta,
-                    'dapat_dibuka' => $pengajuan->tanggal_mulai->lte(today()),
-                ];
-            })
-            ->values();
+        ['bulanList' => $bulanList, 'peserta' => $peserta] = app(RekapPenilaianMagang::class)->susun($pesertaPengajuan);
         if ($request->boolean('unduh')) {
             abort_unless($periode, 404, 'Tidak ada periode magang untuk diunduh.');
 
@@ -137,7 +93,16 @@ class PembimbingController extends Controller
             ]);
         }
 
-        return view('pembimbing.penilaian', compact('periode', 'periodePilihan', 'bulanList', 'peserta'));
+        return view('pembimbing.penilaian', [
+            'periode' => $periode,
+            'periodePilihan' => $periodePilihan,
+            'bulanList' => $bulanList,
+            'peserta' => $peserta,
+            'mode' => 'pembimbing',
+            'bacaSaja' => false,
+            'bisaUnduh' => true,
+            'routePenilaian' => 'pembimbing.penilaian',
+        ]);
     }
 
     /** Backward-compatible link to the former separate recap page. */

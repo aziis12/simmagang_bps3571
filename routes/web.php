@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbook;
 use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuan;
+use App\Http\Controllers\Admin\PenilaianAkhirController as AdminPenilaianAkhir;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\PenilaianController as AdminPenilaian;
 use App\Http\Controllers\Admin\SertifikatController as AdminSertifikat;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Mahasiswa\BatalController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboard;
 use App\Http\Controllers\Mahasiswa\LogbookController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
+use App\Http\Controllers\Mahasiswa\PenilaianAkhirController as MahasiswaPenilaianAkhir;
 use App\Http\Controllers\Mahasiswa\PenilaianController as MahasiswaPenilaian;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\Mahasiswa\SertifikatController as MahasiswaSertifikat;
@@ -113,6 +115,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/presensi/pulang-cepat', [AbsensiController::class, 'pulangCepat'])->name('absensi.pulang-cepat');
 
         Route::get('/penilaian', [MahasiswaPenilaian::class, 'index'])->name('penilaian');
+        Route::get('/penilaian-akhir', [MahasiswaPenilaianAkhir::class, 'index'])->name('penilaian-akhir');
 
         Route::get('/sertifikat', [MahasiswaSertifikat::class, 'index'])->name('sertifikat');
         Route::post('/sertifikat/kuesioner', [MahasiswaSertifikat::class, 'kuesioner'])->name('sertifikat.kuesioner');
@@ -157,6 +160,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/pegawai/{pegawai}', [PegawaiController::class, 'hapus'])->name('pegawai.hapus');
 
         Route::get('/penilaian', [AdminPenilaian::class, 'index'])->name('penilaian');
+        Route::get('/penilaian-akhir', [AdminPenilaianAkhir::class, 'index'])->name('penilaian-akhir');
 
         Route::get('/sertifikat', [AdminSertifikat::class, 'index'])->name('sertifikat');
         Route::post('/sertifikat/{pengajuan}', [AdminSertifikat::class, 'simpan'])->name('sertifikat.simpan');

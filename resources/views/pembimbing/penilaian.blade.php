@@ -1,7 +1,7 @@
-@extends('layouts.pembimbing')
+@extends($layout ?? 'layouts.pembimbing')
 
-@section('judul', 'Penilaian bulanan')
-@section('subjudul', $periode?->nama ?? 'Rekap nilai anak didik berdasarkan periode magang')
+@section('judul', $judul ?? 'Penilaian bulanan')
+@section('subjudul', $subjudul ?? $periode?->nama ?? 'Rekap nilai anak didik berdasarkan periode magang')
 
 @push('gaya')
 <style>
@@ -21,27 +21,45 @@
 
 @section('konten')
 <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-    <form method="GET" action="{{ route('pembimbing.penilaian') }}" class="flex flex-wrap items-end gap-2">
-        <x-select label="Periode magang" name="periode" class="w-64">
-            @foreach ($periodePilihan as $opsi)
-                <option value="{{ $opsi->id }}" @selected($opsi->id === $periode?->id)>{{ $opsi->nama }}</option>
-            @endforeach
-        </x-select>
-        <x-tombol gaya="garis">Tampilkan</x-tombol>
-    </form>
+    @if (($mode ?? 'pembimbing') !== 'mahasiswa')
+        <form method="GET" action="{{ route($routePenilaian ?? 'pembimbing.penilaian') }}" class="flex flex-wrap items-end gap-2">
+            <x-select label="Periode Magang" name="periode" class="w-64">
+                @foreach ($periodePilihan as $opsi)
+                    <option value="{{ $opsi->id }}" @selected($opsi->id === $periode?->id)>{{ $opsi->nama }}</option>
+                @endforeach
+            </x-select>
+            <x-tombol gaya="garis">Tampilkan</x-tombol>
+        </form>
+    @endif
 
-    @if ($periode)
-        <x-tombol :href="route('pembimbing.penilaian', ['periode' => $periode->id, 'unduh' => 1])">
+    @if ($periode && ($bisaUnduh ?? false))
+        <x-tombol :href="route($routePenilaian, ['periode' => $periode->id, 'unduh' => 1])">
             <i class="bi bi-download"></i> Unduh rekap
+        </x-tombol>
+    @endif
+
+    @if (($mode ?? 'pembimbing') === 'mahasiswa')
+        <x-tombol gaya="garis" :href="route('mahasiswa.penilaian-akhir')">
+            <i class="bi bi-award"></i> Penilaian akhir
         </x-tombol>
     @endif
 </div>
 
 @if ($periode)
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-abu">
-        <p>{{ $peserta->count() }} mahasiswa · {{ $bulanList->count() }} bulan</p>
         <p>
-            Klik nilai untuk mengisi, Enter untuk menyimpan, kosongkan lalu Enter untuk menghapus.
+            @if (($mode ?? 'pembimbing') === 'mahasiswa')
+                Rekap pribadi · {{ $bulanList->count() }} bulan
+            @else
+                {{ $peserta->count() }} mahasiswa · {{ $bulanList->count() }} bulan
+            @endif
+        </p>
+        <p>
+            @if (($mode ?? 'pembimbing') === 'pembimbing')
+                Klik nilai untuk mengisi, Enter untuk menyimpan, kosongkan lalu Enter untuk menghapus.
+            @else
+                Rekap hanya dapat dilihat. Klik nama mahasiswa untuk membuka logbook.
+            @endif
             Tahan tombol kiri mouse lalu geser untuk melihat bulan lainnya.
         </p>
     </div>
@@ -63,8 +81,16 @@
                 @forelse ($peserta as $baris)
                     <tr id="mahasiswa-{{ $baris['pengajuan']->id }}" class="group">
                         <th scope="row" class="kolom-beku min-w-52 border-b border-r border-garis px-3 py-3 text-left group-hover:bg-blue-50">
-                            @if ($baris['dapat_dibuka'])
-                                <a href="{{ route('pembimbing.peserta', $baris['pengajuan']) }}" class="block font-semibold text-biru hover:underline">
+                            @php
+                                $modeTampilan = $mode ?? 'pembimbing';
+                                $tautanLogbook = match ($modeTampilan) {
+                                    'admin' => route('admin.logbook.peserta', $baris['pengajuan']),
+                                    'mahasiswa' => route('mahasiswa.logbook'),
+                                    default => route('pembimbing.peserta', $baris['pengajuan']),
+                                };
+                            @endphp
+                            @if ($modeTampilan !== 'pembimbing' || $baris['dapat_dibuka'])
+                                <a href="{{ $tautanLogbook }}" class="block font-semibold text-biru hover:underline">
                                     {{ $baris['nama'] }}
                                 </a>
                             @else
@@ -87,7 +113,9 @@
                                     default => 'Di luar periode magang',
                                 };
                                 $formKey = $baris['pengajuan']->id.'_'.str_replace('-', '', $teks);
-                                $bisaEdit = in_array($sel['status'], ['dinilai', 'belum']) && $baris['dapat_dibuka'];
+                                $bisaEdit = ! ($bacaSaja ?? false)
+                                    && in_array($sel['status'], ['dinilai', 'belum'])
+                                    && $baris['dapat_dibuka'];
                             @endphp
                             <td
                                 @class([
@@ -122,12 +150,10 @@
                             >
                                 @if ($sel['status'] === 'di_luar_periode')
                                     <span class="sr-only">{{ $status }}</span>
-                                @elseif ($bisaEdit)
-                                    @if ($sel['nilai'] === null || $sel['nilai'] === '')
-                                        <span class="pointer-events-none text-xs font-medium text-amber-900">Belum diisi</span>
-                                    @else
-                                        {{ $sel['nilai'] }}
-                                    @endif
+                                @elseif ($sel['status'] === 'dinilai')
+                                    {{ $sel['nilai'] }}
+                                @elseif ($sel['status'] === 'belum')
+                                    <span class="pointer-events-none text-xs font-medium text-amber-900">Belum diisi</span>
                                 @else
                                     <span class="mx-auto block w-fit rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-800" title="{{ $status }}">
                                         {{ $sel['status'] === 'belum_mulai' ? 'Nanti' : 'Belum waktunya' }}
@@ -155,7 +181,8 @@
     <div class="rounded-2xl border border-dashed border-garis bg-white p-8 text-center">
         <i class="bi bi-calendar-x mb-2 block text-3xl text-abu"></i>
         <strong class="block">Belum ada periode magang</strong>
-        <p class="mt-1 text-sm text-abu">Periode dan mahasiswa bimbingan akan muncul di sini setelah tersedia.</p>
+        <p class="mt-1 text-sm text-abu">Data mahasiswa dan periode magang akan muncul di sini setelah tersedia.</p>
     </div>
 @endif
+
 @endsection

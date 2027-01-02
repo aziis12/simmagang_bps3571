@@ -4,30 +4,70 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
-use Carbon\Carbon;
+use App\Services\RekapPenilaianMagang;
+use Dompdf\Dompdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PenilaianController extends Controller
 {
     public function index(Request $request)
     {
-        $request->validate(['bulan' => ['nullable', 'regex:/^20\d{2}-(0[1-9]|1[0-2])$/']]);
+        $request->validate(['periode' => ['nullable', 'integer']]);
 
-        $bulan = $request->query('bulan')
-            ? Carbon::createFromFormat('!Y-m', $request->query('bulan'))
-            : today()->startOfMonth();
+        $daftarPengajuan = Pengajuan::with(['user.profil', 'penilaian', 'periode'])
+            ->where('status', 'diterima')
+            ->get();
+        $periodePilihan = $daftarPengajuan
+            ->pluck('periode')
+            ->filter()
+            ->unique('id')
+            ->sortByDesc('id')
+            ->values();
 
-        $daftar = Pengajuan::pesertaBulan($bulan)
-            ->load(['pembimbing', 'penilaian.pegawai'])
-            ->map(fn ($item) => (object) [
-                'pengajuan' => $item,
-                'ringkasan' => $item->ringkasanLogbook($bulan),
-                'penilaian' => $item->penilaian->firstWhere('bulan', $bulan->format('Y-m')),
+        $periodeId = $request->filled('periode') ? (int) $request->query('periode') : null;
+        $periodeAktif = $daftarPengajuan
+            ->filter(fn ($item) => $item->tanggal_mulai->lte(today()) && $item->tanggal_selesai->gte(today()))
+            ->sortByDesc(fn ($item) => $item->tanggal_mulai->timestamp)
+            ->first()?->periode_magang_id;
+        $periodeId ??= $periodeAktif ?? $periodePilihan->first()?->id;
+
+        if (! $periodePilihan->contains(fn ($item) => (int) $item->id === (int) $periodeId)) {
+            $periodeId = $periodeAktif ?? $periodePilihan->first()?->id;
+        }
+
+        $periode = $periodePilihan->firstWhere('id', $periodeId);
+        $pesertaPengajuan = $daftarPengajuan
+            ->filter(fn ($item) => (int) $item->periode_magang_id === (int) $periodeId)
+            ->values();
+        ['bulanList' => $bulanList, 'peserta' => $peserta] = app(RekapPenilaianMagang::class)->susun($pesertaPengajuan);
+
+        if ($request->boolean('unduh')) {
+            abort_unless($periode, 404, 'Tidak ada periode magang untuk diunduh.');
+
+            $dompdf = new Dompdf(['defaultFont' => 'DejaVu Sans']);
+            $dompdf->loadHtml(view('pdf.rekap-penilaian-pembimbing', compact('periode', 'bulanList', 'peserta'))->render());
+            $dompdf->setPaper('A4', 'landscape');
+            $dompdf->render();
+
+            return response($dompdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="REKAP PENILAIAN '.Str::slug($periode->nama, ' ').'.pdf"',
             ]);
+        }
 
-        $sudah = $daftar->whereNotNull('penilaian');
-        $rata = $sudah->isEmpty() ? '-' : round($sudah->avg(fn ($item) => $item->penilaian->nilai));
-
-        return view('admin.penilaian', compact('bulan', 'daftar', 'sudah', 'rata'));
+        return view('pembimbing.penilaian', [
+            'layout' => 'layouts.admin',
+            'judul' => 'Penilaian logbook',
+            'subjudul' => $periode?->nama ?? 'Rekap penilaian seluruh mahasiswa',
+            'periode' => $periode,
+            'periodePilihan' => $periodePilihan,
+            'bulanList' => $bulanList,
+            'peserta' => $peserta,
+            'mode' => 'admin',
+            'bacaSaja' => true,
+            'bisaUnduh' => true,
+            'routePenilaian' => 'admin.penilaian',
+        ]);
     }
 }

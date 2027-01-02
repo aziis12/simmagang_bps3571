@@ -3,33 +3,53 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
-use Carbon\Carbon;
+use App\Services\RekapPenilaianMagang;
+use Dompdf\Dompdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PenilaianController extends Controller
 {
     public function index(Request $request)
     {
-        $item = $request->user()->pengajuan()->where('status', 'diterima')->latest('id')->first();
+        $pengajuan = $request->user()->pengajuan()
+            ->where('status', 'diterima')
+            ->with(['user.profil', 'penilaian', 'periode'])
+            ->latest('id')
+            ->first();
 
-        abort_unless($item, 403, 'Penilaian aktif setelah pengajuanmu diterima.');
+        abort_unless($pengajuan, 403, 'Penilaian aktif setelah pengajuanmu diterima.');
 
-        $item->load(['absensi', 'logbook', 'penilaian.pegawai', 'pembimbing']);
+        ['bulanList' => $bulanList, 'peserta' => $peserta] = app(RekapPenilaianMagang::class)->susun(collect([$pengajuan]));
+        $periode = $pengajuan->periode;
 
-        // Bulan terbaru di baris paling atas.
-        $daftar = collect($item->daftarBulan())->reverse()->map(function ($teks) use ($item) {
-            $bulan = Carbon::createFromFormat('!Y-m', $teks);
+        if ($request->boolean('unduh')) {
+            abort_unless($periode, 404, 'Tidak ada periode magang untuk diunduh.');
 
-            return (object) [
-                'bulan' => $bulan,
-                'ringkasan' => $item->ringkasanLogbook($bulan),
-                'penilaian' => $item->penilaian->firstWhere('bulan', $teks),
-            ];
-        });
+            $mahasiswa = $request->user();
+            $dompdf = new Dompdf(['defaultFont' => 'DejaVu Sans']);
+            $dompdf->loadHtml(view('pdf.rekap-penilaian-pembimbing', compact('periode', 'bulanList', 'peserta', 'mahasiswa'))->render());
+            $dompdf->setPaper('A4', 'landscape');
+            $dompdf->render();
 
-        $sudah = $daftar->whereNotNull('penilaian');
-        $rata = $sudah->isEmpty() ? '-' : round($sudah->avg(fn ($baris) => $baris->penilaian->nilai));
+            return response($dompdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="REKAP PENILAIAN '.Str::slug($mahasiswa->name.' '.$periode->nama, ' ').'.pdf"',
+            ]);
+        }
 
-        return view('mahasiswa.penilaian', compact('item', 'daftar', 'sudah', 'rata'));
+        return view('pembimbing.penilaian', [
+            'layout' => 'layouts.mahasiswa',
+            'judul' => 'Penilaian logbook',
+            'subjudul' => $periode?->nama ?? 'Rekap penilaian magangmu',
+            'periode' => $periode,
+            'periodePilihan' => collect([$periode])->filter()->values(),
+            'bulanList' => $bulanList,
+            'peserta' => $peserta,
+            'mode' => 'mahasiswa',
+            'bacaSaja' => true,
+            'bisaUnduh' => true,
+            'routePenilaian' => 'mahasiswa.penilaian',
+        ]);
     }
 }

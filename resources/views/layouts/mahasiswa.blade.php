@@ -20,6 +20,7 @@
             @endif
             @if ($diterima)
                 <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu>
+                <x-menu ke="mahasiswa.penilaian-akhir" ikon="award">Penilaian akhir</x-menu>
                 <x-menu ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu>
             @endif
             <x-menu ke="mahasiswa.profil" ikon="person">Profil</x-menu>

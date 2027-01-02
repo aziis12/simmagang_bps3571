@@ -20,7 +20,14 @@
 </head>
 <body>
 <h1>REKAP PENILAIAN BULANAN MAGANG</h1>
-<p class="info">Pembimbing: {{ $pembimbing->nama }}<br>Periode magang: {{ $periode->nama }}</p>
+<p class="info">
+    @if (isset($pembimbing) && $pembimbing)
+        Pembimbing: {{ $pembimbing->nama }}<br>
+    @elseif (isset($mahasiswa) && $mahasiswa)
+        Mahasiswa: {{ $mahasiswa->name }}<br>
+    @endif
+    Periode magang: {{ $periode->nama }}
+</p>
 
 <table>
     <thead>
@@ -41,10 +48,10 @@
                     @php
                         [$warna, $teks, $nilai] = match ($sel['status']) {
                             'dinilai' => ['#dcfce7', '#14532d', $sel['nilai']],
-                            'belum' => ['#fef3c7', '#92400e', 'Belum'],
+                            'belum' => ['#fef3c7', '#92400e', 'Belum diisi'],
                             'mendatang' => ['#dbeafe', '#1e40af', 'Nanti'],
                             'belum_mulai' => ['#dbeafe', '#1e40af', 'Nanti'],
-                            default => ['#f3f4f6', '#9ca3af', '-'],
+                            default => ['#e2e8f0', '#64748b', ''],
                         };
                     @endphp
                     <td class="bulan" style="background: {{ $warna }}; color: {{ $teks }}">{{ $nilai }}</td>
@@ -60,7 +67,7 @@
     <span class="swatch" style="background: #dcfce7">Nilai sudah diberikan</span>
     <span class="swatch" style="background: #fef3c7">Belum dinilai</span>
     <span class="swatch" style="background: #dbeafe">Belum mulai / belum waktunya dinilai</span>
-    <span class="swatch" style="background: #f3f4f6">Di luar masa magang</span>
+    <span class="swatch" style="background: #e2e8f0">Di luar masa magang</span>
 </div>
 </body>
 </html>
