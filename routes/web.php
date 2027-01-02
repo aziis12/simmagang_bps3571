@@ -77,8 +77,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/peserta', [PembimbingController::class, 'daftar'])->name('peserta.daftar');
         Route::get('/peserta/{pengajuan}', [PembimbingController::class, 'show'])->name('peserta');
         Route::put('/peserta/{pengajuan}/nilai', [PembimbingController::class, 'nilai'])->name('nilai');
+        Route::delete('/peserta/{pengajuan}/nilai', [PembimbingController::class, 'hapusNilai'])->name('nilai.hapus');
+        Route::get('/penilaian/rekap', [PembimbingController::class, 'rekapPenilaian'])->name('penilaian.rekap');
         Route::get('/penilaian', [PembimbingController::class, 'penilaian'])->name('penilaian');
         Route::get('/penilaian/{pengajuan}', [PembimbingController::class, 'penilaianDetail'])->name('penilaian.detail');
+        Route::get('/nilai-akhir', [PembimbingController::class, 'nilaiAkhirDaftar'])->name('nilai-akhir');
+        Route::get('/peserta/{pengajuan}/nilai-akhir', [PembimbingController::class, 'nilaiAkhir'])->name('nilai-akhir.peserta');
         Route::post('/peserta/{pengajuan}/nilai-akhir', [NilaiAkhirController::class, 'hasil'])->name('hasil');
     });
 

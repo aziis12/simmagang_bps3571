@@ -12,3 +12,4 @@ import "./tabel";
 import "./chat";
 import "./peta";
 import "./pilihan";
+import "./penilaian";

@@ -1,13 +1,13 @@
 @extends('layouts.pembimbing')
 
-@section('judul', 'Penilaian magang')
+@section('judul', 'Beranda')
 @section('subjudul', $pembimbing?->nama ?? 'Pilih nama kamu dulu')
 
 @section('konten')
 @if (! $pembimbing)
-    <x-kartu judul="Siapa kamu?">
+    <x-kartu judul="Siapa kamu?" class="mx-auto max-w-md">
         @if ($pilihan->isEmpty())
-            <p class="text-sm text-abu">Belum ada pembimbing yang punya anak didik. Admin memilihnya saat menerima pengajuan.</p>
+            <p class="text-sm text-abu">Belum ada pembimbing yang punya anak didik.</p>
         @else
             <form method="POST" action="{{ route('pembimbing.pilih') }}">
                 @csrf
@@ -17,38 +17,49 @@
                         <option value="{{ $orang->id }}">{{ $orang->nama }}</option>
                     @endforeach
                 </x-select>
-                <x-tombol class="w-full">Lanjut</x-tombol>
+                <x-tombol class="w-full">Masuk</x-tombol>
             </form>
         @endif
     </x-kartu>
 @else
-    <form method="POST" action="{{ route('pembimbing.ganti') }}" class="mb-3">
-        @csrf
-        <x-tombol gaya="garis" kecil><i class="bi bi-arrow-repeat"></i> Ganti nama</x-tombol>
-    </form>
+    @php($perlu = $daftar->sum(fn ($p) => count($p->belum)))
 
-    @forelse ($daftar as $p)
-        <x-kartu>
-            <strong class="block">{{ $p->user->name }}</strong>
-            <small class="text-abu">{{ $p->user->profil?->universitas }}</small>
+    <div>
+        <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-biru-tua p-5 text-white">
+            <div class="min-w-0">
+                <h2 class="text-xl font-bold">Halo, {{ $pembimbing->nama }}</h2>
+                <p class="text-sm text-white/80">
+                    {{ $perlu ? 'Ada '.$perlu.' nilai yang belum kamu isi.' : 'Tidak ada nilai yang tertunda.' }}
+                </p>
+            </div>
+            <form method="POST" action="{{ route('pembimbing.ganti') }}" class="flex-none">
+                @csrf
+                <x-tombol gaya="garis-putih" kecil>Ganti nama</x-tombol>
+            </form>
+        </div>
 
-            @foreach (array_reverse($p->daftarBulan()) as $teks)
-                @php($bulan = \Carbon\Carbon::createFromFormat('!Y-m', $teks))
-                @php($n = $p->penilaian->firstWhere('bulan', $teks))
-                <a href="{{ route('pembimbing.penilaian.detail', [$p, 'bulan' => $teks]) }}" class="mt-2 flex items-center justify-between gap-2 border-t border-garis pt-2 text-sm">
-                    <span>{{ $bulan->locale('id')->translatedFormat('F Y') }}</span>
-                    @if ($n)
-                        <x-status jenis="disetujui">Nilai {{ $n->nilai }}</x-status>
-                    @elseif ($p->bisaDinilai($bulan))
-                        <x-status jenis="menunggu">Belum dinilai</x-status>
-                    @else
-                        <x-status jenis="selesai">Sedang berjalan</x-status>
-                    @endif
-                </a>
-            @endforeach
-        </x-kartu>
-    @empty
-        <x-kartu><p class="text-sm text-abu">Belum ada anak didik yang sudah mulai magang.</p></x-kartu>
-    @endforelse
+        <div class="mb-4 grid grid-cols-2 gap-3">
+            <x-statistik gaya="ubin" label="Anak didik" :angka="$daftar->count()" />
+            <x-statistik gaya="ubin" label="Perlu dinilai" :angka="$perlu" :warna="$perlu ? 'kuning' : 'hijau'" />
+        </div>
+
+        <h3 class="mb-2 font-bold">Perlu dinilai</h3>
+        <div class="divide-y divide-garis rounded-2xl border border-garis bg-white">
+            @forelse ($daftar->filter(fn ($p) => $p->belum) as $p)
+                @foreach ($p->belum as $teks)
+                    <div class="flex items-center gap-3 p-4">
+                        <x-avatar :user="$p->user" />
+                        <div class="min-w-0 flex-1">
+                            <strong class="block truncate">{{ $p->user->name }}</strong>
+                            <small class="block text-abu">{{ \Carbon\Carbon::createFromFormat('!Y-m', $teks)->locale('id')->translatedFormat('F Y') }}</small>
+                        </div>
+                        <x-tombol kecil :href="route('pembimbing.penilaian.detail', [$p, 'bulan' => $teks])">Nilai</x-tombol>
+                    </div>
+                @endforeach
+            @empty
+                <p class="p-6 text-center text-sm text-abu"><i class="bi bi-check-circle mb-1 block text-2xl text-green-700"></i> Semua sudah beres.</p>
+            @endforelse
+        </div>
+    </div>
 @endif
 @endsection

@@ -1,39 +1,50 @@
 @extends('layouts.pembimbing')
 
-@section('judul', $pengajuan->user->name)
-@section('subjudul', 'Logbook '.$bulan->locale('id')->translatedFormat('F Y'))
+@section('judul', 'Logbook')
+@section('subjudul', $bulan->locale('id')->translatedFormat('F Y'))
 
 @section('konten')
-<x-tombol gaya="garis" kecil class="mb-3" :href="route('pembimbing.peserta.daftar')"><i class="bi bi-arrow-left"></i> Kembali</x-tombol>
+@include('pembimbing.kepala')
 
-<div class="mb-3 flex flex-wrap gap-2">
-    @foreach ($pilihan as $teks)
-        <x-saring :href="route('pembimbing.peserta', [$pengajuan, 'bulan' => $teks])" :aktif="$bulan->format('Y-m') === $teks">
-            {{ \Carbon\Carbon::createFromFormat('!Y-m', $teks)->locale('id')->translatedFormat('M Y') }}
-        </x-saring>
-    @endforeach
+<div class="mb-3 grid grid-cols-3 gap-2">
+    <x-statistik gaya="ubin" label="Jam kerja" :angka="$ringkasan['jam']" />
+    <x-statistik gaya="ubin" label="Hari terisi" :angka="$ringkasan['terisi'].'/'.$ringkasan['wajib']" />
+    <x-statistik gaya="ubin" label="Keaktifan" :angka="$ringkasan['persen'] !== null ? $ringkasan['persen'].'%' : '-'" />
 </div>
 
-<x-tombol class="mb-3 w-full md:w-auto" :href="route('pembimbing.penilaian.detail', [$pengajuan, 'bulan' => $bulan->format('Y-m')])"><i class="bi bi-star"></i> Beri nilai</x-tombol>
-
-<x-kartu judul="Ringkasan logbook">
-    <p class="text-sm text-abu">
-        {{ $ringkasan['jam'] }} jam dari {{ $ringkasan['kegiatan'] }} kegiatan, {{ $ringkasan['terisi'] }} dari {{ $ringkasan['wajib'] }} hari kerja terisi
-        ({{ $ringkasan['persen'] !== null ? $ringkasan['persen'].'% ' : '' }}{{ $ringkasan['label'] }}).
-    </p>
-</x-kartu>
-
-@forelse ($logbook as $isi)
-    <x-kartu>
-        <strong class="text-sm">{{ $isi->first()->tanggal->locale('id')->translatedFormat('D, d M Y') }}</strong>
-        @foreach ($isi as $item)
-            <div class="mt-2 border-l-4 border-biru-muda pl-3">
-                <p class="text-xs font-semibold text-abu">{{ $item->rentangJam() }} · Pemberi tugas: {{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</p>
-                <p class="text-sm whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
-            </div>
-        @endforeach
-    </x-kartu>
-@empty
-    <x-kartu><p class="text-sm text-abu">Tidak ada logbook pada bulan ini.</p></x-kartu>
-@endforelse
+<div class="overflow-hidden rounded-2xl border border-garis bg-white">
+    <table class="w-full border-collapse text-left text-sm">
+        <thead class="bg-biru text-white">
+            <tr>
+                <th class="w-28 px-3 py-3 md:w-40 md:px-4">Tanggal</th>
+                <th class="w-28 px-3 py-3 md:w-40 md:px-4">Jam</th>
+                <th class="px-3 py-3 md:px-4">Kegiatan</th>
+                <th class="w-56 px-4 py-3 max-md:hidden">Pemberi tugas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($logbook as $isi)
+                @foreach ($isi as $item)
+                    <tr class="border-b border-garis align-top">
+                        @if ($loop->first)
+                            <th rowspan="{{ $isi->count() }}" scope="rowgroup" class="bg-biru-muda px-3 py-3 text-left text-biru-tua md:px-4">
+                                {{ $item->tanggal->locale('id')->translatedFormat('d M Y') }}
+                            </th>
+                        @endif
+                        <td class="px-3 py-3 font-semibold md:px-4">{{ $item->rentangJam() }}</td>
+                        <td class="px-3 py-3 md:px-4">
+                            <p class="whitespace-pre-line wrap-anywhere">{{ $item->kegiatan }}</p>
+                            <small class="text-abu md:hidden">{{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</small>
+                        </td>
+                        <td class="px-4 py-3 text-abu max-md:hidden">{{ $item->pegawai?->nama ?? 'Tidak Ada / Lainnya' }}</td>
+                    </tr>
+                @endforeach
+            @empty
+                <tr>
+                    <td colspan="4" class="p-6 text-center text-abu">Tidak ada logbook pada bulan ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

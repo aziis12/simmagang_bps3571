@@ -1,33 +1,23 @@
 @extends('layouts.pembimbing')
 
 @section('judul', 'Peserta')
-@section('subjudul', 'Anak didik '.$pembimbing->nama)
+@section('subjudul', 'Klik nama untuk melihat logbook')
 
 @section('konten')
-<div class="grid items-start gap-x-4 md:grid-cols-2">
+<div class="divide-y divide-garis rounded-2xl border border-garis bg-white">
     @forelse ($daftar as $p)
-        <x-kartu>
-            <div class="flex items-center gap-3">
-                <x-avatar :user="$p->user" />
-                <div class="min-w-0 flex-1">
-                    <strong class="block truncate">{{ $p->user->name }}</strong>
-                    <small class="block truncate text-abu">{{ $p->user->profil?->universitas }}</small>
-                </div>
-                <x-status :jenis="$p->labelStatus()" />
-            </div>
-
-            <p class="mt-2 text-sm text-abu">{{ $p->tanggal_mulai->translatedFormat('d M Y') }} sampai {{ $p->tanggal_selesai->translatedFormat('d M Y') }}</p>
-
-            @foreach (array_reverse($p->daftarBulan()) as $teks)
-                @php($bulan = \Carbon\Carbon::createFromFormat('!Y-m', $teks))
-                <a href="{{ route('pembimbing.peserta', [$p, 'bulan' => $teks]) }}" class="mt-2 flex items-center justify-between gap-2 border-t border-garis pt-2 text-sm">
-                    <span>Logbook {{ $bulan->translatedFormat('F Y') }}</span>
-                    <i class="bi bi-chevron-right text-abu"></i>
-                </a>
-            @endforeach
-        </x-kartu>
+        <a href="{{ route('pembimbing.peserta', $p) }}" class="flex items-center gap-3 p-4">
+            <x-avatar :user="$p->user" />
+            <span class="min-w-0 flex-1">
+                <strong class="block truncate">{{ $p->user->name }}</strong>
+                <small class="block truncate text-abu">{{ $p->user->profil?->universitas }}</small>
+                <small class="block text-abu">{{ $p->tanggal_mulai->translatedFormat('d M Y') }} - {{ $p->tanggal_selesai->translatedFormat('d M Y') }}</small>
+            </span>
+            <x-status :jenis="$p->selesai() ? 'selesai' : 'diterima'">{{ $p->selesai() ? 'Selesai' : 'Aktif' }}</x-status>
+            <i class="bi bi-chevron-right text-abu"></i>
+        </a>
     @empty
-        <x-kartu><p class="text-sm text-abu">Belum ada anak didik yang sudah mulai magang.</p></x-kartu>
+        <p class="p-6 text-center text-sm text-abu">Belum ada anak didik yang sudah mulai magang.</p>
     @endforelse
 </div>
 @endsection
