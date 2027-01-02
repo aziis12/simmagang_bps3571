@@ -43,14 +43,14 @@
 
                 <x-select label="Pemberi tugas" name="pegawai_id" required>
                     <option value="">Pilih pegawai</option>
-                    @foreach ($pegawai as $orang)
-                        <option value="{{ $orang->id }}" @selected((int) old('pegawai_id', $diubah?->pegawai_id) === $orang->id)>{{ $orang->nama }}</option>
-                    @endforeach
                     <option value="{{ \App\Models\Logbook::LAINNYA }}"
                         @selected(old('pegawai_id') === \App\Models\Logbook::LAINNYA
                             || ($diubah && $diubah->pegawai_id === null && ! old('pegawai_id')))>
                         Tidak Ada / Lainnya
                     </option>
+                    @foreach ($pegawai as $orang)
+                        <option value="{{ $orang->id }}" @selected((int) old('pegawai_id', $diubah?->pegawai_id) === $orang->id)>{{ $orang->nama }}</option>
+                    @endforeach
                 </x-select>
 
                 <x-textarea label="Kegiatan" name="kegiatan" rows="3" minlength="5" maxlength="2000" required>{{ old('kegiatan', $diubah?->kegiatan) }}</x-textarea>
@@ -85,12 +85,12 @@
             <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-abu">Saring pemberi tugas
                 <select name="pemberi" aria-label="Saring pemberi tugas" class="h-10 rounded-lg border border-garis bg-white px-3 text-sm">
                 <option value="">Semua pemberi tugas</option>
-                @foreach ($daftarPemberi as $orang)
-                    <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
-                @endforeach
                 @if ($daftar->contains(fn ($item) => $item->pegawai_id === null))
                     <option value="-1" @selected($pemberi === -1)>Tidak Ada / Lainnya</option>
                 @endif
+                @foreach ($daftarPemberi as $orang)
+                    <option value="{{ $orang->id }}" @selected($pemberi === $orang->id)>{{ $orang->nama }}</option>
+                @endforeach
                 </select>
             </label>
             <x-tombol kecil>Terapkan filter</x-tombol>
