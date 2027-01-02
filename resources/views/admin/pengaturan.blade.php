@@ -25,4 +25,6 @@
         <x-tombol class="w-full md:w-auto">Simpan</x-tombol>
     </form>
 </x-kartu>
+
+@include('partials.nilai.template')
 @endsection

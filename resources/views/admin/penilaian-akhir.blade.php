@@ -76,6 +76,4 @@
         </tbody>
     </x-tabel>
 </x-kartu>
-
-@include('partials.nilai.template')
 @endsection
