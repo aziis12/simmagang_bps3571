@@ -1,7 +1,6 @@
 @extends('layouts.dasar')
 
 @section('isi')
-@php($magang = auth()->user()->magangAktif())
 @php($dimulai = auth()->user()->magangDimulai())
 @php($diterima = auth()->user()->pengajuan()->where('status', 'diterima')->exists())
 <div data-notif="{{ route('notifikasi.hitung') }}"
@@ -12,15 +11,12 @@
         <nav class="mt-8 flex flex-col gap-1.5">
             <x-menu ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu>
             <x-menu ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu>
-            @if ($magang)
-                <x-menu ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu>
-            @endif
             @if ($dimulai)
+                <x-menu ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu>
                 <x-menu ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu>
             @endif
             @if ($diterima)
-                <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian Logbook</x-menu>
-                <x-menu ke="mahasiswa.penilaian-akhir" ikon="award">Penilaian akhir</x-menu>
+                <x-menu ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu>
                 <x-menu ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu>
             @endif
             <x-menu ke="mahasiswa.profil" ikon="person">Profil</x-menu>
@@ -47,14 +43,12 @@
     <nav aria-label="Menu utama" class="fixed inset-x-0 bottom-0 z-20 flex border-t border-garis bg-white px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         <x-menu-bawah ke="mahasiswa.dashboard" ikon="house-door">Beranda</x-menu-bawah>
         <x-menu-bawah ke="mahasiswa.pengajuan.index" aktif="mahasiswa.pengajuan.*" ikon="file-earmark-text" kunci="pengajuan">Pengajuan</x-menu-bawah>
-        @if ($magang)
-            <x-menu-bawah ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu-bawah>
-        @endif
         @if ($dimulai)
+            <x-menu-bawah ke="mahasiswa.absensi" ikon="geo-alt">Presensi</x-menu-bawah>
             <x-menu-bawah ke="mahasiswa.logbook" ikon="journal-text">Logbook</x-menu-bawah>
         @endif
         @if ($diterima)
-            <x-menu-bawah ke="mahasiswa.penilaian" ikon="star">Penilaian Logbook</x-menu-bawah>
+            <x-menu-bawah ke="mahasiswa.penilaian" ikon="star">Penilaian</x-menu-bawah>
             <x-menu-bawah ke="mahasiswa.sertifikat" aktif="mahasiswa.sertifikat*" ikon="award">Sertifikat</x-menu-bawah>
         @else
             <x-menu-bawah ke="mahasiswa.profil" ikon="person">Profil</x-menu-bawah>

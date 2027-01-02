@@ -21,17 +21,19 @@
     ksort($keteranganLibur);
 @endphp
 
-<x-kartu class="w-full">
-    <div class="mb-4 flex items-center justify-center gap-6">
-        <a href="{{ route('admin.kalender', ['bulan' => $bulan->copy()->subMonth()->format('Y-m')]) }}" class="px-3 py-1 text-biru"><i class="bi bi-chevron-left"></i></a>
-        <strong class="w-40 text-center text-lg">{{ $bulan->locale('id')->translatedFormat('F Y') }}</strong>
-        <a href="{{ route('admin.kalender', ['bulan' => $bulan->copy()->addMonth()->format('Y-m')]) }}" class="px-3 py-1 text-biru"><i class="bi bi-chevron-right"></i></a>
-    </div>
+<form method="POST" action="{{ route('admin.kalender.simpan') }}"
+    class="mx-auto grid max-w-6xl items-start gap-x-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    @csrf
 
-    <form method="POST" action="{{ route('admin.kalender.simpan') }}">
-        @csrf
+    {{-- Kalender --}}
+    <x-kartu>
+        <div class="mb-3 flex items-center justify-center gap-6">
+            <a href="{{ route('admin.kalender', ['bulan' => $bulan->copy()->subMonth()->format('Y-m')]) }}" aria-label="Bulan sebelumnya" class="px-3 py-1 text-biru"><i class="bi bi-chevron-left"></i></a>
+            <strong class="w-40 text-center text-lg">{{ $bulan->locale('id')->translatedFormat('F Y') }}</strong>
+            <a href="{{ route('admin.kalender', ['bulan' => $bulan->copy()->addMonth()->format('Y-m')]) }}" aria-label="Bulan berikutnya" class="px-3 py-1 text-biru"><i class="bi bi-chevron-right"></i></a>
+        </div>
 
-        <div class="grid w-full grid-cols-7 gap-1 md:gap-2">
+        <div class="grid grid-cols-7 gap-1 md:gap-1.5">
             @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $hari)
                 <span class="text-center text-xs font-bold text-abu">{{ $hari }}</span>
             @endforeach
@@ -49,8 +51,9 @@
                     $mati = $tanggal->isWeekend() || isset($nasional[$kunci]);
                 @endphp
 
-                <label @class([
-                    'relative flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center rounded-lg border p-1 text-center has-checked:ring-2 has-checked:ring-biru md:min-h-24',
+                {{-- Tinggi kotak di laptop mengikuti tinggi layar: minimal 3rem, maksimal 5.5rem --}}
+                <label title="{{ $namaLibur }}" @class([
+                    'relative flex h-12 min-w-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border p-0.5 text-center has-checked:ring-2 has-checked:ring-biru md:h-16 lg:h-[clamp(3rem,calc((100dvh_-_19rem)/6),5.5rem)]',
                     'border-red-200 bg-red-100 text-red-700' => $namaLibur,
                     'border-green-200 bg-green-100 text-green-800' => $hijau,
                     'border-garis bg-latar text-red-400' => ! $namaLibur && $tanggal->isWeekend(),
@@ -58,33 +61,42 @@
                     '!border-2 !border-biru' => $tanggal->isToday(),
                 ])>
                     <input type="checkbox" name="tanggal[]" value="{{ $kunci }}" class="sr-only" @disabled($mati)>
-                    <strong>{{ $nomor }}</strong>
+                    <strong class="leading-tight">{{ $nomor }}</strong>
 
                     @if ($namaLibur)
-                        <span class="hidden text-xs leading-tight md:block">{{ $namaLibur }}</span>
+                        <span class="line-clamp-2 text-[11px] leading-tight max-md:hidden">{{ $namaLibur }}</span>
                     @elseif ($hijau)
-                        <span class="text-xs">WFA</span>
+                        <span class="text-[11px] leading-tight">WFA</span>
                     @endif
                 </label>
             @endfor
         </div>
+    </x-kartu>
 
-        <div class="mt-4">
-            <x-input label="Keterangan libur (boleh kosong)" type="text" name="keterangan_libur" maxlength="255" />
-        </div>
+    {{-- Panel aksi dan daftar libur --}}
+    <x-kartu>
+        <p class="mb-3 text-sm text-abu">Klik tanggal di kalender, lalu pilih aksinya.</p>
 
-        <div class="flex flex-wrap justify-center gap-2">
+        <x-input label="Keterangan libur (boleh kosong)" type="text" name="keterangan_libur" maxlength="255"
+            onkeydown="if (event.key === 'Enter') event.preventDefault()" />
+
+        <div class="grid grid-cols-3 gap-2">
             <x-tombol kecil name="aksi" value="wfa" class="!border-green-600 !bg-green-600">WFA</x-tombol>
             <x-tombol kecil name="aksi" value="libur" gaya="merah">Libur</x-tombol>
             <x-tombol kecil name="aksi" value="hapus" gaya="garis">Hapus</x-tombol>
         </div>
-    </form>
 
-    @foreach ($keteranganLibur as $kunci => $nama)
-        <p class="mt-2 text-sm">
-            <strong class="text-red-700">{{ \Carbon\Carbon::parse($kunci)->locale('id')->translatedFormat('d F') }}</strong>
-            <span class="text-abu">{{ $nama }}</span>
-        </p>
-    @endforeach
-</x-kartu>
+        @if ($keteranganLibur)
+            <div class="mt-4 border-t border-garis pt-3 lg:max-h-48 lg:overflow-y-auto">
+                <strong class="text-sm">Libur bulan ini</strong>
+                @foreach ($keteranganLibur as $kunci => $nama)
+                    <p class="mt-2 text-sm">
+                        <strong class="text-red-700">{{ \Carbon\Carbon::parse($kunci)->locale('id')->translatedFormat('d F') }}</strong>
+                        <span class="text-abu">{{ $nama }}</span>
+                    </p>
+                @endforeach
+            </div>
+        @endif
+    </x-kartu>
+</form>
 @endsection

@@ -14,34 +14,20 @@ class AbsensiController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate([
-            'dari' => 'nullable|date',
-            'sampai' => 'nullable|date|after_or_equal:dari',
-            'status' => 'nullable|in:hadir,terlambat,cepat,sakit,izin,alpa',
-        ]);
+        // Halaman ini tetap bisa dibuka setelah magang selesai (baca saja).
+        $pengajuan = $request->user()->magangDimulai();
 
-        $pengajuan = $this->magang($request);
+        abort_unless($pengajuan, 403, 'Menu presensi aktif saat magang sudah dimulai.');
+
+        $selesai = $pengajuan->tanggal_selesai->lt(today());
         $aturan = $pengajuan->periode;
         $hariIni = $pengajuan->absensi()->whereDate('tanggal', today())->first();
         $hariKerja = Absensi::hariKerja(today());
         $bolehPulang = now()->format('H:i') >= substr($aturan->buka_pulang, 0, 5);
-        $rekap = collect($pengajuan->rekapAbsensi())
-            ->when($data['dari'] ?? null, fn ($daftar, $tanggal) => $daftar->filter(
-                fn ($baris) => $baris['tanggal']->toDateString() >= $tanggal
-            ))
-            ->when($data['sampai'] ?? null, fn ($daftar, $tanggal) => $daftar->filter(
-                fn ($baris) => $baris['tanggal']->toDateString() <= $tanggal
-            ))
-            ->values()
-            ->all();
-        $dari = $data['dari'] ?? '';
-        $sampai = $data['sampai'] ?? '';
-        $status = $data['status'] ?? '';
+        $rekap = $pengajuan->rekapAbsensi();
         $wfa = JadwalWfa::aktif();
 
-        return view('mahasiswa.absensi', compact(
-            'aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap', 'dari', 'sampai', 'status', 'wfa'
-        ));
+        return view('mahasiswa.absensi', compact('selesai', 'aturan', 'hariIni', 'hariKerja', 'bolehPulang', 'rekap', 'wfa'));
     }
 
     public function masuk(Request $request)
@@ -88,7 +74,7 @@ class AbsensiController extends Controller
         return back()->with('sukses', 'Presensi pulang berhasil.');
     }
 
-        public function pulangCepat(Request $request)
+    public function pulangCepat(Request $request)
     {
         $pengajuan = $this->magang($request);
         $absen = $this->absenBelumPulang($pengajuan);
@@ -163,11 +149,12 @@ class AbsensiController extends Controller
         Notifikasi::kirimKeAdmin($judul, $isi, route('admin.absensi.peserta', $pengajuan, false));
     }
 
+    // Dipakai semua aksi presensi: hanya boleh selama masa magang.
     private function magang(Request $request)
     {
         $pengajuan = $request->user()->magangAktif();
 
-        abort_unless($pengajuan, 403, 'Menu presensi aktif saat kamu sedang magang.');
+        abort_unless($pengajuan, 403, 'Presensi hanya bisa diisi saat kamu sedang magang.');
 
         return $pengajuan;
     }
